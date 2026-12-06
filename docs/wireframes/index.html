@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renewly — MVP wireframes</title>
+<style>
+  :root {
+    --ink: #1f1f1f; --muted: #6b6b6b; --line: #cfcfcf; --fill: #f1f1f1;
+    --fill2: #e4e4e4; --paper: #ffffff; --canvas: #fafaf7; --accent: #1f1f1f;
+    --warn: #8a1c1c; --note: #fff8d6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--canvas); }
+  header.top { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 1px solid var(--line); padding: 12px 24px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  header.top h1 { font-size: 16px; margin: 0 12px 0 0; }
+  header.top nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  header.top nav a { font-size: 12px; text-decoration: none; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+  header.top nav a:hover { background: var(--fill); }
+  main { padding: 24px; max-width: 1600px; margin: 0 auto; }
+  .intro { max-width: 820px; color: var(--muted); margin-bottom: 8px; }
+  section.flow { margin: 36px 0 12px; }
+  section.flow > h2 { font-size: 18px; margin: 0 0 4px; }
+  section.flow > p { margin: 0 0 16px; color: var(--muted); max-width: 820px; }
+  .row { display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start; }
+  .screen { width: 320px; }
+  .screen > .label { font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .screen > .label code { font-weight: 400; color: var(--muted); font-size: 11px; }
+  .phone { position: relative; width: 320px; height: 660px; background: var(--paper); border: 2px solid var(--ink); border-radius: 32px; overflow: hidden; display: flex; flex-direction: column; transition: box-shadow .3s; }
+  .phone.flash { box-shadow: 0 0 0 6px #b9b9b9; }
+  .status { height: 28px; flex: none; display: flex; justify-content: space-between; padding: 8px 22px 0; font-size: 11px; color: var(--muted); }
+  .body { flex: 1; overflow: hidden; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 10px; position: relative; }
+  .tabs { flex: none; height: 58px; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); font-size: 11px; text-align: center; }
+  .tabs span { padding-top: 8px; color: var(--muted); cursor: pointer; }
+  .tabs span::before { content: ""; display: block; width: 20px; height: 20px; margin: 0 auto 3px; border-radius: 6px; background: var(--fill2); }
+  .tabs span.on { color: var(--ink); font-weight: 600; }
+  .tabs span.on::before { background: var(--ink); }
+  .notes { margin-top: 10px; background: var(--note); border: 1px solid #ecdfa0; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; }
+  .notes ul { margin: 0; padding-left: 16px; }
+  .notes li + li { margin-top: 3px; }
+
+  /* wireframe primitives */
+  .h { font-size: 20px; font-weight: 700; }
+  .sub { color: var(--muted); font-size: 12px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .icon { width: 30px; height: 30px; border-radius: 50%; background: var(--fill2); flex: none; display: grid; place-items: center; font-size: 13px; cursor: pointer; }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--paper); }
+  .card.dark { background: var(--fill); border-color: var(--fill); }
+  .item { display: flex; gap: 10px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+  .item:hover, [data-go]:hover { outline: 2px dashed #9a9a9a; outline-offset: 1px; }
+  .thumb { width: 34px; height: 34px; border-radius: 9px; background: var(--fill2); flex: none; }
+  .grow { flex: 1; min-width: 0; }
+  .t { font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--ink); white-space: nowrap; }
+  .badge.solid { background: var(--ink); color: #fff; }
+  .badge.warn { border-color: var(--warn); color: var(--warn); }
+  .badge.ai { border-style: dashed; color: var(--muted); border-color: var(--muted); }
+  .sec { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-top: 4px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+  .chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn { display: block; text-align: center; border-radius: 12px; padding: 11px; font-weight: 600; border: 1.5px solid var(--ink); cursor: pointer; }
+  .btn.primary { background: var(--ink); color: #fff; }
+  .btn.ghost { border-color: transparent; color: var(--muted); font-weight: 500; padding: 6px; }
+  .field { border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; }
+  .field .k { font-size: 10.5px; color: var(--muted); display: flex; justify-content: space-between; }
+  .field .v { font-size: 13.5px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .seg { display: grid; grid-auto-flow: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 12px; text-align: center; }
+  .seg span { padding: 6px 2px; }
+  .seg span.on { background: var(--ink); color: #fff; }
+  .img { background: repeating-linear-gradient(45deg, var(--fill), var(--fill) 8px, var(--fill2) 8px, var(--fill2) 16px); border-radius: 12px; display: grid; place-items: center; color: var(--muted); font-size: 12px; }
+  .fab { position: absolute; right: 16px; bottom: 14px; width: 54px; height: 54px; border-radius: 18px; background: var(--ink); color: #fff; font-size: 28px; display: grid; place-items: center; cursor: pointer; }
+  .search { border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; color: var(--muted); background: var(--fill); }
+  .toggle { width: 36px; height: 20px; border-radius: 999px; background: var(--fill2); position: relative; flex: none; }
+  .toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+  .toggle.on { background: var(--ink); }
+  .toggle.on::after { left: 18px; }
+  .row-s { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--fill2); font-size: 13px; }
+  .ring { width: 92px; height: 92px; border-radius: 50%; border: 9px solid var(--fill2); border-top-color: var(--ink); border-right-color: var(--ink); display: grid; place-items: center; text-align: center; font-size: 11px; color: var(--muted); margin: 0 auto; }
+  .ring b { display: block; font-size: 22px; color: var(--ink); }
+  .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.35); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--paper); border-radius: 22px 22px 0 0; padding: 10px 16px 24px; display: flex; flex-direction: column; gap: 10px; }
+  .grabber { width: 40px; height: 5px; border-radius: 3px; background: var(--fill2); margin: 0 auto 6px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tile { border: 1px solid var(--line); border-radius: 12px; padding: 10px 4px; text-align: center; font-size: 11.5px; cursor: pointer; }
+  .tile::before { content: ""; display: block; width: 30px; height: 30px; border-radius: 9px; background: var(--fill2); margin: 0 auto 6px; }
+  .viewfinder { flex: 1; background: #3a3a3a; border-radius: 16px; position: relative; display: grid; place-items: center; color: #cfcfcf; font-size: 12px; }
+  .corners { position: absolute; inset: 40px 26px 70px; border: 2px dashed #e6e6e6; border-radius: 6px; }
+  .shutter { width: 64px; height: 64px; border-radius: 50%; border: 5px solid var(--ink); margin: 0 auto; cursor: pointer; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+  .legend span { display: inline-flex; gap: 6px; align-items: center; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Renewly · MVP wireframes</h1>
+  <nav>
+    <a href="#s-onboard">Onboarding</a>
+    <a href="#s-home">Home</a>
+    <a href="#s-add">Add</a>
+    <a href="#s-scan">Scan</a>
+    <a href="#s-review">Review</a>
+    <a href="#s-sub-pick">Pick sub</a>
+    <a href="#s-sub-form">Sub form</a>
+    <a href="#s-subs">Subscriptions</a>
+    <a href="#s-sub-detail">Sub detail</a>
+    <a href="#s-doc-detail">Doc detail</a>
+    <a href="#s-vault">Vault</a>
+    <a href="#s-search">Search</a>
+    <a href="#s-settings">Settings</a>
+    <a href="#s-auth">Sign up</a>
+  </nav>
+</header>
+
+<main>
+  <p class="intro">Low-fidelity wireframes for issue #1. They show <strong>structure, content and navigation only</strong>; colours, fonts and branding come later. Click any outlined element to jump to the screen it opens. Sample data is illustrative.</p>
+  <div class="legend">
+    <span><span class="badge ai">AI</span> filled in by AI extraction, user confirms</span>
+    <span><span class="badge warn">Overdue</span> needs attention</span>
+    <span><span class="badge solid">3 days</span> due soon</span>
+  </div>
+
+  <!-- ============ FLOW 1 ============ -->
+  <section class="flow">
+    <h2>1 · First launch</h2>
+    <p>No account needed to start. Sign-up is offered only when the user wants backup, sync, AI scanning or family sharing.</p>
+    <div class="row">
+
+      <div class="screen">
+        <div class="label">Onboarding <code>s-onboard</code></div>
+        <div class="phone" id="s-onboard">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="body">
+            <div class="img" style="height:260px;margin-top:20px">illustration: documents + calendar</div>
+            <div class="h" style="text-align:center;margin-top:10px">Never miss a renewal again</div>
+            <div class="sub" style="text-align:center;font-size:13px">Passports, insurance, warranties and subscriptions — one place, reminded before they expire.</div>
+            <div class="chips" style="justify-content:center"><span class="chip on" style="padding:3px 8px"></span><span class="chip" style="padding:3px 8px"></span><span class="chip" style="padding:3px 8px"></span></div>
+            <div style="flex:1"></div>
+            <span class="btn primary" data-go="s-home">Get started</span>
+            <span class="btn ghost" data-go="s-auth">I already have an account</span>
+          </div>
+        </div>
+        <div class="notes"><ul>
+          <li>3 swipeable slides: <em>Track</em> · <em>Get reminded</em> · <em>Private by default</em>.</li>
+          <li>"Get started" goes straight to Home, with no account.</li>
+          <li>Notification permission is asked after the first item is saved, not here.</li>
+        </ul></div>
+      </div>
+
+      <div class="screen">
+        <div class="label">Sign up / Log in <code>s-auth</code></div>
+        <div class="phone" id="s-auth">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="body">
+            <div class="bar"><span class="icon" data-go="s-settings">←</span><span></span></div>
+            <div class="h">Create your account</div>
+            <div class="sub">Back up and sync across devices.</div>
+            <span class="btn">Continue with Apple</span>
+            <span class="btn">Continue with Google</span>
+            <div class="sub" style="text-align:center">or</div>
+            <div class="field"><div class="k">Email</div><div class="v">name@example.com</div></div>
+            <div class="field"><div class="k">Password</div><div class="v">••••••••</div></div>
+            <span class="btn primary" data-go="s-home">Create account</span>
+            <div class="card dark" style="font-size:12px">🔒 Your document images stay on your device. Only item details (name, dates, amount) are synced.</div>
+            <span class="btn ghost">Have an account? <u>Log in</u></span>
+          </div>
+        </div>
+        <div class="notes"><ul>
+          <li>Supabase Auth: Apple, Google, email + password.</li>
+          <li>On sign-up, items already on the device upload automatically.</li>
+          <li>Log in is the same screen with the title switched.</li>
+        </ul></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ FLOW 2 ============ -->
+  <section class="flow">
+    <h2>2 · Home &amp; adding items</h2>
+    <p>Home answers one question: <em>what needs my attention next?</em> Adding anything takes at most three taps.</p>
+    <div class="row">
+
+      <div class="screen">
+        <div class="label">Home timeline <code>s-home</code></div>
+        <div class="phone" id="s-home">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="body">
+            <div class="bar"><div><div class="sub">Good morning</div><div class="h">Renewly</div></div><div style="display:flex;gap:8px"><span class="icon" data-go="s-search">⌕</span><span class="icon" data-go="s-settings">◯</span></div></div>
+            <div class="card dark">
+              <div class="bar"><div><div class="t">3 things due this week</div><div class="sub">AED 214 / month on subscriptions</div></div><span class="badge warn">1 overdue</span></div>
+            </div>
+            <div class="chips"><span class="chip on">All</span><span class="chip">Documents</span><span class="chip">Subscriptions</span></div>
+            <div class="sec">Overdue</div>
+            <div class="item" data-go="s-doc-detail"><div class="thumb"></div><div class="grow"><div class="t">Car insurance</div><div class="sub">Expired 2 days ago</div></div><span class="badge warn">Overdue</span></div>
+            <div class="sec">This week</div>
+            <div class="item" data-go="s-sub-detail"><div class="thumb"></div><div class="grow"><div class="t">Netflix</div><div class="sub">Renews · AED 56</div></div><span class="badge solid">3 days</span></div>
+            <div class="item"><div class="thumb"></div><div class="grow"><div class="t">Gym membership</div><div class="sub">Renews · AED 150</div></div><span class="badge solid">5 days</span></div>
+            <div class="sec">Later</div>
+            <div class="item" data-go="s-doc-detail"><div class="thumb"></div><div class="grow"><div class="t">Passport · Me</div><div class="sub">Expires 26 Apr 2027</div></div><span class="badge">142 days</span></div>
+            <span class="fab" data-go="s-add">+</span>
+          </div>
+          <div class="tabs"><span class="on" data-go="s-home">Home</span><span data-go="s-vault">Vault</span><span data-go="s-subs">Subs</span><span data-go="s-settings">Settings</span></div>
+        </div>
+        <div class="notes"><ul>
+          <li>Groups: <strong>Overdue · This week · This month · Later</strong>, sorted by date.</li>
+          <li>Swipe an item: <em>Mark renewed</em> / <em>Snooze</em>.</li>
+          <li>Empty state: "Add your first item" pointing at +.</li>
+        </ul></div>
+      </div>
+
+      <div class="screen">
+        <div class="label">Add item chooser <code>s-add</code></div>
+        <div class="phone" id="s-add">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="body">
+            <div class="h">Renewly</div>
+            <div class="item"><div class="thumb"></div><div class="grow"><div class="t">Car insurance</div></div></div>
+            <div class="item"><div class="thumb"></div><div class="grow"><div class="t">Netflix</div></div></div>
+            <div class="scrim" data-go="s-home"></div>
+            <div class="sheet">
+              <div class="grabber"></div>
+              <div class="t" style="font-size:16px">Add to Renewly</div>
+              <div class="item" data-go="s-scan"><div class="thumb"></div><div class="grow"><div class="t">Scan a document or receipt</div><div class="sub">We'll read the dates for you</div></div></div>
+              <div class="item" data-go="s-sub-pick"><div class="thumb"></div><div class="grow"><div class="t">Add a subscription</div><div class="sub">Netflix, gym, app plans…</div></div></div>
+              <div class="item" data-go="s-review"><div class="thumb"></div><div class="grow"><div class="t">Add manually</div><div class="sub">Type the details yourself</div></div></div>
+              <div class="item"><div class="thumb"></div><div class="grow"><div class="t">Import from photos / files</div><div class="sub">PDF or image</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="notes"><ul>
+          <li>Bottom sheet over Home.</li>
+          <li>"Add manually" opens the same review form, empty.</li>
+        </ul></div>
+      </div>
+
+      <div class="screen">
+        <div class="label">Scan <code>s-scan</code></div>
+        <div class="phone" id="s-scan">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="body">
+            <div class="bar"><span class="icon" data-go="s-add">✕</span><span class="sub">Auto-capture on</span><span class="icon">⚡</span></div>
+            <div class="viewfinder"><div class="corners"></div><span style="position:absolute;bottom:28px">Hold steady — capturing automatically</span></div>
+            <div class="bar" style="padding:4px 16px"><span class="icon">▦</span><span class="shutter" data-go="s-review"></span><span class="icon">1</span></div>
+          </div>
+        </div>
+        <div class="notes"><ul>
+          <li>ML Kit document scanner: edge detection, crop, multi-page.</li>
+          <li>Text is read <strong>on the device</strong>; only that text goes to AI parsing.</li>
+          <li>Gallery button imports an existing photo or PDF.</li>
+        </ul></div>
+      </div>
+
+      <div class="screen">
+        <div class="label">Review details <code>s-review</code></div>
+        <div class="phone" id="s-review">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="body">
+            <div class="bar"><span class="icon" data-go="s-scan">←</span><span class="t">Check details</span><span class="sub">Skip</span></div>
+            <div class="bar" style="gap:10px"><div class="img" style="width:64px;height:84px;flex:none">scan</div><div class="sub">We read these from your scan. Please check them before saving.</div></div>
+            <div class="two">
+              <div class="field"><div class="k">Type <span class="badge ai">AI</span></div><div class="v">Passport</div></div>
+              <div class="field"><div class="k">Belongs to</div><div class="v">Me ▾</div></div>
+            </div>
+            <div class="field"><div class="k">Name <span class="badge ai">AI</span></div><div class="v">Passport — Alex Doe</div></div>
+            <div class="two">
+              <div class="field"><div class="k">Issued <span class="badge ai">AI</span></div><div class="v">27 Apr 2017</div></div>
+              <div class="field"><div class="k">Expires <span class="badge ai">AI</span></div><div class="v">26 Apr 2027</div></div>
+            </div>
+            <div class="field"><div class="k">Original kept in</div><div class="v">Home · Bedroom drawer</div></div>
+            <div class="sec">Remind me</div>
+            <div class="chips"><span class="chip on">60 days</span><span class="chip on">30 days</span><span class="chip on">7 days</span><span class="chip">+ custom</span></div>
+            <div style="flex:1"></div>
+            <span class="btn primary" data-go="s-doc-detail">Save</span>
+          </div>
+        </div>
+        <div class="notes"><ul>
+          <li>AI fills the fields; anything it isn't sure of is left blank and highlighted.</li>
+          <li>Document numbers are <strong>not</strong> stored by default (privacy).</li>
+          <li>Default reminder offsets come from Settings.</li>
+        </ul></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ FLOW 3 ============ -->
+  <section class="flow">
+    <h2>3 · Subscriptions</h2>
+    <p>Solves "where did I subscribe, which card pays for it, and how do I cancel?"</p>
+    <div class="row">
+
+      <div class="screen">
+        <div class="label">Pick a subscription <code>s-sub-pick</code></div>
+        <div class="phone" id="s-sub-pick">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="body">
+            <div class="bar"><span class="icon" data-go="s-add">←</span><span class="t">Add subscription</span><span></span></div>
+            <div class="search">⌕ Search services</div>
+            <div class="sec">Popular</div>
+            <div class="grid3">
+              <span class="tile" data-go="s-sub-form">Netflix</span><span class="tile" data-go="s-sub-form">Spotify</span><span class="tile" data-go="s-sub-form">YouTube Premium</span>
+              <span class="tile" data-go="s-sub-form">iCloud+</span><span class="tile" data-go="s-sub-form">Amazon Prime</span><span class="tile" data-go="s-sub-form">ChatGPT</span>
+              <span class="tile" data-go="s-sub-form">Disney+</span><span class="tile" data-go="s-sub-form">Google One</span><span class="tile" data-go="s-sub-form">Gym</span>
+            </div>
+            <div style="flex:1"></div>
+            <span class="btn" data-go="s-sub-form">+ Custom subscription</span>
+          </div>
+        </div>
+        <div class="notes"><ul>
+          <li>The service catalogue is bundled with the app; each service pre-fills its cancel link and usual price.</li>
+          <li>Later: detect subscriptions from forwarded receipt emails.</li>
+        </ul></div>
+      </div>
+
+      <div class="screen">
+        <div class="label">Subscription form <code>s-sub-form</code></div>
+        <div class="phone" id="s-sub-form">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="body">
+            <div class="bar"><span class="icon" data-go="s-sub-pick">←</span><span class="t">Netflix</span><span></span></div>
+            <div class="two">
+              <div class="field"><div class="k">Amount</div><div class="v">56.00</div></div>
+              <div class="field"><div class="k">Currency</div><div class="v">AED ▾</div></div>
+            </div>
+            <div class="sec">Billing cycle</div>
+            <div class="seg"><span>Weekly</span><span class="on">Monthly</span><span>Yearly</span><span>Custom</span></div>
+            <div class="field"><div class="k">Next renewal</div><div class="v">9 Dec 2026</div></div>
+            <div class="sec">Subscribed via</div>
+            <div class="seg"><span class="on">App Store</span><span>Play Store</span><span>Website</span><span>Other</span></div>
+            <div class="field"><div class="k">Paid with</div><div class="v">Visa ending 4821 (label only)</div></div>
+            <div class="row-s" style="border:none;padding:2px 0"><span>Free trial</span><span class="toggle"></span></div>
+            <div class="row-s" style="border:none;padding:2px 0"><span>Remind me 3 days before</span><span class="toggle on"></span></div>
+            <div style="flex:1"></div>
+            <span class="btn primary" data-go="s-sub-detail">Save</span>
+          </div>
+        </div>
+        <div class="notes"><ul>
+          <li>"Paid with" is a free-text label; card numbers are never stored.</li>
+          <li>Free trial ON shows "Trial ends" and moves the reminder to the day before it ends.</li>
+          <li>Next renewal rolls forward automatically each cycle.</li>
+        </ul></div>
+      </div>
+
+      <div class="screen">
+        <div class="label">Subscriptions tab <code>s-subs</code></div>
+        <div class="phone" id="s-subs">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="body">
+            <div class="bar"><div class="h">Subscriptions</div><span class="icon" data-go="s-sub-pick">+</span></div>
+            <div class="card dark">
+              <div class="sub">You spend</div>
+              <div class="bar"><div class="h">AED 214 <span class="sub">/ month</span></div><span class="sub">AED 2,568 / yr</span></div>
+            </div>
+            <div class="seg"><span class="on">Next renewal</span><span>Cost</span><span>Name</span></div>
+            <div class="item" data-go="s-sub-detail"><div class="thumb"></div><div class="grow"><div class="t">Netflix</div><div class="sub">App Store · Visa 4821</div></div><div style="text-align:right"><div class="t">56</div><div class="sub">in 3 days</div></div></div>
+            <div class="item"><div class="thumb"></div><div class="grow"><div class="t">Gym membership</div><div class="sub">Direct · Mastercard</div></div><div style="text-align:right"><div class="t">150</div><div class="sub">in 5 days</div></div></div>
+            <div class="item"><div class="thumb"></div><div class="grow"><div class="t">iCloud+ 200 GB</div><div class="sub">App Store · Visa 4821</div></div><div style="text-align:right"><div class="t">8</div><div class="sub">in 18 days</div></div></div>
+            <div class="item"><div class="thumb"></div><div class="grow"><div class="t">ChatGPT Plus</div><div class="sub">Website · Visa 4821 · Trial</div></div><div style="text-align:right"><div class="t">0</div><div class="sub">trial ends 21 Dec</div></div></div>
+          </div>
+          <div class="tabs"><span data-go="s-home">Home</span><span data-go="s-vault">Vault</span><span class="on" data-go="s-subs">Subs</span><span data-go="s-settings">Settings</span></div>
+        </div>
+        <div class="notes"><ul>
+          <li>Monthly total converts yearly and weekly plans to a monthly figure.</li>
+          <li>Cancelled subscriptions move to an "Archived" section below.</li>
+        </ul></div>
+      </div>
+
+      <div class="screen">
+        <div class="label">Subscription detail <code>s-sub-detail</code></div>
+        <div class="phone" id="s-sub-detail">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="body">
+            <div class="bar"><span class="icon" data-go="s-subs">←</span><span class="t">Netflix</span><span class="sub">Edit</span></div>
+            <div class="ring"><div><b>3</b>days left</div></div>
+            <div style="text-align:center"><div class="t">AED 56 / month</div><div class="sub">AED 672 / year · renews 9 Dec 2026</div></div>
+            <div>
+              <div class="row-s"><span class="sub">Subscribed via</span><span>App Store</span></div>
+              <div class="row-s"><span class="sub">Paid with</span><span>Visa ending 4821</span></div>
+              <div class="row-s"><span class="sub">Started</span><span>Mar 2024</span></div>
+              <div class="row-s"><span class="sub">Reminder</span><span>3 days before</span></div>
+            </div>
+            <div class="card dark">
+              <div class="t">How to cancel</div>
+              <div class="sub" style="margin:4px 0 8px">iPhone Settings → your name → Subscriptions → Netflix → Cancel</div>
+              <span class="btn">Open cancel page</span>
+            </div>
+            <div style="flex:1"></div>
+            <span class="btn ghost">Mark as cancelled</span>
+          </div>
+        </div>
+        <div class="notes"><ul>
+          <li>Cancel steps depend on "Subscribed via" (App Store, Play Store or the service's website).</li>
+          <li>"Mark as cancelled" archives it and stops reminders.</li>
+        </ul></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ FLOW 4 ============ -->
+  <section class="flow">
+    <h2>4 · Documents, vault &amp; search</h2>
+    <p>Solves "which document is it, when does it expire, and where is the original?"</p>
+    <div class="row">
+
+      <div class="screen">
+        <div class="label">Document detail <code>s-doc-detail</code></div>
+        <div class="phone" id="s-doc-detail">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="body">
+            <div class="bar"><span class="icon" data-go="s-home">←</span><span class="t">Passport · Me</span><span class="sub">Edit</span></div>
+            <div class="img" style="height:150px">document image (tap to view full)</div>
+            <div class="bar"><span class="t">Expires 26 Apr 2027</span><span class="badge">142 days</span></div>
+            <div>
+              <div class="row-s"><span class="sub">Category</span><span>Identity</span></div>
+              <div class="row-s"><span class="sub">Issued</span><span>27 Apr 2017</span></div>
+              <div class="row-s"><span class="sub">Original kept in</span><span>Bedroom drawer</span></div>
+              <div class="row-s"><span class="sub">Reminders</span><span>60 · 30 · 7 days</span></div>
+              <div class="row-s"><span class="sub">Notes</span><span>Renew at embassy</span></div>
+            </div>
+            <div style="flex:1"></div>
+            <span class="btn primary">Mark as renewed</span>
+            <div class="two"><span class="btn">Share copy</span><span class="btn">Delete</span></div>
+          </div>
+        </div>
+        <div class="notes"><ul>
+          <li>"Mark as renewed" asks for the new expiry date (or rescans) and keeps the old version in history.</li>
+          <li>Warranties show "Warranty until" plus the attached receipt.</li>
+        </ul></div>
+      </div>
+
+      <div class="screen">
+        <div class="label">Vault <code>s-vault</code></div>
+        <div class="phone" id="s-vault">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="body">
+            <div class="bar"><div class="h">Vault</div><span class="icon" data-go="s-search">⌕</span></div>
+            <div class="seg"><span class="on">By person</span><span>By category</span></div>
+            <div class="two">
+              <div class="card"><div class="thumb" style="border-radius:50%"></div><div class="t" style="margin-top:6px">Me</div><div class="sub">6 items · 1 due soon</div></div>
+              <div class="card"><div class="thumb" style="border-radius:50%"></div><div class="t" style="margin-top:6px">Spouse</div><div class="sub">4 items</div></div>
+              <div class="card"><div class="thumb" style="border-radius:50%"></div><div class="t" style="margin-top:6px">Kids</div><div class="sub">3 items</div></div>
+              <div class="card"><div class="thumb"></div><div class="t" style="margin-top:6px">Car</div><div class="sub">2 items · 1 overdue</div></div>
+            </div>
+            <div class="sec">Categories</div>
+            <div class="item"><div class="thumb"></div><div class="grow"><div class="t">Identity</div></div><span class="sub">5</span></div>
+            <div class="item"><div class="thumb"></div><div class="grow"><div class="t">Insurance</div></div><span class="sub">3</span></div>
+            <div class="item"><div class="thumb"></div><div class="grow"><div class="t">Warranties &amp; receipts</div></div><span class="sub">7</span></div>
+            <span class="fab" data-go="s-add">+</span>
+          </div>
+          <div class="tabs"><span data-go="s-home">Home</span><span class="on" data-go="s-vault">Vault</span><span data-go="s-subs">Subs</span><span data-go="s-settings">Settings</span></div>
+        </div>
+        <div class="notes"><ul>
+          <li>People are user-defined, with a "+ Add person" card.</li>
+          <li>Default categories: Identity, Vehicle, Insurance, Warranties &amp; receipts, Home, Health, Other.</li>
+        </ul></div>
+      </div>
+
+      <div class="screen">
+        <div class="label">Search <code>s-search</code></div>
+        <div class="phone" id="s-search">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="body">
+            <div class="bar"><div class="search grow" style="color:var(--ink)">⌕ fridge</div><span class="sub" data-go="s-home" style="cursor:pointer">Cancel</span></div>
+            <div class="chips"><span class="chip on">All</span><span class="chip">Documents</span><span class="chip">Subscriptions</span><span class="chip">Expired</span></div>
+            <div class="sec">2 results</div>
+            <div class="item" data-go="s-doc-detail"><div class="thumb"></div><div class="grow"><div class="t">Samsung fridge — warranty</div><div class="sub">Until Mar 2027 · receipt attached</div></div></div>
+            <div class="item"><div class="thumb"></div><div class="grow"><div class="t">Fridge repair invoice</div><div class="sub">Receipt · Aug 2026</div></div></div>
+            <div class="sec">Recent searches</div>
+            <div class="chips"><span class="chip">passport</span><span class="chip">insurance</span><span class="chip">emirates id</span></div>
+          </div>
+        </div>
+        <div class="notes"><ul>
+          <li>Searches name, notes, category, person <strong>and the text read from scans</strong>.</li>
+          <li>Runs offline (SQLite full-text search).</li>
+        </ul></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ FLOW 5 ============ -->
+  <section class="flow">
+    <h2>5 · Settings</h2>
+    <p>Account, backup to the user's own cloud, reminder defaults and plan.</p>
+    <div class="row">
+
+      <div class="screen">
+        <div class="label">Settings <code>s-settings</code></div>
+        <div class="phone" id="s-settings">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="body">
+            <div class="h">Settings</div>
+            <div class="card dark">
+              <div class="t">Using Renewly without an account</div>
+              <div class="sub" style="margin:4px 0 8px">Sign up to back up, sync and use AI scanning.</div>
+              <span class="btn primary" data-go="s-auth">Sign up</span>
+            </div>
+            <div class="sec">Backup</div>
+            <div class="row-s"><span>Back up to iCloud Drive<br><span class="sub">Last backup today, 08:12</span></span><span class="toggle on"></span></div>
+            <div class="sec">Reminders</div>
+            <div class="row-s"><span>Documents</span><span class="sub">60 · 30 · 7 days ›</span></div>
+            <div class="row-s"><span>Subscriptions</span><span class="sub">3 days ›</span></div>
+            <div class="sec">Privacy &amp; plan</div>
+            <div class="row-s"><span>App lock (Face ID)</span><span class="toggle"></span></div>
+            <div class="row-s"><span>Plan</span><span class="sub">Free · 7 of 10 items ›</span></div>
+          </div>
+          <div class="tabs"><span data-go="s-home">Home</span><span data-go="s-vault">Vault</span><span data-go="s-subs">Subs</span><span class="on" data-go="s-settings">Settings</span></div>
+        </div>
+        <div class="notes"><ul>
+          <li>Android shows "Back up to Google Drive" instead.</li>
+          <li>Also (below the fold): Reminder time (default 9:00 AM), Currency, Export data, Delete account, About.</li>
+          <li>Plan limits are placeholders until pricing is decided.</li>
+        </ul></div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<script>
+  // Clicking an element with data-go scrolls to that screen and flashes it.
+  function go(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.add("flash");
+    setTimeout(() => el.classList.remove("flash"), 900);
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-go]");
+    if (t) { e.preventDefault(); go(t.dataset.go); }
+  });
+  document.querySelectorAll('header nav a').forEach(a => a.addEventListener("click", (e) => {
+    e.preventDefault(); go(a.getAttribute("href").slice(1));
+  }));
+</script>
+</body>
+</html>
