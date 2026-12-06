@@ -1,0 +1,109 @@
+# Renewly architecture
+
+How the app is put together. The rules (what's allowed where) live in [`AGENTS.md`](../AGENTS.md) §4–6. This document explains the *why* and the data flow.
+
+## 1. System overview
+
+```mermaid
+flowchart LR
+  subgraph Phone["Phone (Flutter app)"]
+    V[Views] --> VM[ViewModels<br/>Riverpod Notifiers]
+    VM --> R[Repositories]
+    R --> DB[(drift / SQLite<br/>source of truth)]
+    R --> FS[Local files<br/>document images]
+    VM --> SV[Services]
+    SV --> OCR[ML Kit<br/>scanner + OCR]
+    SV --> NT[Local notifications]
+    SV --> BK[Backup:<br/>iCloud / Google Drive]
+    SY[Sync service] <--> DB
+  end
+  subgraph Supabase["Supabase (renewly-dev / renewly-prod)"]
+    AU[Auth]
+    PG[(Postgres + RLS<br/>item details only)]
+    EF[Edge Function<br/>extract-fields]
+  end
+  SY <--> PG
+  SV -- "OCR text only" --> EF
+  EF -- "AI provider key<br/>(server secret)" --> AI[(AI provider)]
+  VM -.-> AU
+```
+
+**What leaves the phone:** item details (title, category, dates, amount, notes) when signed in, and OCR *text* during AI extraction.
+**What never leaves the phone:** document images (except the user's own cloud backup), reminder schedules, card or ID numbers.
+
+## 2. MVVM in practice
+
+A single screen, *Subscription detail* (`s-sub-detail`), as an example:
+
+```mermaid
+sequenceDiagram
+  participant View as SubscriptionDetailView
+  participant VM as SubscriptionDetailViewModel
+  participant Repo as SubscriptionRepository
+  participant DB as drift
+  participant Notif as ReminderService
+
+  View->>VM: ref.watch(subscriptionDetailViewModelProvider(id))
+  VM->>Repo: watch(id)
+  Repo->>DB: SELECT … (stream)
+  DB-->>Repo: SubscriptionRow
+  Repo-->>VM: Subscription (domain model)
+  VM-->>View: AsyncValue<SubscriptionDetailState>
+  View->>VM: markCancelled()
+  VM->>Repo: update(status: cancelled)
+  Repo->>DB: UPDATE … (+ pending_sync)
+  VM->>Notif: cancelFor(subscription)
+  DB-->>View: stream emits → UI updates automatically
+```
+
+- The View only renders state and forwards user intent (`markCancelled()`).
+- The ViewModel orchestrates the change. It never touches drift rows or Supabase JSON.
+- Because the UI watches a drift stream, every screen showing that subscription (Home, the Subs tab, Search) updates without manual refreshes.
+
+## 3. Offline-first sync
+
+1. Every write goes to drift first and sets `updated_at = now()` and `sync_state = pending`.
+2. When signed in and online, the **sync service** pushes pending rows to Supabase (upsert by UUID), then pulls rows changed since its last sync cursor.
+3. **Conflicts:** last write wins on `updated_at`. Deletes are soft (`deleted_at`) so they propagate.
+4. **First sign-up:** all existing local rows are marked pending and uploaded, so no data is lost by starting without an account.
+5. Sync failures are retried with backoff and never block the UI.
+
+## 4. Scan → AI extraction
+
+```mermaid
+flowchart LR
+  A[Document scanner<br/>ML Kit] --> B[Image saved locally]
+  B --> C[On-device OCR<br/>ML Kit text recognition]
+  C --> D{Signed in?}
+  D -- yes --> E[Edge Function<br/>extract-fields]
+  E --> F[JSON: type, title,<br/>issued_on, expires_on, amount]
+  D -- no --> G[Heuristic date parser<br/>on device]
+  F --> H[Review screen<br/>user confirms]
+  G --> H
+```
+
+- The Edge Function validates the user's JWT, rate-limits per user, sends only the OCR text to the AI provider, and returns a strict JSON schema. Low-confidence fields come back `null` and are highlighted in the review screen.
+- The AI provider key exists only as a Supabase secret.
+
+## 5. Reminders
+
+- Each item has reminder offsets (documents default to 60/30/7 days, subscriptions to 3 days) and the user sets a reminder time (default 09:00 local).
+- `ReminderService.rescheduleAll()` runs on app start, after every write, and after a time zone change. It cancels and re-creates notifications from the data, so reminders are always derived and never drift.
+- Subscriptions roll their `next_renewal_on` forward each cycle when the date passes.
+- Platform limits (iOS allows 64 pending notifications) are handled by scheduling only the nearest reminders and topping up on each app start.
+
+## 6. Backup (no server storage cost)
+
+- iOS: the app's documents folder plus a database export go to the user's iCloud Drive container.
+- Android: the same, to the app folder in the user's Google Drive.
+- Restore happens on a new device after sign-in, or manually from Settings.
+
+## 7. Environments and configuration
+
+| | Dev | Prod |
+|---|---|---|
+| Supabase project | `renewly-dev` | `renewly-prod` |
+| App config | `app/env/dev.json` (git-ignored) | `app/env/prod.json` (CI secret) |
+| Bundle ID | `com.sufyankamil.renewly.dev` | `com.sufyankamil.renewly` |
+
+Config is passed with `--dart-define-from-file`. Only the Supabase URL and publishable key go into the app.
