@@ -48,12 +48,15 @@ jobs:
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed .
 
+      # Generators write 80-column code; we format it to the repo's 100 columns afterwards,
+      # exactly as developers do locally, then fail if anything differs from what's committed.
       - name: Check generated code is up to date
         run: |
-          dart run build_runner build --delete-conflicting-outputs
+          dart run build_runner build
           flutter gen-l10n
+          dart format .
           if ! git diff --exit-code -- .; then
-            echo "::error::Generated files are out of date. Run build_runner and flutter gen-l10n, then commit."
+            echo "::error::Generated files are out of date. Run 'dart run build_runner build && flutter gen-l10n && dart format .' and commit."
             exit 1
           fi
 

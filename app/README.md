@@ -9,7 +9,7 @@ Developed and built in CI with **Flutter 3.47.6** (stable). When upgrading, upda
 ```bash
 cp env/dev.json.example env/dev.json   # fill in values once the Supabase issue lands
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build && dart format .
 flutter run --dart-define-from-file=env/dev.json
 ```
 

@@ -106,7 +106,7 @@ app/lib/
 ## 7. Coding standards (Flutter)
 
 - Use the latest stable Flutter and Dart. Run `dart format .` (line length 100) and get a clean `flutter analyze` with `very_good_analysis` before committing.
-- Generated files (`*.g.dart`, `*.freezed.dart`) are committed, and are regenerated with `dart run build_runner build --delete-conflicting-outputs`.
+- Generated files (`*.g.dart`, `*.freezed.dart`, `l10n/gen`) are committed. Regenerate with `dart run build_runner build && flutter gen-l10n && dart format .`. Always format afterwards: generators write 80 columns, and CI fails if generated files differ from what's committed.
 - Naming: files `snake_case.dart`; classes `PascalCase`; screens `<Name>View`, ViewModels `<Name>ViewModel`, repositories `<Name>Repository`.
 - All user-facing strings go through `l10n` (ARB files). Don't hard-code text in widgets.
 - Accessibility: tappable targets must be at least 48×48, every icon button needs a semantic label, and screens must support dynamic type.
@@ -143,7 +143,7 @@ Run from `app/` unless noted. These become valid once the scaffolding issue land
 
 ```bash
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build && dart format .
 flutter analyze
 flutter test
 flutter run --dart-define-from-file=env/dev.json
