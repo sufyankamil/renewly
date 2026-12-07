@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_router.dart';
 import 'package:renewly/core/theme/app_theme.dart';
 import 'package:renewly/features/reminders/data/reminder_sync.dart';
+import 'package:renewly/features/subscriptions/data/renewal_roll_forward.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
 
 class RenewlyApp extends ConsumerStatefulWidget {
@@ -22,10 +23,16 @@ class _RenewlyAppState extends ConsumerState<RenewlyApp> {
     super.initState();
     // Start keeping reminders in step with the data for the life of the app.
     ref.read(reminderSyncProvider);
+    // Renewal dates that passed while the app was closed move to their next cycle.
+    unawaited(ref.read(renewalRollForwardProvider.notifier).run());
     // Back in the foreground: the date or time zone may have changed.
-    _lifecycle = AppLifecycleListener(
-      onResume: () => unawaited(ref.read(reminderSyncProvider.notifier).refresh()),
-    );
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(_onResume()));
+  }
+
+  Future<void> _onResume() async {
+    await ref.read(renewalRollForwardProvider.notifier).run();
+    if (!mounted) return;
+    await ref.read(reminderSyncProvider.notifier).refresh();
   }
 
   @override
