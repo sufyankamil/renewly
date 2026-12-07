@@ -309,7 +309,7 @@
           </div>
         </div>
         <div class="notes"><ul>
-          <li>The service catalogue is bundled with the app; each service pre-fills its cancel link and usual price.</li>
+          <li>The service catalogue is bundled with the app; each service pre-fills its name and, where there is one stable page, its cancel link. Prices are not pre-filled: they vary by country and plan.</li>
           <li>Later: detect subscriptions from forwarded receipt emails.</li>
         </ul></div>
       </div>
@@ -331,13 +331,15 @@
             <div class="seg"><span class="on">App Store</span><span>Play Store</span><span>Website</span><span>Other</span></div>
             <div class="field"><div class="k">Paid with</div><div class="v">Visa ending 4821 (label only)</div></div>
             <div class="row-s" style="border:none;padding:2px 0"><span>Free trial</span><span class="toggle"></span></div>
-            <div class="row-s" style="border:none;padding:2px 0"><span>Remind me 3 days before</span><span class="toggle on"></span></div>
+            <div class="row-s" style="border:none;padding:2px 0"><span>Remind me</span><span>3 days before ▾</span></div>
             <div style="flex:1"></div>
             <span class="btn primary" data-go="s-sub-detail">Save</span>
           </div>
         </div>
         <div class="notes"><ul>
-          <li>"Paid with" is a free-text label; card numbers are never stored.</li>
+          <li>"Paid with" is a free-text label; card numbers are never stored (5+ digits, even split by spaces or dashes, are refused).</li>
+          <li>Custom services show a Name field; catalogue services show their name in the title.</li>
+          <li>Reminder: 1, 3, 7 or 14 days before. Until the detail screen exists, Save returns to Home.</li>
           <li>Free trial ON shows "Trial ends" and moves the reminder to the day before it ends.</li>
           <li>Next renewal rolls forward automatically each cycle.</li>
         </ul></div>

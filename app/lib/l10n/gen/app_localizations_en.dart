@@ -59,4 +59,159 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get comingSoon => 'Coming soon';
+
+  @override
+  String get addSheetTitle => 'Add to Renewly';
+
+  @override
+  String get addSheetScan => 'Scan a document or receipt';
+
+  @override
+  String get addSheetSubscription => 'Add a subscription';
+
+  @override
+  String get addSheetSubscriptionHint => 'Netflix, gym, app plans…';
+
+  @override
+  String get addSheetManual => 'Add manually';
+
+  @override
+  String get addSheetImport => 'Import from photos or files';
+
+  @override
+  String get subPickTitle => 'Add subscription';
+
+  @override
+  String get subPickSearchHint => 'Search services';
+
+  @override
+  String get subPickPopular => 'Popular';
+
+  @override
+  String get subPickNoMatch => 'No matching service. Add it as a custom subscription.';
+
+  @override
+  String get subPickCustom => 'Custom subscription';
+
+  @override
+  String get subFormCustomTitle => 'New subscription';
+
+  @override
+  String get subFormName => 'Name';
+
+  @override
+  String get subFormNameHint => 'e.g. Gym membership';
+
+  @override
+  String get subFormNameError => 'Enter a name (up to 80 characters).';
+
+  @override
+  String get subFormAmount => 'Amount';
+
+  @override
+  String get subFormAmountError => 'Enter an amount, e.g. 56.00.';
+
+  @override
+  String get subFormCurrency => 'Currency';
+
+  @override
+  String get subFormBillingCycle => 'Billing cycle';
+
+  @override
+  String get cycleWeekly => 'Weekly';
+
+  @override
+  String get cycleMonthly => 'Monthly';
+
+  @override
+  String get cycleYearly => 'Yearly';
+
+  @override
+  String get cycleCustom => 'Custom';
+
+  @override
+  String get subFormCycleDays => 'Renews every';
+
+  @override
+  String get subFormCycleDaysSuffix => 'days';
+
+  @override
+  String get subFormCycleDaysError => 'Enter a number of days from 1 to 3650.';
+
+  @override
+  String get subFormNextRenewal => 'Next renewal';
+
+  @override
+  String get subFormSubscribedVia => 'Subscribed via';
+
+  @override
+  String get viaAppStore => 'App Store';
+
+  @override
+  String get viaPlayStore => 'Play Store';
+
+  @override
+  String get viaWebsite => 'Website';
+
+  @override
+  String get viaOther => 'Other';
+
+  @override
+  String get subFormPaidWith => 'Paid with (optional)';
+
+  @override
+  String get subFormPaidWithHint => 'e.g. Visa ending 4821';
+
+  @override
+  String get subFormPaidWithHelper => 'A label only. Never enter a full card number.';
+
+  @override
+  String get subFormPaidWithError =>
+      'This looks like a card number. Use a label such as \"Visa ending 4821\".';
+
+  @override
+  String get subFormFreeTrial => 'Free trial';
+
+  @override
+  String get subFormTrialEnds => 'Trial ends';
+
+  @override
+  String get subFormTrialEndsError => 'Pick the date the trial ends.';
+
+  @override
+  String get subFormPickDate => 'Pick a date';
+
+  @override
+  String get subFormRemindMe => 'Remind me';
+
+  @override
+  String get subFormRemindRenewal => 'Before it renews';
+
+  @override
+  String get subFormRemindTrial => 'Before the trial ends';
+
+  @override
+  String daysBefore(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days before',
+      one: '1 day before',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subFormSaved(String name) {
+    return '$name added';
+  }
+
+  @override
+  String get subFormSaveError => 'Couldn\'t save. Please try again.';
 }

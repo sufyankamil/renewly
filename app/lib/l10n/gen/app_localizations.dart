@@ -151,6 +151,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{days, plural, =1{1 day ago} other{{days} days ago}}'**
   String overdueByDays(int days);
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// Subtitle on an add option that isn't available yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoon;
+
+  /// No description provided for @addSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Renewly'**
+  String get addSheetTitle;
+
+  /// No description provided for @addSheetScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a document or receipt'**
+  String get addSheetScan;
+
+  /// No description provided for @addSheetSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a subscription'**
+  String get addSheetSubscription;
+
+  /// No description provided for @addSheetSubscriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Netflix, gym, app plans…'**
+  String get addSheetSubscriptionHint;
+
+  /// No description provided for @addSheetManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Add manually'**
+  String get addSheetManual;
+
+  /// No description provided for @addSheetImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from photos or files'**
+  String get addSheetImport;
+
+  /// No description provided for @subPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add subscription'**
+  String get subPickTitle;
+
+  /// No description provided for @subPickSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search services'**
+  String get subPickSearchHint;
+
+  /// No description provided for @subPickPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular'**
+  String get subPickPopular;
+
+  /// No description provided for @subPickNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching service. Add it as a custom subscription.'**
+  String get subPickNoMatch;
+
+  /// No description provided for @subPickCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom subscription'**
+  String get subPickCustom;
+
+  /// No description provided for @subFormCustomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New subscription'**
+  String get subFormCustomTitle;
+
+  /// No description provided for @subFormName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get subFormName;
+
+  /// No description provided for @subFormNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Gym membership'**
+  String get subFormNameHint;
+
+  /// No description provided for @subFormNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name (up to 80 characters).'**
+  String get subFormNameError;
+
+  /// No description provided for @subFormAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get subFormAmount;
+
+  /// No description provided for @subFormAmountError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount, e.g. 56.00.'**
+  String get subFormAmountError;
+
+  /// No description provided for @subFormCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get subFormCurrency;
+
+  /// No description provided for @subFormBillingCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing cycle'**
+  String get subFormBillingCycle;
+
+  /// No description provided for @cycleWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get cycleWeekly;
+
+  /// No description provided for @cycleMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get cycleMonthly;
+
+  /// No description provided for @cycleYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get cycleYearly;
+
+  /// No description provided for @cycleCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get cycleCustom;
+
+  /// No description provided for @subFormCycleDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews every'**
+  String get subFormCycleDays;
+
+  /// No description provided for @subFormCycleDaysSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'days'**
+  String get subFormCycleDaysSuffix;
+
+  /// No description provided for @subFormCycleDaysError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number of days from 1 to 3650.'**
+  String get subFormCycleDaysError;
+
+  /// No description provided for @subFormNextRenewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Next renewal'**
+  String get subFormNextRenewal;
+
+  /// No description provided for @subFormSubscribedVia.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribed via'**
+  String get subFormSubscribedVia;
+
+  /// No description provided for @viaAppStore.
+  ///
+  /// In en, this message translates to:
+  /// **'App Store'**
+  String get viaAppStore;
+
+  /// No description provided for @viaPlayStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Play Store'**
+  String get viaPlayStore;
+
+  /// No description provided for @viaWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get viaWebsite;
+
+  /// No description provided for @viaOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get viaOther;
+
+  /// No description provided for @subFormPaidWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid with (optional)'**
+  String get subFormPaidWith;
+
+  /// No description provided for @subFormPaidWithHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Visa ending 4821'**
+  String get subFormPaidWithHint;
+
+  /// Helper under the payment label field. Card numbers are never stored.
+  ///
+  /// In en, this message translates to:
+  /// **'A label only. Never enter a full card number.'**
+  String get subFormPaidWithHelper;
+
+  /// No description provided for @subFormPaidWithError.
+  ///
+  /// In en, this message translates to:
+  /// **'This looks like a card number. Use a label such as \"Visa ending 4821\".'**
+  String get subFormPaidWithError;
+
+  /// No description provided for @subFormFreeTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Free trial'**
+  String get subFormFreeTrial;
+
+  /// No description provided for @subFormTrialEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial ends'**
+  String get subFormTrialEnds;
+
+  /// No description provided for @subFormTrialEndsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the date the trial ends.'**
+  String get subFormTrialEndsError;
+
+  /// No description provided for @subFormPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get subFormPickDate;
+
+  /// No description provided for @subFormRemindMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get subFormRemindMe;
+
+  /// No description provided for @subFormRemindRenewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Before it renews'**
+  String get subFormRemindRenewal;
+
+  /// No description provided for @subFormRemindTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the trial ends'**
+  String get subFormRemindTrial;
+
+  /// Reminder offset choice.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day before} other{{days} days before}}'**
+  String daysBefore(int days);
+
+  /// Snackbar after saving a subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added'**
+  String subFormSaved(String name);
+
+  /// No description provided for @subFormSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Please try again.'**
+  String get subFormSaveError;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

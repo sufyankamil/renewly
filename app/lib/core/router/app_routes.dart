@@ -2,4 +2,18 @@
 abstract final class AppRoutes {
   /// Home timeline (`s-home`).
   static const home = '/';
+
+  /// Service picker for a new subscription (`s-sub-pick`).
+  static const newSubscription = '/subscriptions/new';
+
+  /// Path parameter of [subscriptionForm]: a catalogue service key, or [customService].
+  static const serviceParam = 'service';
+
+  /// [serviceParam] value for a subscription that isn't in the catalogue.
+  static const customService = 'custom';
+
+  /// New subscription form (`s-sub-form`), pre-filled from the catalogue when [serviceKey]
+  /// names a known service.
+  static String subscriptionForm(String? serviceKey) =>
+      '$newSubscription/${serviceKey ?? customService}';
 }

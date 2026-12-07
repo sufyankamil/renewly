@@ -83,10 +83,14 @@ abstract final class SubscriptionRules {
   static final _currency = RegExp(r'^[A-Z]{3}$');
   static final _cardLikeDigits = RegExp('[0-9]{5,}');
 
+  static final _digitSeparators = RegExp(r'[\s.\-_/]');
+
   /// True when [label] can't contain a card number: at most 60 characters and no run of five
-  /// or more digits.
+  /// or more digits, even when the digits are split by spaces, dashes or dots
+  /// (`4111 1111 1111 1111`).
   static bool isSafePaymentLabel(String? label) =>
-      label == null || (label.length <= 60 && !_cardLikeDigits.hasMatch(label));
+      label == null ||
+      (label.length <= 60 && !_cardLikeDigits.hasMatch(label.replaceAll(_digitSeparators, '')));
 
   static List<SubscriptionProblem> validate(Subscription s) => [
     if (s.name.trim().isEmpty || s.name.length > 80) SubscriptionProblem.emptyName,
