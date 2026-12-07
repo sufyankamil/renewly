@@ -1,0 +1,27 @@
+{
+  "@@locale": "en",
+  "appTitle": "Renewly",
+  "@appTitle": { "description": "App name shown in the app bar and task switcher." },
+  "homeEmptyTitle": "Nothing to renew yet",
+  "@homeEmptyTitle": { "description": "Home screen empty state title." },
+  "homeEmptyMessage": "Add a document or subscription and we'll remind you before it expires or renews.",
+  "@homeEmptyMessage": { "description": "Home screen empty state body." },
+  "homeAddItem": "Add item",
+  "@homeAddItem": { "description": "Tooltip for the add (+) button on Home." },
+  "homeSectionOverdue": "Overdue",
+  "homeSectionThisWeek": "This week",
+  "homeSectionThisMonth": "This month",
+  "homeSectionLater": "Later",
+  "homeErrorMessage": "Something went wrong loading your items.",
+  "@homeErrorMessage": { "description": "Shown when the Home timeline fails to load." },
+  "dueInDays": "{days, plural, =0{Today} =1{Tomorrow} other{In {days} days}}",
+  "@dueInDays": {
+    "description": "Countdown badge for an upcoming item.",
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "overdueByDays": "{days, plural, =1{1 day ago} other{{days} days ago}}",
+  "@overdueByDays": {
+    "description": "Badge for an item whose date has passed.",
+    "placeholders": { "days": { "type": "int" } }
+  }
+}
