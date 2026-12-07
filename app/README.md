@@ -2,6 +2,8 @@
 
 Flutter app for iOS and Android. Architecture and rules: [`../AGENTS.md`](../AGENTS.md) §4–8.
 
+Developed and built in CI with **Flutter 3.47.6** (stable). When upgrading, update `FLUTTER_VERSION` in `.github/workflows/app-ci.yml` in the same PR.
+
 ## Run
 
 ```bash
