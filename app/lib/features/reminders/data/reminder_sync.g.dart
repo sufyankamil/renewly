@@ -98,7 +98,7 @@ final class ReminderSyncProvider extends $NotifierProvider<ReminderSync, int> {
   }
 }
 
-String _$reminderSyncHash() => r'323ca7865824a1bd189de41128eb848afad23122';
+String _$reminderSyncHash() => r'21c3b9a9c7a23eeb6ab1fcc0006d46695f514c3a';
 
 /// Keeps scheduled reminders in step with the data (AGENTS.md §5).
 ///
