@@ -51,7 +51,7 @@ View (Widget)  →  ViewModel (Riverpod Notifier)  →  Repository (interface)  
 | Layer | Lives in | May depend on | Must not |
 |---|---|---|---|
 | **View** | `features/<f>/presentation/views/`, `widgets/` | its ViewModel (via `ref.watch`), shared UI | contain business logic, call repositories or touch the database or network |
-| **ViewModel** | `features/<f>/presentation/view_models/` | repositories, services, domain models | import `package:flutter/material.dart` or widgets, or hold `BuildContext` |
+| **ViewModel** | `features/<f>/presentation/view_models/` | repositories, services, domain models | import `package:material_ui/material_ui.dart` or widgets, or hold `BuildContext` |
 | **Domain** | `features/<f>/domain/` | nothing app-specific (pure Dart) | import Flutter, drift, Supabase or any SDK |
 | **Data** | `features/<f>/data/` | drift, Supabase, platform SDKs | leak SDK types (drift rows, Supabase JSON) above the repository |
 
@@ -112,6 +112,7 @@ app/lib/
 - All user-facing strings go through `l10n` (ARB files). Don't hard-code text in widgets.
 - Accessibility: tappable targets must be at least 48×48, every icon button needs a semantic label, and screens must support dynamic type.
 - No `print`. Use the app logger.
+- Material widgets come from `package:material_ui/material_ui.dart` (`package:flutter/material.dart` is deprecated since Flutter 3.47).
 - Use the current Dart constructor syntax (`const new({super.key})`, `const factory({...}) = _X;`). Run `dart fix --apply` to migrate older code.
 
 ## 8. Testing

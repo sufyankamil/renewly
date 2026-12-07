@@ -21,7 +21,7 @@ permissions:
 
 env:
   # Keep in step with the version the team develops on (see app/README.md).
-  FLUTTER_VERSION: "3.47.6"
+  FLUTTER_VERSION: "3.50.2"
 
 defaults:
   run:
@@ -77,8 +77,15 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Install packages
-        run: flutter pub get
+      # --enforce-lockfile fails if pubspec.lock doesn't match what this Flutter resolves
+      # (for example a lockfile created with a different Flutter version), instead of
+      # silently rewriting it.
+      - name: Install packages (lockfile must match)
+        run: |
+          if ! flutter pub get --enforce-lockfile; then
+            echo "::error::pubspec.lock doesn't match Flutter ${FLUTTER_VERSION}. Run 'flutter pub get' with Flutter ${FLUTTER_VERSION} and commit pubspec.lock."
+            exit 1
+          fi
 
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed .
@@ -91,7 +98,7 @@ jobs:
           flutter gen-l10n
           dart format .
           if ! git diff --exit-code -- .; then
-            echo "::error::Generated files are out of date. Run 'dart run build_runner build && flutter gen-l10n && dart format .' and commit."
+            echo "::error::Generated files (*.g.dart, *.freezed.dart, l10n/gen) are out of date. Run 'dart run build_runner build && flutter gen-l10n && dart format .' and commit."
             exit 1
           fi
 
@@ -129,7 +136,7 @@ jobs:
 
       - name: Build APK
         run: |
-          flutter pub get
+          flutter pub get --enforce-lockfile
           flutter build apk --debug
 
   build-ios:
@@ -148,5 +155,5 @@ jobs:
 
       - name: Build for simulator (no signing needed)
         run: |
-          flutter pub get
+          flutter pub get --enforce-lockfile
           flutter build ios --simulator --debug
