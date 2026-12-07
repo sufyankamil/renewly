@@ -41,7 +41,7 @@ sequenceDiagram
   participant VM as SubscriptionDetailViewModel
   participant Repo as SubscriptionRepository
   participant DB as drift
-  participant Notif as ReminderService
+  participant Sync as ReminderSync
 
   View->>VM: ref.watch(subscriptionDetailViewModelProvider(id))
   VM->>Repo: watch(id)
@@ -52,8 +52,8 @@ sequenceDiagram
   View->>VM: markCancelled()
   VM->>Repo: update(status: cancelled)
   Repo->>DB: UPDATE … (+ pending_sync)
-  VM->>Notif: cancelFor(subscription)
   DB-->>View: stream emits → UI updates automatically
+  DB-->>Sync: stream emits → reminders re-planned
 ```
 
 - The View only renders state and forwards user intent (`markCancelled()`).
@@ -90,9 +90,12 @@ flowchart LR
 ## 5. Reminders
 
 - Each item has reminder offsets (documents default to 60/30/7 days, subscriptions to 3 days) and the user sets a reminder time (default 09:00 local).
-- `ReminderService.rescheduleAll()` runs on app start, after every write, and after a time zone change. It cancels and re-creates notifications from the data, so reminders are always derived and never drift.
+- `ReminderSync` (`features/reminders/data/`) watches the active subscriptions and items in drift for the life of the app, and refreshes when the app comes back to the foreground (the date or time zone may have changed). Each time it asks the pure `ReminderPlanner` for the reminders still to come and hands them to a `ReminderScheduler`, which cancels every pending notification and schedules the new set. Reminders are always derived from the data and never drift, and ViewModels don't schedule anything themselves.
+- `LocalNotificationScheduler` uses `flutter_local_notifications` with the device time zone. It asks for notification permission the first time there is something to remind about, not at launch. Android alarms are inexact (allowed while idle), so no exact-alarm permission is needed. A boot receiver restores them after a restart.
+- A subscription is reminded before its free trial ends (if it is on one), otherwise before its next renewal. An item gets one reminder per offset before it expires.
 - Subscriptions roll their `next_renewal_on` forward each cycle when the date passes.
-- Platform limits (iOS allows 64 pending notifications) are handled by scheduling only the nearest reminders and topping up on each app start.
+- Platform limits (iOS allows 64 pending notifications) are handled by scheduling only the nearest 64 reminders and topping up on every change and every return to the foreground.
+- The reminder time is fixed at 09:00 local until the settings screen adds a choice.
 
 ## 6. Backup (no server storage cost)
 

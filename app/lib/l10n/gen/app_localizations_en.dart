@@ -214,4 +214,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subFormSaveError => 'Couldn\'t save. Please try again.';
+
+  @override
+  String get reminderChannelName => 'Reminders';
+
+  @override
+  String get reminderChannelDescription =>
+      'Before something renews, a trial ends or a document expires';
+
+  @override
+  String reminderRenewalBody(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Renews in $days days',
+      one: 'Renews tomorrow',
+      zero: 'Renews today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderTrialBody(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Free trial ends in $days days',
+      one: 'Free trial ends tomorrow',
+      zero: 'Free trial ends today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderExpiryBody(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Expires in $days days',
+      one: 'Expires tomorrow',
+      zero: 'Expires today',
+    );
+    return '$_temp0';
+  }
 }
