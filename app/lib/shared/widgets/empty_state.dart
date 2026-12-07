@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EmptyState extends StatelessWidget {
   const new({required this.icon, required this.title, required this.message, super.key});

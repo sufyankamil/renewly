@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Placeholder theme until the visual design issue defines brand tokens.
 abstract final class AppTheme {

@@ -2,7 +2,7 @@
 
 Flutter app for iOS and Android. Architecture and rules: [`../AGENTS.md`](../AGENTS.md) §4–8.
 
-Developed and built in CI with **Flutter 3.47.6** (stable). When upgrading, update `FLUTTER_VERSION` in `.github/workflows/app-ci.yml` in the same PR.
+Developed and built in CI with **Flutter 3.50.2** (stable, Dart 3.14). When upgrading, update `FLUTTER_VERSION` in `.github/workflows/app-ci.yml` and the `sdk` constraint in `pubspec.yaml` in the same PR, then commit the regenerated `pubspec.lock`.
 
 ## Run
 
