@@ -27,7 +27,7 @@ Only **item details** that sync between a user's devices. Document images, OCR t
 - RLS is on for every table; each policy is `to authenticated` **and** checks `(select auth.uid()) = user_id`. Updates also check `with check`, so a row can't be handed to another user.
 - `anon` has no grants. `authenticated` is granted explicitly, because new tables aren't exposed to the Data API automatically.
 - Items can only link to the same user's people (composite foreign key).
-- `payment_label` rejects five or more digits in a row, so a card number can't be stored by mistake.
+- `payment_label` rejects five or more digits in a row, even when split by spaces, dots, dashes, underscores or slashes, so a card number can't be stored by mistake (same rule as the app's `SubscriptionRules.isSafePaymentLabel`).
 
 ## Working on the schema
 
