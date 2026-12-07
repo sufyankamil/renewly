@@ -1,0 +1,68 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:renewly/features/home/presentation/view_models/home_state.dart';
+import 'package:renewly/features/home/presentation/view_models/home_view_model.dart';
+import 'package:renewly/features/home/presentation/widgets/due_item_tile.dart';
+import 'package:renewly/l10n/gen/app_localizations.dart';
+import 'package:renewly/shared/widgets/empty_state.dart';
+
+/// Home timeline (`s-home`). Renders [HomeState]; holds no logic of its own.
+class HomeView extends ConsumerWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final state = ref.watch(homeViewModelProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.appTitle)),
+      body: switch (state) {
+        AsyncData(:final value) when value.isEmpty => EmptyState(
+          icon: Icons.event_available_outlined,
+          title: l10n.homeEmptyTitle,
+          message: l10n.homeEmptyMessage,
+        ),
+        AsyncData(:final value) => _Timeline(state: value),
+        AsyncError() => Center(child: Text(l10n.homeErrorMessage)),
+        _ => const Center(child: CircularProgressIndicator()),
+      },
+      // The add flow (`s-add`) is built in its own issue; the button is disabled until then.
+      floatingActionButton: FloatingActionButton(
+        tooltip: l10n.homeAddItem,
+        onPressed: null,
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
+
+class _Timeline extends StatelessWidget {
+  const new({required this.state});
+
+  final HomeState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final sections = [
+      (l10n.homeSectionOverdue, state.overdue),
+      (l10n.homeSectionThisWeek, state.thisWeek),
+      (l10n.homeSectionThisMonth, state.thisMonth),
+      (l10n.homeSectionLater, state.later),
+    ].where((section) => section.$2.isNotEmpty);
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+      children: [
+        for (final (title, items) in sections) ...[
+          Padding(
+            padding: const EdgeInsets.only(top: 16, bottom: 8),
+            child: Text(title, style: Theme.of(context).textTheme.labelLarge),
+          ),
+          for (final item in items) DueItemTile(item: item),
+        ],
+      ],
+    );
+  }
+}

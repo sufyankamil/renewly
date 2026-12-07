@@ -111,6 +111,7 @@ app/lib/
 - All user-facing strings go through `l10n` (ARB files). Don't hard-code text in widgets.
 - Accessibility: tappable targets must be at least 48×48, every icon button needs a semantic label, and screens must support dynamic type.
 - No `print`. Use the app logger.
+- Use the current Dart constructor syntax (`const new({super.key})`, `const factory({...}) = _X;`). Run `dart fix --apply` to migrate older code.
 
 ## 8. Testing
 
@@ -123,6 +124,8 @@ app/lib/
 | Supabase | RLS policy tests (`supabase test db`) | every table |
 
 Tests live under `app/test/`, mirroring `lib/`. A bug fix starts with a failing test.
+
+Riverpod 3 tips: create containers with `ProviderContainer.test(overrides: [...])`, keep an auto-dispose ViewModel alive with `container.listen(provider, (_, _) {})` before awaiting `.future`, override `todayProvider` instead of relying on the real clock, and pass `retry: (_, _) => null` when asserting on errors.
 
 ## 9. Definition of done
 
