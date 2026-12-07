@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/features/home/presentation/view_models/home_state.dart';
 import 'package:renewly/features/home/presentation/view_models/home_view_model.dart';
+import 'package:renewly/features/home/presentation/widgets/add_sheet.dart';
 import 'package:renewly/features/home/presentation/widgets/due_item_tile.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
 import 'package:renewly/shared/widgets/empty_state.dart';
@@ -27,10 +28,9 @@ class HomeView extends ConsumerWidget {
         AsyncError() => Center(child: Text(l10n.homeErrorMessage)),
         _ => const Center(child: CircularProgressIndicator()),
       },
-      // The add flow (`s-add`) is built in its own issue; the button is disabled until then.
       floatingActionButton: FloatingActionButton(
         tooltip: l10n.homeAddItem,
-        onPressed: null,
+        onPressed: () => AddSheet.show(context),
         child: const Icon(Icons.add),
       ),
     );

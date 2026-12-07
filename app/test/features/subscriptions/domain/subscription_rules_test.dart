@@ -24,6 +24,18 @@ void main() {
     test('rejects five or more digits in a row', () {
       expect(SubscriptionRules.isSafePaymentLabel('4111111111111111'), isFalse);
       expect(SubscriptionRules.isSafePaymentLabel('card 41111'), isFalse);
+    });
+
+    test('rejects card numbers split by spaces, dashes or dots', () {
+      expect(SubscriptionRules.isSafePaymentLabel('4111 1111 1111 1111'), isFalse);
+      expect(SubscriptionRules.isSafePaymentLabel('4111-1111-1111-1111'), isFalse);
+      expect(SubscriptionRules.isSafePaymentLabel('4111.1111'), isFalse);
+      expect(SubscriptionRules.isSafePaymentLabel('Mastercard 5555 4444'), isFalse);
+    });
+
+    test('still accepts a label with a short number', () {
+      expect(SubscriptionRules.isSafePaymentLabel('Visa ending 4821'), isTrue);
+      expect(SubscriptionRules.isSafePaymentLabel('Amex ••• 1005'), isTrue);
       expect(SubscriptionRules.validate(valid.copyWith(paymentLabel: '4111 111111111111')), [
         SubscriptionProblem.unsafePaymentLabel,
       ]);

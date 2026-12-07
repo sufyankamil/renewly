@@ -1,27 +1,115 @@
 {
   "@@locale": "en",
   "appTitle": "Renewly",
-  "@appTitle": { "description": "App name shown in the app bar and task switcher." },
+  "@appTitle": {
+    "description": "App name shown in the app bar and task switcher."
+  },
   "homeEmptyTitle": "Nothing to renew yet",
-  "@homeEmptyTitle": { "description": "Home screen empty state title." },
+  "@homeEmptyTitle": {
+    "description": "Home screen empty state title."
+  },
   "homeEmptyMessage": "Add a document or subscription and we'll remind you before it expires or renews.",
-  "@homeEmptyMessage": { "description": "Home screen empty state body." },
+  "@homeEmptyMessage": {
+    "description": "Home screen empty state body."
+  },
   "homeAddItem": "Add item",
-  "@homeAddItem": { "description": "Tooltip for the add (+) button on Home." },
+  "@homeAddItem": {
+    "description": "Tooltip for the add (+) button on Home."
+  },
   "homeSectionOverdue": "Overdue",
   "homeSectionThisWeek": "This week",
   "homeSectionThisMonth": "This month",
   "homeSectionLater": "Later",
   "homeErrorMessage": "Something went wrong loading your items.",
-  "@homeErrorMessage": { "description": "Shown when the Home timeline fails to load." },
+  "@homeErrorMessage": {
+    "description": "Shown when the Home timeline fails to load."
+  },
   "dueInDays": "{days, plural, =0{Today} =1{Tomorrow} other{In {days} days}}",
   "@dueInDays": {
     "description": "Countdown badge for an upcoming item.",
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "overdueByDays": "{days, plural, =1{1 day ago} other{{days} days ago}}",
   "@overdueByDays": {
     "description": "Badge for an item whose date has passed.",
-    "placeholders": { "days": { "type": "int" } }
-  }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "save": "Save",
+  "comingSoon": "Coming soon",
+  "@comingSoon": {
+    "description": "Subtitle on an add option that isn't available yet."
+  },
+  "addSheetTitle": "Add to Renewly",
+  "addSheetScan": "Scan a document or receipt",
+  "addSheetSubscription": "Add a subscription",
+  "addSheetSubscriptionHint": "Netflix, gym, app plans…",
+  "addSheetManual": "Add manually",
+  "addSheetImport": "Import from photos or files",
+  "subPickTitle": "Add subscription",
+  "subPickSearchHint": "Search services",
+  "subPickPopular": "Popular",
+  "subPickNoMatch": "No matching service. Add it as a custom subscription.",
+  "subPickCustom": "Custom subscription",
+  "subFormCustomTitle": "New subscription",
+  "subFormName": "Name",
+  "subFormNameHint": "e.g. Gym membership",
+  "subFormNameError": "Enter a name (up to 80 characters).",
+  "subFormAmount": "Amount",
+  "subFormAmountError": "Enter an amount, e.g. 56.00.",
+  "subFormCurrency": "Currency",
+  "subFormBillingCycle": "Billing cycle",
+  "cycleWeekly": "Weekly",
+  "cycleMonthly": "Monthly",
+  "cycleYearly": "Yearly",
+  "cycleCustom": "Custom",
+  "subFormCycleDays": "Renews every",
+  "subFormCycleDaysSuffix": "days",
+  "subFormCycleDaysError": "Enter a number of days from 1 to 3650.",
+  "subFormNextRenewal": "Next renewal",
+  "subFormSubscribedVia": "Subscribed via",
+  "viaAppStore": "App Store",
+  "viaPlayStore": "Play Store",
+  "viaWebsite": "Website",
+  "viaOther": "Other",
+  "subFormPaidWith": "Paid with (optional)",
+  "subFormPaidWithHint": "e.g. Visa ending 4821",
+  "subFormPaidWithHelper": "A label only. Never enter a full card number.",
+  "@subFormPaidWithHelper": {
+    "description": "Helper under the payment label field. Card numbers are never stored."
+  },
+  "subFormPaidWithError": "This looks like a card number. Use a label such as \"Visa ending 4821\".",
+  "subFormFreeTrial": "Free trial",
+  "subFormTrialEnds": "Trial ends",
+  "subFormTrialEndsError": "Pick the date the trial ends.",
+  "subFormPickDate": "Pick a date",
+  "subFormRemindMe": "Remind me",
+  "subFormRemindRenewal": "Before it renews",
+  "subFormRemindTrial": "Before the trial ends",
+  "daysBefore": "{days, plural, =1{1 day before} other{{days} days before}}",
+  "@daysBefore": {
+    "description": "Reminder offset choice.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subFormSaved": "{name} added",
+  "@subFormSaved": {
+    "description": "Snackbar after saving a subscription.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subFormSaveError": "Couldn't save. Please try again."
 }
