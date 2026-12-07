@@ -111,5 +111,37 @@
       }
     }
   },
-  "subFormSaveError": "Couldn't save. Please try again."
+  "subFormSaveError": "Couldn't save. Please try again.",
+  "reminderChannelName": "Reminders",
+  "@reminderChannelName": {
+    "description": "Android notification channel name."
+  },
+  "reminderChannelDescription": "Before something renews, a trial ends or a document expires",
+  "reminderRenewalBody": "{days, plural, =0{Renews today} =1{Renews tomorrow} other{Renews in {days} days}}",
+  "@reminderRenewalBody": {
+    "description": "Notification body for an upcoming subscription renewal.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderTrialBody": "{days, plural, =0{Free trial ends today} =1{Free trial ends tomorrow} other{Free trial ends in {days} days}}",
+  "@reminderTrialBody": {
+    "description": "Notification body before a free trial ends.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderExpiryBody": "{days, plural, =0{Expires today} =1{Expires tomorrow} other{Expires in {days} days}}",
+  "@reminderExpiryBody": {
+    "description": "Notification body before a document expires.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  }
 }

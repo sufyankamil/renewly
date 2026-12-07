@@ -439,6 +439,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t save. Please try again.'**
   String get subFormSaveError;
+
+  /// Android notification channel name.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get reminderChannelName;
+
+  /// No description provided for @reminderChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Before something renews, a trial ends or a document expires'**
+  String get reminderChannelDescription;
+
+  /// Notification body for an upcoming subscription renewal.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Renews today} =1{Renews tomorrow} other{Renews in {days} days}}'**
+  String reminderRenewalBody(int days);
+
+  /// Notification body before a free trial ends.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Free trial ends today} =1{Free trial ends tomorrow} other{Free trial ends in {days} days}}'**
+  String reminderTrialBody(int days);
+
+  /// Notification body before a document expires.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Expires today} =1{Expires tomorrow} other{Expires in {days} days}}'**
+  String reminderExpiryBody(int days);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
