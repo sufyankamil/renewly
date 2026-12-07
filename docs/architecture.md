@@ -68,6 +68,8 @@ sequenceDiagram
 4. **First sign-up:** all existing local rows are marked pending and uploaded, so no data is lost by starting without an account.
 5. Sync failures are retried with backoff and never block the UI.
 
+**Local schema** (`app/lib/core/database/`): drift tables mirror the Supabase tables column for column (enums are stored by their Supabase value, such as `app_store`; dates as `YYYY-MM-DD` text). Only `sync_state` is local. To change the schema, bump `schemaVersion`, add a migration step, then run `dart run drift_dev make-migrations` from `app/`. That command exports `drift_schemas/` (committed) and generates migration tests under `test/drift/`. Each local schema change needs a matching Supabase migration.
+
 ## 4. Scan → AI extraction
 
 ```mermaid

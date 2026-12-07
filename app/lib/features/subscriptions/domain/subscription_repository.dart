@@ -1,0 +1,15 @@
+import 'package:renewly/features/subscriptions/domain/subscription.dart';
+
+abstract interface class SubscriptionRepository {
+  /// Active, non-deleted subscriptions, soonest renewal first. Emits again on every change.
+  Stream<List<Subscription>> watchActive();
+
+  /// One subscription, or null if it doesn't exist or was deleted.
+  Stream<Subscription?> watch(String id);
+
+  /// Inserts or updates. Throws [InvalidSubscriptionException] if the rules aren't met.
+  Future<void> save(Subscription subscription);
+
+  /// Soft delete, so the deletion syncs to other devices.
+  Future<void> delete(String id);
+}
