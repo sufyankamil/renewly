@@ -89,7 +89,8 @@ app/lib/
 
 - **Local SQLite (drift) is the source of truth.** The UI reads only from drift streams, never directly from Supabase.
 - **Sync** is a background service: local changes are queued (`pending_sync`) and pushed when signed in and online, and remote changes are pulled into drift. Conflicts are resolved last-write-wins on `updated_at`, with a soft-delete `deleted_at`.
-- **IDs** are UUID v4, generated on the device, so items created offline sync without remapping.
+- **IDs** are UUID v7, generated on the device, so items created offline sync without remapping. v7 is time-ordered, which keeps Postgres indexes compact (random v4 IDs fragment them).
+- **Sync columns:** the device sets `updated_at` (last write wins); the server trigger sets `server_updated_at`, which is the pull cursor. See [`supabase/README.md`](supabase/README.md).
 - **Dates:** store expiry and renewal as dates (`YYYY-MM-DD`, no time zone) and timestamps as UTC. Convert to local time only in the UI.
 - **Money:** store `amount_minor` (an integer in minor units) plus an ISO-4217 `currency`. Never use `double` for money.
 - **Reminders** are scheduled locally (`flutter_local_notifications`) and rebuilt from data on app start and after every change. They are never stored in Supabase.

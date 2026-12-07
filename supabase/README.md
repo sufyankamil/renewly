@@ -1,0 +1,50 @@
+# Renewly backend (Supabase)
+
+Database schema, Row Level Security and tests. Rules: [`../AGENTS.md`](../AGENTS.md) §5–6. Data flow: [`../docs/architecture.md`](../docs/architecture.md).
+
+## What's stored here
+
+Only **item details** that sync between a user's devices. Document images, OCR text, reminders, card numbers and document numbers never reach Supabase.
+
+| Table | Holds |
+|---|---|
+| `people` | Owners of items: self, family, vehicle, home |
+| `items` | Documents, warranties, receipts: title, category, dates, where the original is kept, reminder offsets |
+| `subscriptions` | Recurring payments and trials: amount (integer minor units + ISO currency), cycle, next renewal, where subscribed, payment label, how to cancel |
+| `user_settings` | Reminder defaults, reminder time, currency, backup provider |
+
+### Sync columns (every synced table)
+
+| Column | Set by | Purpose |
+|---|---|---|
+| `id` | device | UUID (v7 preferred), so offline rows sync without remapping |
+| `updated_at` | device | Last-write-wins conflict resolution |
+| `server_updated_at` | server trigger | Pull cursor: "give me my rows changed since X" |
+| `deleted_at` | device | Soft delete, so deletions reach other devices |
+
+### Security
+
+- RLS is on for every table; each policy is `to authenticated` **and** checks `(select auth.uid()) = user_id`. Updates also check `with check`, so a row can't be handed to another user.
+- `anon` has no grants. `authenticated` is granted explicitly, because new tables aren't exposed to the Data API automatically.
+- Items can only link to the same user's people (composite foreign key).
+- `payment_label` rejects five or more digits in a row, so a card number can't be stored by mistake.
+
+## Working on the schema
+
+```bash
+supabase migration new <name>   # always create migration files with the CLI
+supabase db start               # local Postgres with all migrations (needs Docker)
+supabase test db                # pgTAP tests in tests/database/
+supabase db advisors            # security and performance checks
+```
+
+CI (`.github/workflows/supabase-ci.yml`) runs migrations, lint, advisors and tests on every PR that touches `supabase/`.
+
+## Environments
+
+| | Project | Used by |
+|---|---|---|
+| Development | `renewly-dev` | Local builds (`app/env/dev.json`) |
+| Production | `renewly-prod` | Store builds only |
+
+Apply migrations to a hosted project with `supabase link` and then `supabase db push`, dev first. Never change the hosted schema by hand in the dashboard.

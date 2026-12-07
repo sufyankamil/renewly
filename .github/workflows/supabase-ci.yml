@@ -1,0 +1,77 @@
+name: Supabase CI
+
+on:
+  # Runs on every PR so the required check always reports; the job skips itself when
+  # nothing under supabase/ changed (skipped counts as passing).
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/**"
+      - ".github/workflows/supabase-ci.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: supabase-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Keep in step with the CLI version the team uses locally.
+  SUPABASE_CLI_VERSION: "3.4.0"
+
+jobs:
+  changes:
+    name: Detect Supabase changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      supabase: ${{ steps.filter.outputs.supabase }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Check whether supabase/ changed
+        id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [[ "$EVENT" != "pull_request" ]]; then
+            echo "supabase=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed=$(git diff --name-only "origin/${BASE_REF}...HEAD")
+          if grep -qE '^(supabase/|\.github/workflows/supabase-ci\.yml$)' <<<"$changed"; then
+            echo "supabase=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "supabase=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  database:
+    name: Migrations, lint, advisors, tests
+    needs: changes
+    if: needs.changes.outputs.supabase == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+
+      - name: Start local database and apply migrations
+        run: supabase db start
+
+      - name: Lint schema and functions
+        run: supabase db lint --level warning --fail-on error
+
+      - name: Security and performance advisors
+        run: supabase db advisors --type all --level warn --fail-on error
+
+      - name: Run database tests (pgTAP)
+        run: supabase test db
