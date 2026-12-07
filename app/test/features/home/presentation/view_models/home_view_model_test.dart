@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:renewly/core/services/clock.dart';
-import 'package:renewly/features/home/data/in_memory_due_item_repository.dart';
+import 'package:renewly/features/home/data/drift_due_item_repository.dart';
 import 'package:renewly/features/home/domain/due_item.dart';
 import 'package:renewly/features/home/domain/due_item_repository.dart';
 import 'package:renewly/features/home/presentation/view_models/home_view_model.dart';

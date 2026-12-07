@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'in_memory_due_item_repository.dart';
+part of 'drift_due_item_repository.dart';
 
 // **************************************************************************
 // RiverpodGenerator
@@ -48,4 +48,4 @@ final class DueItemRepositoryProvider
   }
 }
 
-String _$dueItemRepositoryHash() => r'310026b4c225a5622926c3bc63ef58e6ff9dcf24';
+String _$dueItemRepositoryHash() => r'a9a63c45a6f930cafffa8c1ada1382b24542b8b5';

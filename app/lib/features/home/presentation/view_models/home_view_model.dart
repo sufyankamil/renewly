@@ -1,6 +1,6 @@
 import 'package:renewly/core/services/clock.dart';
 import 'package:renewly/core/utils/due_date.dart';
-import 'package:renewly/features/home/data/in_memory_due_item_repository.dart';
+import 'package:renewly/features/home/data/drift_due_item_repository.dart';
 import 'package:renewly/features/home/domain/due_item.dart';
 import 'package:renewly/features/home/presentation/view_models/home_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

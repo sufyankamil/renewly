@@ -1,0 +1,74 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:renewly/core/utils/wire_value.dart';
+
+part 'item.freezed.dart';
+
+enum ItemCategory implements WireValue {
+  identity('identity'),
+  vehicle('vehicle'),
+  insurance('insurance'),
+  warranty('warranty'),
+  home('home'),
+  health('health'),
+  other('other');
+
+  new(this.wire);
+
+  @override
+  final String wire;
+}
+
+enum ItemStatus implements WireValue {
+  active('active'),
+  renewed('renewed'),
+  archived('archived');
+
+  new(this.wire);
+
+  @override
+  final String wire;
+}
+
+/// A document, warranty or receipt (`s-review`, `s-doc-detail`).
+///
+/// Holds details only. Images and scanned text are stored as device files (a later issue)
+/// and never sync.
+@freezed
+abstract class Item with _$Item {
+  const factory({
+    required String id,
+    required String title,
+    @Default(ItemCategory.other) ItemCategory category,
+    String? personId,
+    DateTime? issuedOn,
+    DateTime? expiresOn,
+
+    /// Where the physical original is kept, e.g. "Bedroom drawer".
+    String? originalLocation,
+    String? notes,
+    @Default([60, 30, 7]) List<int> reminderOffsetsDays,
+    @Default(ItemStatus.active) ItemStatus status,
+  }) = _Item;
+}
+
+enum ItemProblem { emptyTitle, issuedAfterExpiry, reminderOffsetOutOfRange, tooManyReminders }
+
+/// Mirrors the Supabase `items` constraints.
+abstract final class ItemRules {
+  static List<ItemProblem> validate(Item item) => [
+    if (item.title.trim().isEmpty || item.title.length > 120) ItemProblem.emptyTitle,
+    if (item.issuedOn != null && item.expiresOn != null && item.issuedOn!.isAfter(item.expiresOn!))
+      ItemProblem.issuedAfterExpiry,
+    if (item.reminderOffsetsDays.any((d) => d < 0 || d > 365)) ItemProblem.reminderOffsetOutOfRange,
+    if (item.reminderOffsetsDays.length > 10) ItemProblem.tooManyReminders,
+  ];
+}
+
+class InvalidItemException implements Exception {
+  const new(this.problems);
+
+  final List<ItemProblem> problems;
+
+  @override
+  String toString() => 'InvalidItemException($problems)';
+}
