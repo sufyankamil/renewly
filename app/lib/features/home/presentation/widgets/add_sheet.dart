@@ -14,6 +14,8 @@ class AddSheet extends StatelessWidget {
 
   static Future<void> show(BuildContext context) => showModalBottomSheet<void>(
     context: context,
+    // Over the tab bar, not inside the Home tab, so the sheet gets the full height.
+    useRootNavigator: true,
     showDragHandle: true,
     builder: (_) => const AddSheet(),
   );

@@ -67,7 +67,7 @@ class _Details extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toString();
     final date = DateFormat.yMMMd(locale);
     final sub = detail.subscription;
-    String money(int minor) => '${sub.currency} ${formatAmountMinor(minor, sub.currency)}';
+    String money(int minor) => formatMoney(minor, sub.currency);
 
     final price = money(sub.amountMinor);
     final perCycle = switch (sub.billingCycle) {

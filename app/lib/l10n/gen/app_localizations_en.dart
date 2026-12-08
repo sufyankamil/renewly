@@ -399,4 +399,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subDetailError => 'Couldn\'t load this subscription.';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navSubscriptions => 'Subscriptions';
+
+  @override
+  String get subsTitle => 'Subscriptions';
+
+  @override
+  String get subsAdd => 'Add subscription';
+
+  @override
+  String get subsYouSpend => 'You spend';
+
+  @override
+  String get subsTrialsNotCounted => 'Free trials aren\'t counted until they end.';
+
+  @override
+  String get subsSortNextRenewal => 'Next renewal';
+
+  @override
+  String get subsSortCost => 'Cost';
+
+  @override
+  String get subsSortName => 'Name';
+
+  @override
+  String get subsTrial => 'Free trial';
+
+  @override
+  String subsTrialEnds(String date) {
+    return 'Trial ends $date';
+  }
+
+  @override
+  String get subsArchived => 'Archived';
+
+  @override
+  String get subsCancelled => 'Cancelled';
+
+  @override
+  String get subsNoActive => 'No active subscriptions.';
+
+  @override
+  String get subsEmptyTitle => 'No subscriptions yet';
+
+  @override
+  String get subsEmptyMessage => 'Add one to see what you spend each month and when it renews.';
+
+  @override
+  String get subsError => 'Something went wrong loading your subscriptions.';
 }

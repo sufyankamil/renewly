@@ -44,8 +44,16 @@ void main() {
     expect(find.text('Before the trial ends'), findsOneWidget);
   });
 
-  testWidgets('saving opens the new subscription, with Home behind it', (tester) async {
-    await pumpRouterApp(tester, location: AppRoutes.subscriptionForm('netflix'));
+  testWidgets('saving opens the new subscription, with the tab it came from behind it', (
+    tester,
+  ) async {
+    await pumpRouterApp(tester);
+    await tester.tap(find.byTooltip('Add item'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add a subscription'));
+    await settleDatabase(tester);
+    await tester.tap(find.text('Netflix'));
+    await settleDatabase(tester);
 
     expect(find.text('6 Jan 2027'), findsNothing); // en locale formats as "Jan 6, 2027"
     expect(find.text('Jan 6, 2027'), findsOneWidget);

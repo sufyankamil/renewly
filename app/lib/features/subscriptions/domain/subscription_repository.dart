@@ -4,6 +4,10 @@ abstract interface class SubscriptionRepository {
   /// Active, non-deleted subscriptions, soonest renewal first. Emits again on every change.
   Stream<List<Subscription>> watchActive();
 
+  /// Every non-deleted subscription, cancelled ones included, in no particular order. Emits
+  /// again on every change.
+  Stream<List<Subscription>> watchAll();
+
   /// One subscription, or null if it doesn't exist or was deleted.
   Stream<Subscription?> watch(String id);
 

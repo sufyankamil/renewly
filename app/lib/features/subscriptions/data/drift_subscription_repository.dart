@@ -22,6 +22,12 @@ class DriftSubscriptionRepository implements SubscriptionRepository {
   }
 
   @override
+  Stream<List<Subscription>> watchAll() {
+    final query = _db.select(_db.subscriptions)..where((s) => s.deletedAt.isNull());
+    return query.watch().map((rows) => rows.map(_toDomain).toList());
+  }
+
+  @override
   Stream<Subscription?> watch(String id) {
     final query = _db.select(_db.subscriptions)
       ..where((s) => s.id.equals(id) & s.deletedAt.isNull());

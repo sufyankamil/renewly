@@ -60,6 +60,14 @@ sequenceDiagram
 - The ViewModel orchestrates the change. It never touches drift rows or Supabase JSON.
 - Because the UI watches a drift stream, every screen showing that subscription (Home, the Subs tab, Search) updates without manual refreshes.
 
+### Navigation
+
+`go_router`, configured in `core/router/app_router.dart` (`createAppRouter`), with every path in `core/router/app_routes.dart`.
+
+- **Tabs** are a `StatefulShellRoute.indexedStack` drawn by `AppShell` (`shared/widgets/`): Home (`/`) and Subscriptions (`/subscriptions`). Vault and Settings join when those screens exist. Each tab keeps its own state while another is shown.
+- **Every other screen** (picker, form, detail, edit) opens over the tabs on the root navigator, full screen. Its path sits under the tab it belongs to (`/subscriptions/:id`), so a deep link still has a tab underneath for Back.
+- Bottom sheets and dialogs open on the root navigator too, so the tab bar doesn't cut them short.
+
 ## 3. Offline-first sync
 
 1. Every write goes to drift first and sets `updated_at = now()` and `sync_state = pending`.
