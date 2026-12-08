@@ -64,7 +64,7 @@ sequenceDiagram
 
 `go_router`, configured in `core/router/app_router.dart` (`createAppRouter`), with every path in `core/router/app_routes.dart`.
 
-- **Tabs** are a `StatefulShellRoute.indexedStack` drawn by `AppShell` (`shared/widgets/`): Home (`/`), Subscriptions (`/subscriptions`) and Vault (`/vault`). Settings joins when that screen exists. Each tab's screen has its own `+`, so only one of them keeps the default hero tag. Each tab keeps its own state while another is shown.
+- **Tabs** are a `StatefulShellRoute.indexedStack` drawn by `AppShell` (`shared/widgets/`): Home (`/`), Subscriptions (`/subscriptions`), Vault (`/vault`) and Settings (`/settings`), with Settings always last. Each tab keeps its own state while another is shown. Home and Vault each have their own `+`, so only Home's keeps the default hero tag.
 - **Every other screen** (picker, form, detail, edit) opens over the tabs on the root navigator, full screen. Its path sits under the tab it belongs to (`/subscriptions/:id`), so a deep link still has a tab underneath for Back.
 - Bottom sheets and dialogs open on the root navigator too, so the tab bar doesn't cut them short.
 
@@ -97,13 +97,13 @@ flowchart LR
 
 ## 5. Reminders
 
-- Each item has reminder offsets (documents default to 60/30/7 days, subscriptions to 3 days) and the user sets a reminder time (default 09:00 local).
-- `ReminderSync` (`features/reminders/data/`) watches the active subscriptions and items in drift for the life of the app, and refreshes when the app comes back to the foreground (the date or time zone may have changed). Each time it asks the pure `ReminderPlanner` for the reminders still to come and hands them to a `ReminderScheduler`, which cancels every pending notification and schedules the new set. Reminders are always derived from the data and never drift, and ViewModels don't schedule anything themselves.
+- Each item has reminder offsets (documents default to 60/30/7 days, subscriptions to 3 days). Every reminder fires at the reminder time the user picks in Settings (`s-settings`, default 09:00 local). It is stored on the device in `user_settings.reminder_time` (`HH:mm`). The same table holds the default currency for new subscriptions (null follows the device's region, `defaultCurrencyProvider`).
+- `ReminderSync` (`features/reminders/data/`) watches the active subscriptions, the items and the reminder time (`SettingsRepository`) in drift for the life of the app. A new reminder time reschedules everything, like any other change. It also refreshes when the app comes back to the foreground (the date or time zone may have changed). Each time it asks the pure `ReminderPlanner` for the reminders still to come and hands them to a `ReminderScheduler`, which cancels every pending notification and schedules the new set. Reminders are always derived from the data and never drift, and ViewModels don't schedule anything themselves.
 - `LocalNotificationScheduler` uses `flutter_local_notifications` with the device time zone. It asks for notification permission the first time there is something to remind about, not at launch. Android alarms are inexact (allowed while idle), so no exact-alarm permission is needed. A boot receiver restores them after a restart.
 - A subscription is reminded before its free trial ends (if it is on one), otherwise before its next renewal. An item gets one reminder per offset before it expires.
-- Subscriptions roll their `next_renewal_on` forward when the date passes. `RenewalRollForward` (`features/subscriptions/data/`) runs on app start and on every return to the foreground, before reminders refresh. It moves each passed renewal by whole billing cycles to the first renewal on or after today (pure `SubscriptionRenewals` and `Billing.firstOnOrAfter`), ends free trials whose end date has passed, and saves through the repository so the change syncs. A 29th to 31st billing day isn't kept across separate roll-forwards yet (#30).
+- Subscriptions roll their `next_renewal_on` forward when the date passes. `RenewalRollForward` (`features/subscriptions/data/`) runs on app start and on every return to the foreground, before reminders refresh. It moves each passed renewal by whole billing cycles to the first renewal on or after today (pure `SubscriptionRenewals` and `Billing.firstOnOrAfter`), ends free trials whose end date has passed, and saves through the repository so the change syncs.
+- Monthly and yearly subscriptions keep their billing day (`billing_day`, 1 to 31) as well as `next_renewal_on`. A shorter month clamps the date (31 Jan → 28 Feb), and the next cycle returns to the billing day (28 Feb → 31 Mar, #30). The form sets the billing day from the renewal date the user picks. An edit that keeps the saved date keeps the saved billing day. Weekly and custom cycles count days and have none.
 - Platform limits (iOS allows 64 pending notifications) are handled by scheduling only the nearest 64 reminders and topping up on every change and every return to the foreground.
-- The reminder time is fixed at 09:00 local until the settings screen adds a choice.
 
 ## 6. Backup (no server storage cost)
 

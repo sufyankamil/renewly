@@ -1,0 +1,312 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'settings_view_model.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
+T _$identity<T>(T value) => value;
+/// @nodoc
+mixin _$SettingsState {
+
+ ReminderTime get reminderTime;/// The currency picked for new subscriptions, or null to follow the device.
+ String? get currency;/// The currency for the device's region, used while [currency] is null.
+ String get deviceCurrency;/// The installed version, or null while it loads (or if the platform can't tell).
+ String? get appVersion;
+/// Create a copy of SettingsState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SettingsStateCopyWith<SettingsState> get copyWith => _$SettingsStateCopyWithImpl<SettingsState>(this as SettingsState, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as SettingsState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsState&&(identical(other.reminderTime, _this.reminderTime) || other.reminderTime == _this.reminderTime)&&(identical(other.currency, _this.currency) || other.currency == _this.currency)&&(identical(other.deviceCurrency, _this.deviceCurrency) || other.deviceCurrency == _this.deviceCurrency)&&(identical(other.appVersion, _this.appVersion) || other.appVersion == _this.appVersion));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as SettingsState;
+  return Object.hash(runtimeType,_this.reminderTime,_this.currency,_this.deviceCurrency,_this.appVersion);
+}
+
+@override
+String toString() {
+  final _this = this as SettingsState;
+  return 'SettingsState(reminderTime: ${_this.reminderTime}, currency: ${_this.currency}, deviceCurrency: ${_this.deviceCurrency}, appVersion: ${_this.appVersion})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SettingsStateCopyWith<$Res>  {
+  factory $SettingsStateCopyWith(SettingsState value, $Res Function(SettingsState) _then) = _$SettingsStateCopyWithImpl;
+@useResult
+$Res call({
+ ReminderTime reminderTime, String? currency, String deviceCurrency, String? appVersion
+});
+
+
+$ReminderTimeCopyWith<$Res> get reminderTime;
+
+}
+/// @nodoc
+class _$SettingsStateCopyWithImpl<$Res>
+    implements $SettingsStateCopyWith<$Res> {
+  _$SettingsStateCopyWithImpl(this._self, this._then);
+
+  final SettingsState _self;
+  final $Res Function(SettingsState) _then;
+
+/// Create a copy of SettingsState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? reminderTime = null,Object? currency = freezed,Object? deviceCurrency = null,Object? appVersion = freezed,}) {
+  return _then(SettingsState(
+reminderTime: null == reminderTime ? _self.reminderTime : reminderTime // ignore: cast_nullable_to_non_nullable
+as ReminderTime,currency: freezed == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
+as String?,deviceCurrency: null == deviceCurrency ? _self.deviceCurrency : deviceCurrency // ignore: cast_nullable_to_non_nullable
+as String,appVersion: freezed == appVersion ? _self.appVersion : appVersion // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+/// Create a copy of SettingsState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ReminderTimeCopyWith<$Res> get reminderTime {
+  
+  return $ReminderTimeCopyWith<$Res>(_self.reminderTime, (value) {
+    return _then(_self.copyWith(reminderTime: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [SettingsState].
+extension SettingsStatePatterns on SettingsState {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SettingsState value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SettingsState() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SettingsState value)  $default,){
+final _that = this;
+switch (_that) {
+case _SettingsState():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SettingsState value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SettingsState() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ReminderTime reminderTime,  String? currency,  String deviceCurrency,  String? appVersion)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SettingsState() when $default != null:
+return $default(_that.reminderTime,_that.currency,_that.deviceCurrency,_that.appVersion);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ReminderTime reminderTime,  String? currency,  String deviceCurrency,  String? appVersion)  $default,) {final _that = this;
+switch (_that) {
+case _SettingsState():
+return $default(_that.reminderTime,_that.currency,_that.deviceCurrency,_that.appVersion);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ReminderTime reminderTime,  String? currency,  String deviceCurrency,  String? appVersion)?  $default,) {final _that = this;
+switch (_that) {
+case _SettingsState() when $default != null:
+return $default(_that.reminderTime,_that.currency,_that.deviceCurrency,_that.appVersion);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _SettingsState extends SettingsState {
+  const _SettingsState({required this.reminderTime, required this.currency, required this.deviceCurrency, this.appVersion}): super._();
+  
+
+@override final  ReminderTime reminderTime;
+/// The currency picked for new subscriptions, or null to follow the device.
+@override final  String? currency;
+/// The currency for the device's region, used while [currency] is null.
+@override final  String deviceCurrency;
+/// The installed version, or null while it loads (or if the platform can't tell).
+@override final  String? appVersion;
+
+/// Create a copy of SettingsState
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SettingsStateCopyWith<_SettingsState> get copyWith => __$SettingsStateCopyWithImpl<_SettingsState>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SettingsState&&(identical(other.reminderTime, reminderTime) || other.reminderTime == reminderTime)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.deviceCurrency, deviceCurrency) || other.deviceCurrency == deviceCurrency)&&(identical(other.appVersion, appVersion) || other.appVersion == appVersion));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,reminderTime,currency,deviceCurrency,appVersion);
+}
+
+@override
+String toString() {
+    return 'SettingsState(reminderTime: $reminderTime, currency: $currency, deviceCurrency: $deviceCurrency, appVersion: $appVersion)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SettingsStateCopyWith<$Res> implements $SettingsStateCopyWith<$Res> {
+  factory _$SettingsStateCopyWith(_SettingsState value, $Res Function(_SettingsState) _then) = __$SettingsStateCopyWithImpl;
+@override @useResult
+$Res call({
+ ReminderTime reminderTime, String? currency, String deviceCurrency, String? appVersion
+});
+
+
+@override $ReminderTimeCopyWith<$Res> get reminderTime;
+
+}
+/// @nodoc
+class __$SettingsStateCopyWithImpl<$Res>
+    implements _$SettingsStateCopyWith<$Res> {
+  __$SettingsStateCopyWithImpl(this._self, this._then);
+
+  final _SettingsState _self;
+  final $Res Function(_SettingsState) _then;
+
+/// Create a copy of SettingsState
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? reminderTime = null,Object? currency = freezed,Object? deviceCurrency = null,Object? appVersion = freezed,}) {
+  return _then(_SettingsState(
+reminderTime: null == reminderTime ? _self.reminderTime : reminderTime // ignore: cast_nullable_to_non_nullable
+as ReminderTime,currency: freezed == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
+as String?,deviceCurrency: null == deviceCurrency ? _self.deviceCurrency : deviceCurrency // ignore: cast_nullable_to_non_nullable
+as String,appVersion: freezed == appVersion ? _self.appVersion : appVersion // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+/// Create a copy of SettingsState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ReminderTimeCopyWith<$Res> get reminderTime {
+  
+  return $ReminderTimeCopyWith<$Res>(_self.reminderTime, (value) {
+    return _then(_self.copyWith(reminderTime: value));
+  });
+}
+}
+
+// dart format on

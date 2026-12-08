@@ -47,6 +47,79 @@
   "@comingSoon": {
     "description": "Subtitle on an add option that isn't available yet."
   },
+  "navSettings": "Settings",
+  "@navSettings": {
+    "description": "Bottom navigation tab (last)."
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the Settings tab (s-settings)."
+  },
+  "settingsError": "Something went wrong loading your settings.",
+  "@settingsError": {
+    "description": "Shown when Settings fails to load."
+  },
+  "settingsSaveFailed": "Couldn't save that change. Try again.",
+  "@settingsSaveFailed": {
+    "description": "Snack bar when a setting fails to save."
+  },
+  "settingsAccount": "Using Renewly without an account",
+  "@settingsAccount": {
+    "description": "Account row on s-settings (disabled until accounts exist)."
+  },
+  "settingsAccountHint": "Sign up to back up, sync and use AI scanning.",
+  "@settingsAccountHint": {
+    "description": "Under the account row on s-settings."
+  },
+  "settingsSectionReminders": "Reminders",
+  "settingsReminderTime": "Reminder time",
+  "@settingsReminderTime": {
+    "description": "Row that sets the time of day reminders fire."
+  },
+  "settingsReminderTimeHint": "When reminders arrive on their day",
+  "settingsDocumentReminders": "Documents",
+  "@settingsDocumentReminders": {
+    "description": "Default reminder offsets for documents (not built yet)."
+  },
+  "settingsSubscriptionReminders": "Subscriptions",
+  "@settingsSubscriptionReminders": {
+    "description": "Default reminder offset for subscriptions (not built yet)."
+  },
+  "settingsSectionSubscriptions": "Subscriptions",
+  "settingsCurrency": "Default currency",
+  "@settingsCurrency": {
+    "description": "Row and sheet title: the currency new subscriptions start with."
+  },
+  "settingsCurrencyHint": "For new subscriptions",
+  "settingsCurrencyDevice": "For new subscriptions · follows your region ({currency})",
+  "@settingsCurrencyDevice": {
+    "description": "Under the currency row while it follows the device's region.",
+    "placeholders": {
+      "currency": {
+        "type": "String",
+        "example": "AED"
+      }
+    }
+  },
+  "settingsCurrencyFollowDevice": "Follow my region",
+  "@settingsCurrencyFollowDevice": {
+    "description": "Currency sheet option that uses the device's region."
+  },
+  "settingsSectionBackup": "Backup",
+  "settingsBackupICloud": "Back up to iCloud Drive",
+  "settingsBackupGoogleDrive": "Back up to Google Drive",
+  "settingsExport": "Export data",
+  "settingsSectionPrivacyPlan": "Privacy & plan",
+  "settingsAppLock": "App lock",
+  "settingsFamily": "Family sharing",
+  "settingsPlan": "Plan",
+  "settingsSectionAbout": "About",
+  "settingsVersion": "Version",
+  "settingsPrivacy": "Your documents stay on this device",
+  "@settingsPrivacy": {
+    "description": "Privacy line in About."
+  },
+  "settingsPrivacyBody": "Document photos and scanned text are stored only on this phone. Nothing is uploaded unless you choose to back up to your own cloud.",
   "addSheetTitle": "Add to Renewly",
   "addSheetScan": "Scan a document or receipt",
   "addSheetSubscription": "Add a subscription",

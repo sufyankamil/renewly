@@ -28,7 +28,8 @@ class SubscriptionFormViewModel extends _$SubscriptionFormViewModel {
       name: service?.name ?? '',
       cancelUrl: service?.cancelUrl,
       subscribedVia: service?.usualVia ?? SubscribedVia.other,
-      currency: ref.watch(defaultCurrencyProvider),
+      // Read once: a settings change must not reset what the user is typing.
+      currency: ref.read(defaultCurrencyProvider),
       nextRenewalOn: Billing.next(today, BillingCycle.monthly),
     );
   }
@@ -81,6 +82,7 @@ class SubscriptionFormViewModel extends _$SubscriptionFormViewModel {
       currency: form.currency,
       billingCycle: form.billingCycle,
       cycleDays: form.billingCycle == BillingCycle.custom ? form.cycleDays : null,
+      billingDay: _billingDay(form),
       nextRenewalOn: form.nextRenewalOn,
       subscribedVia: form.subscribedVia,
       paymentLabel: paymentLabel.isEmpty ? null : paymentLabel,
@@ -121,6 +123,17 @@ class SubscriptionFormViewModel extends _$SubscriptionFormViewModel {
     reminderOffsetDays: saved.reminderOffsetDays,
     cancelUrl: saved.cancelUrl,
   );
+
+  // The day of the picked renewal date. An edit that keeps the saved date keeps the saved
+  // billing day too: a renewal clamped to 28 Feb still returns to the 31st (issue #30).
+  static int? _billingDay(SubscriptionFormState form) {
+    final day = Billing.billingDayFor(form.nextRenewalOn, form.billingCycle);
+    final original = form.original;
+    if (day == null || original == null || original.nextRenewalOn != form.nextRenewalOn) {
+      return day;
+    }
+    return original.billingDay ?? day;
+  }
 
   // Until the user picks a date, the next renewal is one cycle from today.
   void _followCycle() {

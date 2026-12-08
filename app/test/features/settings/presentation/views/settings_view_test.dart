@@ -1,0 +1,109 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:renewly/core/database/app_database.dart';
+import 'package:renewly/core/router/app_routes.dart';
+import 'package:renewly/core/services/app_info.dart';
+import 'package:renewly/core/services/locale_currency.dart';
+import 'package:renewly/features/settings/data/drift_settings_repository.dart';
+import 'package:renewly/features/settings/domain/app_settings.dart';
+
+import '../../../../helpers/database.dart';
+import '../../../../helpers/router_app.dart';
+
+void main() {
+  Future<AppDatabase> pumpSettings(WidgetTester tester, {AppDatabase? database}) => pumpRouterApp(
+    tester,
+    location: AppRoutes.settings,
+    database: database,
+    overrides: [
+      deviceCurrencyProvider.overrideWithValue('AED'),
+      appVersionProvider.overrideWithValue(const AsyncData('1.0.0 (1)')),
+    ],
+  );
+
+  Future<AppSettings> savedSettings(WidgetTester tester, AppDatabase db) async =>
+      (await tester.runAsync(() => DriftSettingsRepository(db).watch().first))!;
+
+  testWidgets('is the last tab and shows the defaults', (tester) async {
+    await pumpSettings(tester);
+
+    final tabs = tester.widget<NavigationBar>(find.byType(NavigationBar));
+    expect(tabs.destinations, hasLength(4));
+    expect(tabs.selectedIndex, 3);
+    expect(find.text('Reminder time'), findsOneWidget);
+    expect(find.text('9:00 AM'), findsOneWidget);
+    expect(find.text('Default currency'), findsOneWidget);
+    expect(find.textContaining('follows your region (AED)'), findsOneWidget);
+  });
+
+  testWidgets('rows that are not built yet are disabled and say so', (tester) async {
+    await pumpSettings(tester);
+
+    for (final title in ['Using Renewly without an account', 'Documents', 'Export data']) {
+      await tester.scrollUntilVisible(find.text(title), 100);
+      final tile = tester.widget<ListTile>(find.widgetWithText(ListTile, title));
+      expect(tile.enabled, isFalse, reason: title);
+    }
+    expect(find.textContaining('Coming soon'), findsWidgets);
+  });
+
+  testWidgets('About shows the version and that documents stay on the device', (tester) async {
+    await pumpSettings(tester);
+
+    await tester.scrollUntilVisible(find.text('Your documents stay on this device'), 100);
+    expect(find.text('1.0.0 (1)'), findsOneWidget);
+  });
+
+  testWidgets('picking a currency saves it, and "Follow my region" clears it', (tester) async {
+    final db = await pumpSettings(tester);
+
+    await tester.tap(find.text('Default currency'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, 'EUR'));
+    await settleDatabase(tester);
+
+    expect((await savedSettings(tester, db)).currency, 'EUR');
+    expect(find.text('For new subscriptions'), findsOneWidget);
+
+    await tester.tap(find.text('Default currency'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Follow my region'));
+    await settleDatabase(tester);
+
+    expect((await savedSettings(tester, db)).currency, isNull);
+  });
+
+  testWidgets('picking a reminder time saves it', (tester) async {
+    final db = await pumpSettings(tester);
+
+    await tester.tap(find.text('Reminder time'));
+    await tester.pumpAndSettle();
+    // Switch the dial to text entry and type 7:30 PM.
+    await tester.tap(find.byIcon(Icons.keyboard_outlined));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), '7');
+    await tester.enterText(find.byType(TextField).at(1), '30');
+    await tester.tap(find.text('PM'));
+    await tester.tap(find.text('OK'));
+    await settleDatabase(tester);
+
+    expect((await savedSettings(tester, db)).reminderTime, const ReminderTime(19, 30));
+    expect(find.text('7:30 PM'), findsOneWidget);
+  });
+
+  testWidgets('starts from saved settings', (tester) async {
+    final db = testDatabase();
+    addTearDown(db.close);
+    await tester.runAsync(() async {
+      final repository = DriftSettingsRepository(db);
+      await repository.setReminderTime(const ReminderTime(6, 45));
+      await repository.setCurrency('GBP');
+    });
+
+    await pumpSettings(tester, database: db);
+
+    expect(find.text('6:45 AM'), findsOneWidget);
+    expect(find.text('GBP'), findsOneWidget);
+  });
+}

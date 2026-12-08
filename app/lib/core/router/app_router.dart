@@ -7,6 +7,7 @@ import 'package:renewly/features/items/presentation/views/item_edit_view.dart';
 import 'package:renewly/features/items/presentation/views/item_form_view.dart';
 import 'package:renewly/features/items/presentation/views/vault_view.dart';
 import 'package:renewly/features/search/presentation/views/search_view.dart';
+import 'package:renewly/features/settings/presentation/views/settings_view.dart';
 import 'package:renewly/features/subscriptions/presentation/views/subscription_detail_view.dart';
 import 'package:renewly/features/subscriptions/presentation/views/subscription_edit_view.dart';
 import 'package:renewly/features/subscriptions/presentation/views/subscription_form_view.dart';
@@ -19,7 +20,8 @@ part 'app_router.g.dart';
 
 /// Builds the app's router. Public so widget tests run the same routes.
 ///
-/// Home, Subscriptions and Vault are tabs. Every other screen opens over the tabs, full screen, on
+/// Home, Subscriptions, Vault and Settings are tabs; Settings stays last. Every other screen
+/// opens over the tabs, full screen, on
 /// the root navigator, so going straight to one (from a notification later, say) still
 /// leaves a tab underneath for the back button.
 GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
@@ -108,6 +110,11 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
                   ),
                 ],
               ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: AppRoutes.settings, builder: (context, state) => const SettingsView()),
             ],
           ),
         ],

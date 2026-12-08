@@ -6,6 +6,8 @@ import 'package:renewly/features/items/domain/item.dart';
 import 'package:renewly/features/reminders/data/local_notification_scheduler.dart';
 import 'package:renewly/features/reminders/domain/reminder_planner.dart';
 import 'package:renewly/features/reminders/domain/reminder_scheduler.dart';
+import 'package:renewly/features/settings/data/drift_settings_repository.dart';
+import 'package:renewly/features/settings/domain/app_settings.dart';
 import 'package:renewly/features/subscriptions/data/drift_subscription_repository.dart';
 import 'package:renewly/features/subscriptions/domain/subscription.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -18,13 +20,14 @@ ReminderScheduler reminderScheduler(Ref ref) => LocalNotificationScheduler();
 
 /// Keeps scheduled reminders in step with the data (AGENTS.md §5).
 ///
-/// Watches active subscriptions and items; every change (and app start, and [refresh] on
+/// Watches active subscriptions, items and the reminder time in Settings; every change (and app start, and [refresh] on
 /// resume) cancels all reminders and schedules them again from the latest data. The state is
 /// how many reminders were scheduled last time.
 @Riverpod(keepAlive: true)
 class ReminderSync extends _$ReminderSync {
   List<Subscription>? _subscriptions;
   List<Item>? _items;
+  ReminderTime? _time;
   Future<void> _running = Future.value();
   bool _queued = false;
 
@@ -38,9 +41,16 @@ class ReminderSync extends _$ReminderSync {
         .watch(itemRepositoryProvider)
         .watchActive()
         .listen((value) => _onData(items: value));
+    final time = ref
+        .watch(settingsRepositoryProvider)
+        .watch()
+        .map((settings) => settings.reminderTime)
+        .distinct()
+        .listen((value) => _onData(time: value));
     ref.onDispose(() {
       unawaited(subscriptions.cancel());
       unawaited(items.cancel());
+      unawaited(time.cancel());
     });
     return 0;
   }
@@ -49,9 +59,10 @@ class ReminderSync extends _$ReminderSync {
   /// or time zone may have changed).
   Future<void> refresh() => _schedule();
 
-  void _onData({List<Subscription>? subscriptions, List<Item>? items}) {
+  void _onData({List<Subscription>? subscriptions, List<Item>? items, ReminderTime? time}) {
     _subscriptions = subscriptions ?? _subscriptions;
     _items = items ?? _items;
+    _time = time ?? _time;
     unawaited(_schedule());
   }
 
@@ -67,13 +78,16 @@ class ReminderSync extends _$ReminderSync {
     _queued = false;
     final subscriptions = _subscriptions;
     final items = _items;
-    // Wait until both lists have loaded, so a half-loaded start doesn't cancel reminders.
-    if (subscriptions == null || items == null || !ref.mounted) return;
+    final time = _time;
+    // Wait until everything has loaded, so a half-loaded start doesn't cancel reminders.
+    if (subscriptions == null || items == null || time == null || !ref.mounted) return;
 
     final reminders = ReminderPlanner.plan(
       subscriptions: subscriptions,
       items: items,
       now: ref.read(clockProvider)(),
+      hour: time.hour,
+      minute: time.minute,
     );
     try {
       await ref.read(reminderSchedulerProvider).replaceAll(reminders);

@@ -9,6 +9,9 @@ import 'package:renewly/features/items/domain/item_repository.dart';
 import 'package:renewly/features/reminders/data/reminder_sync.dart';
 import 'package:renewly/features/reminders/domain/reminder.dart';
 import 'package:renewly/features/reminders/domain/reminder_scheduler.dart';
+import 'package:renewly/features/settings/data/drift_settings_repository.dart';
+import 'package:renewly/features/settings/domain/app_settings.dart';
+import 'package:renewly/features/settings/domain/settings_repository.dart';
 import 'package:renewly/features/subscriptions/data/drift_subscription_repository.dart';
 import 'package:renewly/features/subscriptions/domain/subscription.dart';
 import 'package:renewly/features/subscriptions/domain/subscription_repository.dart';
@@ -44,10 +47,21 @@ class _ItemsStream implements ItemRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
+class _SettingsStream implements SettingsRepository {
+  final controller = StreamController<AppSettings>.broadcast();
+
+  @override
+  Stream<AppSettings> watch() => controller.stream;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
 void main() {
   late _FakeScheduler scheduler;
   late _SubscriptionsStream subscriptions;
   late _ItemsStream items;
+  late _SettingsStream settings;
   late DateTime now;
   late ProviderContainer container;
 
@@ -63,12 +77,14 @@ void main() {
     scheduler = _FakeScheduler();
     subscriptions = _SubscriptionsStream();
     items = _ItemsStream();
+    settings = _SettingsStream();
     now = DateTime(2026, 12, 6, 8);
     container = ProviderContainer.test(
       overrides: [
         reminderSchedulerProvider.overrideWithValue(scheduler),
         subscriptionRepositoryProvider.overrideWithValue(subscriptions),
         itemRepositoryProvider.overrideWithValue(items),
+        settingsRepositoryProvider.overrideWithValue(settings),
         clockProvider.overrideWithValue(() => now),
       ],
     )..read(reminderSyncProvider);
@@ -77,19 +93,28 @@ void main() {
   tearDown(() async {
     await subscriptions.controller.close();
     await items.controller.close();
+    await settings.controller.close();
   });
 
-  Future<void> emit({List<Subscription>? subs, List<Item>? its}) async {
+  Future<void> emit({
+    List<Subscription>? subs,
+    List<Item>? its,
+    AppSettings? settingsValue = const AppSettings(),
+  }) async {
     if (subs != null) subscriptions.controller.add(subs);
     if (its != null) items.controller.add(its);
+    if (settingsValue != null) settings.controller.add(settingsValue);
     await pumpEventQueue();
   }
 
-  test('waits for both lists before scheduling anything', () async {
-    await emit(subs: [netflix]);
+  test('waits for both lists and the settings before scheduling anything', () async {
+    await emit(subs: [netflix], settingsValue: null);
     expect(scheduler.batches, isEmpty);
 
-    await emit(its: []);
+    await emit(its: [], settingsValue: null);
+    expect(scheduler.batches, isEmpty);
+
+    await emit();
     expect(scheduler.batches.single.single.sourceId, 'netflix');
     expect(container.read(reminderSyncProvider), 1);
   });
@@ -129,6 +154,23 @@ void main() {
 
     scheduler.failWith = null;
     await emit(subs: [netflix]);
+    expect(scheduler.batches, hasLength(1));
+  });
+
+  test('a new reminder time in Settings reschedules every reminder at that time', () async {
+    await emit(subs: [netflix], its: []);
+    await emit(settingsValue: const AppSettings(reminderTime: ReminderTime(18, 30)));
+
+    expect(scheduler.batches.map((b) => b.single.fireAt).toList(), [
+      DateTime(2026, 12, 17, 9),
+      DateTime(2026, 12, 17, 18, 30),
+    ]);
+  });
+
+  test('a settings change that keeps the time does not reschedule', () async {
+    await emit(subs: [netflix], its: []);
+    await emit(settingsValue: const AppSettings(currency: 'EUR'));
+
     expect(scheduler.batches, hasLength(1));
   });
 }

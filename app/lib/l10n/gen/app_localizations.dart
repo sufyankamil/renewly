@@ -164,6 +164,174 @@ abstract class AppLocalizations {
   /// **'Coming soon'**
   String get comingSoon;
 
+  /// Bottom navigation tab (last).
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// Title of the Settings tab (s-settings).
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// Shown when Settings fails to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong loading your settings.'**
+  String get settingsError;
+
+  /// Snack bar when a setting fails to save.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save that change. Try again.'**
+  String get settingsSaveFailed;
+
+  /// Account row on s-settings (disabled until accounts exist).
+  ///
+  /// In en, this message translates to:
+  /// **'Using Renewly without an account'**
+  String get settingsAccount;
+
+  /// Under the account row on s-settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up to back up, sync and use AI scanning.'**
+  String get settingsAccountHint;
+
+  /// No description provided for @settingsSectionReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get settingsSectionReminders;
+
+  /// Row that sets the time of day reminders fire.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder time'**
+  String get settingsReminderTime;
+
+  /// No description provided for @settingsReminderTimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When reminders arrive on their day'**
+  String get settingsReminderTimeHint;
+
+  /// Default reminder offsets for documents (not built yet).
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get settingsDocumentReminders;
+
+  /// Default reminder offset for subscriptions (not built yet).
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get settingsSubscriptionReminders;
+
+  /// No description provided for @settingsSectionSubscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get settingsSectionSubscriptions;
+
+  /// Row and sheet title: the currency new subscriptions start with.
+  ///
+  /// In en, this message translates to:
+  /// **'Default currency'**
+  String get settingsCurrency;
+
+  /// No description provided for @settingsCurrencyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For new subscriptions'**
+  String get settingsCurrencyHint;
+
+  /// Under the currency row while it follows the device's region.
+  ///
+  /// In en, this message translates to:
+  /// **'For new subscriptions · follows your region ({currency})'**
+  String settingsCurrencyDevice(String currency);
+
+  /// Currency sheet option that uses the device's region.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow my region'**
+  String get settingsCurrencyFollowDevice;
+
+  /// No description provided for @settingsSectionBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get settingsSectionBackup;
+
+  /// No description provided for @settingsBackupICloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up to iCloud Drive'**
+  String get settingsBackupICloud;
+
+  /// No description provided for @settingsBackupGoogleDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up to Google Drive'**
+  String get settingsBackupGoogleDrive;
+
+  /// No description provided for @settingsExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export data'**
+  String get settingsExport;
+
+  /// No description provided for @settingsSectionPrivacyPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & plan'**
+  String get settingsSectionPrivacyPlan;
+
+  /// No description provided for @settingsAppLock.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get settingsAppLock;
+
+  /// No description provided for @settingsFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family sharing'**
+  String get settingsFamily;
+
+  /// No description provided for @settingsPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get settingsPlan;
+
+  /// No description provided for @settingsSectionAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsSectionAbout;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get settingsVersion;
+
+  /// Privacy line in About.
+  ///
+  /// In en, this message translates to:
+  /// **'Your documents stay on this device'**
+  String get settingsPrivacy;
+
+  /// No description provided for @settingsPrivacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Document photos and scanned text are stored only on this phone. Nothing is uploaded unless you choose to back up to your own cloud.'**
+  String get settingsPrivacyBody;
+
   /// No description provided for @addSheetTitle.
   ///
   /// In en, this message translates to:
