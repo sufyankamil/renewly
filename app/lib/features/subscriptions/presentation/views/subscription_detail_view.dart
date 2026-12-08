@@ -25,7 +25,16 @@ class SubscriptionDetailView extends ConsumerWidget {
     final title = state.value?.subscription.name ?? '';
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        title: Text(title),
+        actions: [
+          if (state.value case final detail? when !detail.isCancelled)
+            TextButton(
+              onPressed: () => unawaited(context.push(AppRoutes.editSubscription(id))),
+              child: Text(l10n.subDetailEdit),
+            ),
+        ],
+      ),
       body: switch (state) {
         AsyncData(value: final detail?) => _Details(id: id, detail: detail),
         AsyncData() => Center(

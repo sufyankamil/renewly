@@ -9,12 +9,13 @@ import 'package:renewly/features/subscriptions/presentation/view_models/subscrip
 import 'package:renewly/features/subscriptions/presentation/view_models/subscription_form_view_model.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
 
-/// New subscription form (`s-sub-form`). [serviceKey] pre-fills a catalogue service; null is
-/// a custom subscription.
+/// Subscription form (`s-sub-form`). [serviceKey] pre-fills a new catalogue subscription;
+/// null is a custom one. With [original] it edits that saved subscription instead.
 class SubscriptionFormView extends ConsumerStatefulWidget {
-  const new({this.serviceKey, super.key});
+  const new({this.serviceKey, this.original, super.key});
 
   final String? serviceKey;
+  final Subscription? original;
 
   @override
   ConsumerState<SubscriptionFormView> createState() => _SubscriptionFormViewState();
@@ -31,7 +32,9 @@ class _SubscriptionFormViewState extends ConsumerState<SubscriptionFormView> {
   @override
   void initState() {
     super.initState();
-    final initial = ref.read(subscriptionFormViewModelProvider(widget.serviceKey));
+    final initial = ref.read(
+      subscriptionFormViewModelProvider(widget.serviceKey, original: widget.original),
+    );
     _name = TextEditingController(text: initial.name);
     _amount = TextEditingController(text: initial.amountText);
     _cycleDays = TextEditingController(text: initial.cycleDaysText);
@@ -50,7 +53,10 @@ class _SubscriptionFormViewState extends ConsumerState<SubscriptionFormView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final provider = subscriptionFormViewModelProvider(widget.serviceKey);
+    final provider = subscriptionFormViewModelProvider(
+      widget.serviceKey,
+      original: widget.original,
+    );
     final state = ref.watch(provider);
     final viewModel = ref.read(provider.notifier);
     final errors = state.visibleErrors;
@@ -70,16 +76,33 @@ class _SubscriptionFormViewState extends ConsumerState<SubscriptionFormView> {
     Future<void> save() async {
       final id = await viewModel.save();
       if (id == null || !context.mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.subFormSaved(state.name.trim()))));
-      // Replaces the add flow with Home → the new subscription.
-      context.go(AppRoutes.subscriptionDetail(id));
+      final name = state.name.trim();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(state.isEditing ? l10n.subFormUpdated(name) : l10n.subFormSaved(name)),
+        ),
+      );
+      if (state.isEditing && context.canPop()) {
+        // Back to the detail screen, which already shows the change.
+        context.pop();
+      } else {
+        // Replaces the add flow with Home → the subscription.
+        context.go(AppRoutes.subscriptionDetail(id));
+      }
     }
 
     final currencies = {state.currency, ...commonCurrencies}.toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text(state.isCatalogService ? state.name : l10n.subFormCustomTitle)),
+      appBar: AppBar(
+        title: Text(
+          state.isEditing
+              ? l10n.subFormEditTitle
+              : state.isCatalogService
+              ? state.name
+              : l10n.subFormCustomTitle,
+        ),
+      ),
       body: ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),

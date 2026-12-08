@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/features/home/presentation/views/home_view.dart';
 import 'package:renewly/features/subscriptions/presentation/views/subscription_detail_view.dart';
+import 'package:renewly/features/subscriptions/presentation/views/subscription_edit_view.dart';
 import 'package:renewly/features/subscriptions/presentation/views/subscription_form_view.dart';
 import 'package:renewly/features/subscriptions/presentation/views/subscription_pick_view.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -37,6 +38,13 @@ final appRoutes = <RouteBase>[
         path: 'subscriptions/:${AppRoutes.subscriptionIdParam}',
         builder: (context, state) =>
             SubscriptionDetailView(id: state.pathParameters[AppRoutes.subscriptionIdParam]!),
+        routes: [
+          GoRoute(
+            path: 'edit',
+            builder: (context, state) =>
+                SubscriptionEditView(id: state.pathParameters[AppRoutes.subscriptionIdParam]!),
+          ),
+        ],
       ),
     ],
   ),

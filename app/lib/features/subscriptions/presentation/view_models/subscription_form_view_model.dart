@@ -1,6 +1,7 @@
 import 'package:renewly/core/services/clock.dart';
 import 'package:renewly/core/services/locale_currency.dart';
 import 'package:renewly/core/utils/ids.dart';
+import 'package:renewly/core/utils/money.dart';
 import 'package:renewly/features/subscriptions/data/drift_subscription_repository.dart';
 import 'package:renewly/features/subscriptions/domain/billing.dart';
 import 'package:renewly/features/subscriptions/domain/service_catalog.dart';
@@ -10,14 +11,16 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'subscription_form_view_model.g.dart';
 
-/// ViewModel for the new subscription form (`s-sub-form`).
+/// ViewModel for the subscription form (`s-sub-form`), for a new subscription or an edit.
 ///
-/// [serviceKey] names a catalogue service to pre-fill from; null starts a custom
-/// subscription. No Flutter UI imports allowed here (AGENTS.md §4).
+/// [serviceKey] names a catalogue service to pre-fill a new subscription from; null starts a
+/// custom one. [original] is a saved subscription to edit instead, and wins over
+/// [serviceKey]. No Flutter UI imports allowed here (AGENTS.md §4).
 @riverpod
 class SubscriptionFormViewModel extends _$SubscriptionFormViewModel {
   @override
-  SubscriptionFormState build(String? serviceKey) {
+  SubscriptionFormState build(String? serviceKey, {Subscription? original}) {
+    if (original != null) return _fromSaved(original);
     final service = ServiceCatalog.byKey(serviceKey);
     final today = ref.watch(todayProvider);
     return SubscriptionFormState(
@@ -60,8 +63,8 @@ class SubscriptionFormViewModel extends _$SubscriptionFormViewModel {
 
   void setReminderOffset(int days) => state = state.copyWith(reminderOffsetDays: days);
 
-  /// Validates and saves. Returns the new subscription's id once saved, so the View can open
-  /// it, or null when nothing was saved.
+  /// Validates and saves. Returns the subscription's id once saved (a new id for a new
+  /// subscription, the same id for an edit), or null when nothing was saved.
   Future<String?> save() async {
     if (state.submission.isLoading) return null;
     state = state.copyWith(showErrors: true);
@@ -69,8 +72,9 @@ class SubscriptionFormViewModel extends _$SubscriptionFormViewModel {
 
     final form = state;
     final paymentLabel = form.paymentLabel.trim();
+    final original = form.original;
     final subscription = Subscription(
-      id: Ids.newId(),
+      id: original?.id ?? Ids.newId(),
       serviceKey: form.serviceKey,
       name: form.name.trim(),
       amountMinor: form.amountMinor!,
@@ -84,7 +88,9 @@ class SubscriptionFormViewModel extends _$SubscriptionFormViewModel {
       trialEndsOn: form.isTrial ? form.trialEndsOn : null,
       cancelUrl: form.cancelUrl,
       reminderOffsetDays: form.reminderOffsetDays,
-      startedOn: ref.read(todayProvider),
+      cancelSteps: original?.cancelSteps,
+      status: original?.status ?? SubscriptionStatus.active,
+      startedOn: original == null ? ref.read(todayProvider) : original.startedOn,
     );
 
     state = state.copyWith(submission: const AsyncLoading());
@@ -95,6 +101,26 @@ class SubscriptionFormViewModel extends _$SubscriptionFormViewModel {
     state = state.copyWith(submission: result);
     return result.hasError ? null : subscription.id;
   }
+
+  // An edit starts from the saved values. The renewal date counts as picked, so changing the
+  // billing cycle doesn't move it.
+  static SubscriptionFormState _fromSaved(Subscription saved) => SubscriptionFormState(
+    original: saved,
+    serviceKey: saved.serviceKey,
+    name: saved.name,
+    amountText: formatAmountMinor(saved.amountMinor, saved.currency),
+    currency: saved.currency,
+    billingCycle: saved.billingCycle,
+    cycleDaysText: saved.cycleDays?.toString() ?? '',
+    nextRenewalOn: saved.nextRenewalOn,
+    renewalDateEdited: true,
+    subscribedVia: saved.subscribedVia,
+    paymentLabel: saved.paymentLabel ?? '',
+    isTrial: saved.isTrial,
+    trialEndsOn: saved.trialEndsOn,
+    reminderOffsetDays: saved.reminderOffsetDays,
+    cancelUrl: saved.cancelUrl,
+  );
 
   // Until the user picks a date, the next renewal is one cycle from today.
   void _followCycle() {
