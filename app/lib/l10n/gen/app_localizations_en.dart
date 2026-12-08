@@ -216,6 +216,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subFormSaveError => 'Couldn\'t save. Please try again.';
 
   @override
+  String get subFormEditTitle => 'Edit subscription';
+
+  @override
+  String subFormUpdated(String name) {
+    return '$name updated';
+  }
+
+  @override
+  String get subDetailEdit => 'Edit';
+
+  @override
   String get reminderChannelName => 'Reminders';
 
   @override

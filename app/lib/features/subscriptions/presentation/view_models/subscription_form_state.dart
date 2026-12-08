@@ -36,6 +36,10 @@ abstract class SubscriptionFormState with _$SubscriptionFormState {
     @Default(3) int reminderOffsetDays,
     String? cancelUrl,
 
+    /// The saved subscription being edited, or null for a new one. Fields the form doesn't
+    /// show (id, status, start date, cancel steps) are kept from it on save.
+    Subscription? original,
+
     /// True once the user picked a renewal date; until then it follows the billing cycle.
     @Default(false) bool renewalDateEdited,
 
@@ -47,6 +51,9 @@ abstract class SubscriptionFormState with _$SubscriptionFormState {
   }) = _SubscriptionFormState;
 
   const new _();
+
+  /// Editing a saved subscription rather than adding one.
+  bool get isEditing => original != null;
 
   /// A catalogue service, as opposed to a custom subscription (whose name is typed).
   bool get isCatalogService => serviceKey != null;

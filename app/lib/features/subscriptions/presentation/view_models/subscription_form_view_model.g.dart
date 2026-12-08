@@ -8,27 +8,30 @@ part of 'subscription_form_view_model.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// ViewModel for the new subscription form (`s-sub-form`).
+/// ViewModel for the subscription form (`s-sub-form`), for a new subscription or an edit.
 ///
-/// [serviceKey] names a catalogue service to pre-fill from; null starts a custom
-/// subscription. No Flutter UI imports allowed here (AGENTS.md §4).
+/// [serviceKey] names a catalogue service to pre-fill a new subscription from; null starts a
+/// custom one. [original] is a saved subscription to edit instead, and wins over
+/// [serviceKey]. No Flutter UI imports allowed here (AGENTS.md §4).
 
 @ProviderFor(SubscriptionFormViewModel)
 final subscriptionFormViewModelProvider = SubscriptionFormViewModelFamily._();
 
-/// ViewModel for the new subscription form (`s-sub-form`).
+/// ViewModel for the subscription form (`s-sub-form`), for a new subscription or an edit.
 ///
-/// [serviceKey] names a catalogue service to pre-fill from; null starts a custom
-/// subscription. No Flutter UI imports allowed here (AGENTS.md §4).
+/// [serviceKey] names a catalogue service to pre-fill a new subscription from; null starts a
+/// custom one. [original] is a saved subscription to edit instead, and wins over
+/// [serviceKey]. No Flutter UI imports allowed here (AGENTS.md §4).
 final class SubscriptionFormViewModelProvider
     extends $NotifierProvider<SubscriptionFormViewModel, SubscriptionFormState> {
-  /// ViewModel for the new subscription form (`s-sub-form`).
+  /// ViewModel for the subscription form (`s-sub-form`), for a new subscription or an edit.
   ///
-  /// [serviceKey] names a catalogue service to pre-fill from; null starts a custom
-  /// subscription. No Flutter UI imports allowed here (AGENTS.md §4).
+  /// [serviceKey] names a catalogue service to pre-fill a new subscription from; null starts a
+  /// custom one. [original] is a saved subscription to edit instead, and wins over
+  /// [serviceKey]. No Flutter UI imports allowed here (AGENTS.md §4).
   SubscriptionFormViewModelProvider._({
     required SubscriptionFormViewModelFamily super.from,
-    required String? super.argument,
+    required (String?, {Subscription? original}) super.argument,
   }) : super(
          retry: null,
          name: r'subscriptionFormViewModelProvider',
@@ -44,7 +47,7 @@ final class SubscriptionFormViewModelProvider
   String toString() {
     return r'subscriptionFormViewModelProvider'
         ''
-        '($argument)';
+        '$argument';
   }
 
   @$internal
@@ -70,12 +73,13 @@ final class SubscriptionFormViewModelProvider
   }
 }
 
-String _$subscriptionFormViewModelHash() => r'6c5d78927e0e2eb31e447d9fa42fa8fdddd88d44';
+String _$subscriptionFormViewModelHash() => r'a502ab452aa46929e318c3f015c4906b8c3c205a';
 
-/// ViewModel for the new subscription form (`s-sub-form`).
+/// ViewModel for the subscription form (`s-sub-form`), for a new subscription or an edit.
 ///
-/// [serviceKey] names a catalogue service to pre-fill from; null starts a custom
-/// subscription. No Flutter UI imports allowed here (AGENTS.md §4).
+/// [serviceKey] names a catalogue service to pre-fill a new subscription from; null starts a
+/// custom one. [original] is a saved subscription to edit instead, and wins over
+/// [serviceKey]. No Flutter UI imports allowed here (AGENTS.md §4).
 
 final class SubscriptionFormViewModelFamily extends $Family
     with
@@ -84,7 +88,7 @@ final class SubscriptionFormViewModelFamily extends $Family
           SubscriptionFormState,
           SubscriptionFormState,
           SubscriptionFormState,
-          String?
+          (String?, {Subscription? original})
         > {
   SubscriptionFormViewModelFamily._()
     : super(
@@ -95,28 +99,31 @@ final class SubscriptionFormViewModelFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// ViewModel for the new subscription form (`s-sub-form`).
+  /// ViewModel for the subscription form (`s-sub-form`), for a new subscription or an edit.
   ///
-  /// [serviceKey] names a catalogue service to pre-fill from; null starts a custom
-  /// subscription. No Flutter UI imports allowed here (AGENTS.md §4).
+  /// [serviceKey] names a catalogue service to pre-fill a new subscription from; null starts a
+  /// custom one. [original] is a saved subscription to edit instead, and wins over
+  /// [serviceKey]. No Flutter UI imports allowed here (AGENTS.md §4).
 
-  SubscriptionFormViewModelProvider call(String? serviceKey) =>
-      SubscriptionFormViewModelProvider._(argument: serviceKey, from: this);
+  SubscriptionFormViewModelProvider call(String? serviceKey, {Subscription? original}) =>
+      SubscriptionFormViewModelProvider._(argument: (serviceKey, original: original), from: this);
 
   @override
   String toString() => r'subscriptionFormViewModelProvider';
 }
 
-/// ViewModel for the new subscription form (`s-sub-form`).
+/// ViewModel for the subscription form (`s-sub-form`), for a new subscription or an edit.
 ///
-/// [serviceKey] names a catalogue service to pre-fill from; null starts a custom
-/// subscription. No Flutter UI imports allowed here (AGENTS.md §4).
+/// [serviceKey] names a catalogue service to pre-fill a new subscription from; null starts a
+/// custom one. [original] is a saved subscription to edit instead, and wins over
+/// [serviceKey]. No Flutter UI imports allowed here (AGENTS.md §4).
 
 abstract class _$SubscriptionFormViewModel extends $Notifier<SubscriptionFormState> {
-  late final _$args = ref.$arg as String?;
-  String? get serviceKey => _$args;
+  late final _$args = ref.$arg as (String?, {Subscription? original});
+  String? get serviceKey => _$args.$1;
+  Subscription? get original => _$args.original;
 
-  SubscriptionFormState build(String? serviceKey);
+  SubscriptionFormState build(String? serviceKey, {Subscription? original});
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
@@ -129,6 +136,6 @@ abstract class _$SubscriptionFormViewModel extends $Notifier<SubscriptionFormSta
               Object?,
               Object?
             >;
-    return element.handleCreate(ref, () => build(_$args));
+    return element.handleCreate(ref, () => build(_$args.$1, original: _$args.original));
   }
 }

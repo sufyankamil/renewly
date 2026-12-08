@@ -22,4 +22,7 @@ abstract final class AppRoutes {
 
   /// One subscription (`s-sub-detail`), opened over Home.
   static String subscriptionDetail(String id) => '/subscriptions/$id';
+
+  /// Edit one subscription (`s-sub-form` in edit mode), opened over its detail screen.
+  static String editSubscription(String id) => '${subscriptionDetail(id)}/edit';
 }

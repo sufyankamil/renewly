@@ -112,6 +112,17 @@
     }
   },
   "subFormSaveError": "Couldn't save. Please try again.",
+  "subFormEditTitle": "Edit subscription",
+  "subFormUpdated": "{name} updated",
+  "@subFormUpdated": {
+    "description": "Snackbar after saving changes to a subscription.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subDetailEdit": "Edit",
   "reminderChannelName": "Reminders",
   "@reminderChannelName": {
     "description": "Android notification channel name."

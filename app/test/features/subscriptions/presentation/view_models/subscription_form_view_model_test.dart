@@ -187,4 +187,91 @@ void main() {
     expect(await viewModel.save(), isNull);
     expect(stateOf(container, 'netflix').submission.hasError, isTrue);
   });
+
+  group('editing a saved subscription', () {
+    final saved = Subscription(
+      id: 'gym-1',
+      name: 'Gym',
+      amountMinor: 25000,
+      currency: 'AED',
+      billingCycle: BillingCycle.custom,
+      cycleDays: 28,
+      nextRenewalOn: DateTime(2026, 12, 20),
+      subscribedVia: SubscribedVia.website,
+      paymentLabel: 'Mastercard ending 1234',
+      cancelUrl: 'https://gym.example/cancel',
+      cancelSteps: 'Email the front desk.',
+      reminderOffsetDays: 7,
+      startedOn: DateTime(2025, 1, 10),
+    );
+
+    ({ProviderContainer container, SubscriptionFormViewModel viewModel}) edit() {
+      final provider = subscriptionFormViewModelProvider(null, original: saved);
+      final container = ProviderContainer.test(
+        overrides: [
+          subscriptionRepositoryProvider.overrideWithValue(repository),
+          todayProvider.overrideWithValue(testToday),
+          defaultCurrencyProvider.overrideWithValue('USD'),
+        ],
+      )..listen(provider, (_, _) {});
+      return (container: container, viewModel: container.read(provider.notifier));
+    }
+
+    test('starts from the saved values', () {
+      final (:container, viewModel: _) = edit();
+      final state = container.read(subscriptionFormViewModelProvider(null, original: saved));
+
+      expect(state.isEditing, isTrue);
+      expect(state.name, 'Gym');
+      expect(state.amountText, '250.00');
+      expect(state.currency, 'AED');
+      expect(state.billingCycle, BillingCycle.custom);
+      expect(state.cycleDaysText, '28');
+      expect(state.nextRenewalOn, DateTime(2026, 12, 20));
+      expect(state.subscribedVia, SubscribedVia.website);
+      expect(state.paymentLabel, 'Mastercard ending 1234');
+      expect(state.reminderOffsetDays, 7);
+      expect(state.errors, isEmpty);
+    });
+
+    test('changing the cycle keeps the saved renewal date', () {
+      final (:container, :viewModel) = edit();
+
+      viewModel.setBillingCycle(BillingCycle.monthly);
+
+      final state = container.read(subscriptionFormViewModelProvider(null, original: saved));
+      expect(state.nextRenewalOn, DateTime(2026, 12, 20));
+    });
+
+    test('saves over the same subscription and keeps what the form does not show', () async {
+      final (container: _, :viewModel) = edit();
+
+      viewModel
+        ..setAmount('199')
+        ..setBillingCycle(BillingCycle.monthly);
+
+      expect(await viewModel.save(), 'gym-1');
+      expect(
+        savedSubscription(),
+        saved.copyWith(amountMinor: 19900, billingCycle: BillingCycle.monthly, cycleDays: null),
+      );
+    });
+
+    test('keeps a cancelled status', () async {
+      final provider = subscriptionFormViewModelProvider(
+        null,
+        original: saved.copyWith(status: SubscriptionStatus.cancelled),
+      );
+      final container = ProviderContainer.test(
+        overrides: [
+          subscriptionRepositoryProvider.overrideWithValue(repository),
+          todayProvider.overrideWithValue(testToday),
+        ],
+      )..listen(provider, (_, _) {});
+
+      await container.read(provider.notifier).save();
+
+      expect(savedSubscription().status, SubscriptionStatus.cancelled);
+    });
+  });
 }

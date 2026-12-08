@@ -440,6 +440,24 @@ abstract class AppLocalizations {
   /// **'Couldn\'t save. Please try again.'**
   String get subFormSaveError;
 
+  /// No description provided for @subFormEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit subscription'**
+  String get subFormEditTitle;
+
+  /// Snackbar after saving changes to a subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} updated'**
+  String subFormUpdated(String name);
+
+  /// No description provided for @subDetailEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get subDetailEdit;
+
   /// Android notification channel name.
   ///
   /// In en, this message translates to:

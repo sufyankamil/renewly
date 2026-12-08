@@ -15,7 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SubscriptionFormState {
 
- String get currency; DateTime get nextRenewalOn; String? get serviceKey; String get name; String get amountText; BillingCycle get billingCycle; String get cycleDaysText; SubscribedVia get subscribedVia; String get paymentLabel; bool get isTrial; DateTime? get trialEndsOn; int get reminderOffsetDays; String? get cancelUrl;/// True once the user picked a renewal date; until then it follows the billing cycle.
+ String get currency; DateTime get nextRenewalOn; String? get serviceKey; String get name; String get amountText; BillingCycle get billingCycle; String get cycleDaysText; SubscribedVia get subscribedVia; String get paymentLabel; bool get isTrial; DateTime? get trialEndsOn; int get reminderOffsetDays; String? get cancelUrl;/// The saved subscription being edited, or null for a new one. Fields the form doesn't
+/// show (id, status, start date, cancel steps) are kept from it on save.
+ Subscription? get original;/// True once the user picked a renewal date; until then it follows the billing cycle.
  bool get renewalDateEdited;/// Errors stay hidden until the first save attempt.
  bool get showErrors;/// The last save: loading while writing, an error if it failed.
  AsyncValue<void> get submission;
@@ -30,20 +32,20 @@ $SubscriptionFormStateCopyWith<SubscriptionFormState> get copyWith => _$Subscrip
 @override
 bool operator ==(Object other) {
   final _this = this as SubscriptionFormState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SubscriptionFormState&&(identical(other.currency, _this.currency) || other.currency == _this.currency)&&(identical(other.nextRenewalOn, _this.nextRenewalOn) || other.nextRenewalOn == _this.nextRenewalOn)&&(identical(other.serviceKey, _this.serviceKey) || other.serviceKey == _this.serviceKey)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.amountText, _this.amountText) || other.amountText == _this.amountText)&&(identical(other.billingCycle, _this.billingCycle) || other.billingCycle == _this.billingCycle)&&(identical(other.cycleDaysText, _this.cycleDaysText) || other.cycleDaysText == _this.cycleDaysText)&&(identical(other.subscribedVia, _this.subscribedVia) || other.subscribedVia == _this.subscribedVia)&&(identical(other.paymentLabel, _this.paymentLabel) || other.paymentLabel == _this.paymentLabel)&&(identical(other.isTrial, _this.isTrial) || other.isTrial == _this.isTrial)&&(identical(other.trialEndsOn, _this.trialEndsOn) || other.trialEndsOn == _this.trialEndsOn)&&(identical(other.reminderOffsetDays, _this.reminderOffsetDays) || other.reminderOffsetDays == _this.reminderOffsetDays)&&(identical(other.cancelUrl, _this.cancelUrl) || other.cancelUrl == _this.cancelUrl)&&(identical(other.renewalDateEdited, _this.renewalDateEdited) || other.renewalDateEdited == _this.renewalDateEdited)&&(identical(other.showErrors, _this.showErrors) || other.showErrors == _this.showErrors)&&(identical(other.submission, _this.submission) || other.submission == _this.submission));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SubscriptionFormState&&(identical(other.currency, _this.currency) || other.currency == _this.currency)&&(identical(other.nextRenewalOn, _this.nextRenewalOn) || other.nextRenewalOn == _this.nextRenewalOn)&&(identical(other.serviceKey, _this.serviceKey) || other.serviceKey == _this.serviceKey)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.amountText, _this.amountText) || other.amountText == _this.amountText)&&(identical(other.billingCycle, _this.billingCycle) || other.billingCycle == _this.billingCycle)&&(identical(other.cycleDaysText, _this.cycleDaysText) || other.cycleDaysText == _this.cycleDaysText)&&(identical(other.subscribedVia, _this.subscribedVia) || other.subscribedVia == _this.subscribedVia)&&(identical(other.paymentLabel, _this.paymentLabel) || other.paymentLabel == _this.paymentLabel)&&(identical(other.isTrial, _this.isTrial) || other.isTrial == _this.isTrial)&&(identical(other.trialEndsOn, _this.trialEndsOn) || other.trialEndsOn == _this.trialEndsOn)&&(identical(other.reminderOffsetDays, _this.reminderOffsetDays) || other.reminderOffsetDays == _this.reminderOffsetDays)&&(identical(other.cancelUrl, _this.cancelUrl) || other.cancelUrl == _this.cancelUrl)&&(identical(other.original, _this.original) || other.original == _this.original)&&(identical(other.renewalDateEdited, _this.renewalDateEdited) || other.renewalDateEdited == _this.renewalDateEdited)&&(identical(other.showErrors, _this.showErrors) || other.showErrors == _this.showErrors)&&(identical(other.submission, _this.submission) || other.submission == _this.submission));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SubscriptionFormState;
-  return Object.hash(runtimeType,_this.currency,_this.nextRenewalOn,_this.serviceKey,_this.name,_this.amountText,_this.billingCycle,_this.cycleDaysText,_this.subscribedVia,_this.paymentLabel,_this.isTrial,_this.trialEndsOn,_this.reminderOffsetDays,_this.cancelUrl,_this.renewalDateEdited,_this.showErrors,_this.submission);
+  return Object.hash(runtimeType,_this.currency,_this.nextRenewalOn,_this.serviceKey,_this.name,_this.amountText,_this.billingCycle,_this.cycleDaysText,_this.subscribedVia,_this.paymentLabel,_this.isTrial,_this.trialEndsOn,_this.reminderOffsetDays,_this.cancelUrl,_this.original,_this.renewalDateEdited,_this.showErrors,_this.submission);
 }
 
 @override
 String toString() {
   final _this = this as SubscriptionFormState;
-  return 'SubscriptionFormState(currency: ${_this.currency}, nextRenewalOn: ${_this.nextRenewalOn}, serviceKey: ${_this.serviceKey}, name: ${_this.name}, amountText: ${_this.amountText}, billingCycle: ${_this.billingCycle}, cycleDaysText: ${_this.cycleDaysText}, subscribedVia: ${_this.subscribedVia}, paymentLabel: ${_this.paymentLabel}, isTrial: ${_this.isTrial}, trialEndsOn: ${_this.trialEndsOn}, reminderOffsetDays: ${_this.reminderOffsetDays}, cancelUrl: ${_this.cancelUrl}, renewalDateEdited: ${_this.renewalDateEdited}, showErrors: ${_this.showErrors}, submission: ${_this.submission})';
+  return 'SubscriptionFormState(currency: ${_this.currency}, nextRenewalOn: ${_this.nextRenewalOn}, serviceKey: ${_this.serviceKey}, name: ${_this.name}, amountText: ${_this.amountText}, billingCycle: ${_this.billingCycle}, cycleDaysText: ${_this.cycleDaysText}, subscribedVia: ${_this.subscribedVia}, paymentLabel: ${_this.paymentLabel}, isTrial: ${_this.isTrial}, trialEndsOn: ${_this.trialEndsOn}, reminderOffsetDays: ${_this.reminderOffsetDays}, cancelUrl: ${_this.cancelUrl}, original: ${_this.original}, renewalDateEdited: ${_this.renewalDateEdited}, showErrors: ${_this.showErrors}, submission: ${_this.submission})';
 }
 
 
@@ -54,11 +56,11 @@ abstract mixin class $SubscriptionFormStateCopyWith<$Res>  {
   factory $SubscriptionFormStateCopyWith(SubscriptionFormState value, $Res Function(SubscriptionFormState) _then) = _$SubscriptionFormStateCopyWithImpl;
 @useResult
 $Res call({
- String currency, DateTime nextRenewalOn, String? serviceKey, String name, String amountText, BillingCycle billingCycle, String cycleDaysText, SubscribedVia subscribedVia, String paymentLabel, bool isTrial, DateTime? trialEndsOn, int reminderOffsetDays, String? cancelUrl, bool renewalDateEdited, bool showErrors, AsyncValue<void> submission
+ String currency, DateTime nextRenewalOn, String? serviceKey, String name, String amountText, BillingCycle billingCycle, String cycleDaysText, SubscribedVia subscribedVia, String paymentLabel, bool isTrial, DateTime? trialEndsOn, int reminderOffsetDays, String? cancelUrl, Subscription? original, bool renewalDateEdited, bool showErrors, AsyncValue<void> submission
 });
 
 
-
+$SubscriptionCopyWith<$Res>? get original;
 
 }
 /// @nodoc
@@ -71,7 +73,7 @@ class _$SubscriptionFormStateCopyWithImpl<$Res>
 
 /// Create a copy of SubscriptionFormState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? currency = null,Object? nextRenewalOn = null,Object? serviceKey = freezed,Object? name = null,Object? amountText = null,Object? billingCycle = null,Object? cycleDaysText = null,Object? subscribedVia = null,Object? paymentLabel = null,Object? isTrial = null,Object? trialEndsOn = freezed,Object? reminderOffsetDays = null,Object? cancelUrl = freezed,Object? renewalDateEdited = null,Object? showErrors = null,Object? submission = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? currency = null,Object? nextRenewalOn = null,Object? serviceKey = freezed,Object? name = null,Object? amountText = null,Object? billingCycle = null,Object? cycleDaysText = null,Object? subscribedVia = null,Object? paymentLabel = null,Object? isTrial = null,Object? trialEndsOn = freezed,Object? reminderOffsetDays = null,Object? cancelUrl = freezed,Object? original = freezed,Object? renewalDateEdited = null,Object? showErrors = null,Object? submission = null,}) {
   return _then(SubscriptionFormState(
 currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
 as String,nextRenewalOn: null == nextRenewalOn ? _self.nextRenewalOn : nextRenewalOn // ignore: cast_nullable_to_non_nullable
@@ -86,13 +88,26 @@ as String,isTrial: null == isTrial ? _self.isTrial : isTrial // ignore: cast_nul
 as bool,trialEndsOn: freezed == trialEndsOn ? _self.trialEndsOn : trialEndsOn // ignore: cast_nullable_to_non_nullable
 as DateTime?,reminderOffsetDays: null == reminderOffsetDays ? _self.reminderOffsetDays : reminderOffsetDays // ignore: cast_nullable_to_non_nullable
 as int,cancelUrl: freezed == cancelUrl ? _self.cancelUrl : cancelUrl // ignore: cast_nullable_to_non_nullable
-as String?,renewalDateEdited: null == renewalDateEdited ? _self.renewalDateEdited : renewalDateEdited // ignore: cast_nullable_to_non_nullable
+as String?,original: freezed == original ? _self.original : original // ignore: cast_nullable_to_non_nullable
+as Subscription?,renewalDateEdited: null == renewalDateEdited ? _self.renewalDateEdited : renewalDateEdited // ignore: cast_nullable_to_non_nullable
 as bool,showErrors: null == showErrors ? _self.showErrors : showErrors // ignore: cast_nullable_to_non_nullable
 as bool,submission: null == submission ? _self.submission : submission // ignore: cast_nullable_to_non_nullable
 as AsyncValue<void>,
   ));
 }
+/// Create a copy of SubscriptionFormState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SubscriptionCopyWith<$Res>? get original {
+    if (_self.original == null) {
+    return null;
+  }
 
+  return $SubscriptionCopyWith<$Res>(_self.original!, (value) {
+    return _then(_self.copyWith(original: value));
+  });
+}
 }
 
 
@@ -174,10 +189,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String currency,  DateTime nextRenewalOn,  String? serviceKey,  String name,  String amountText,  BillingCycle billingCycle,  String cycleDaysText,  SubscribedVia subscribedVia,  String paymentLabel,  bool isTrial,  DateTime? trialEndsOn,  int reminderOffsetDays,  String? cancelUrl,  bool renewalDateEdited,  bool showErrors,  AsyncValue<void> submission)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String currency,  DateTime nextRenewalOn,  String? serviceKey,  String name,  String amountText,  BillingCycle billingCycle,  String cycleDaysText,  SubscribedVia subscribedVia,  String paymentLabel,  bool isTrial,  DateTime? trialEndsOn,  int reminderOffsetDays,  String? cancelUrl,  Subscription? original,  bool renewalDateEdited,  bool showErrors,  AsyncValue<void> submission)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SubscriptionFormState() when $default != null:
-return $default(_that.currency,_that.nextRenewalOn,_that.serviceKey,_that.name,_that.amountText,_that.billingCycle,_that.cycleDaysText,_that.subscribedVia,_that.paymentLabel,_that.isTrial,_that.trialEndsOn,_that.reminderOffsetDays,_that.cancelUrl,_that.renewalDateEdited,_that.showErrors,_that.submission);case _:
+return $default(_that.currency,_that.nextRenewalOn,_that.serviceKey,_that.name,_that.amountText,_that.billingCycle,_that.cycleDaysText,_that.subscribedVia,_that.paymentLabel,_that.isTrial,_that.trialEndsOn,_that.reminderOffsetDays,_that.cancelUrl,_that.original,_that.renewalDateEdited,_that.showErrors,_that.submission);case _:
   return orElse();
 
 }
@@ -195,10 +210,10 @@ return $default(_that.currency,_that.nextRenewalOn,_that.serviceKey,_that.name,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String currency,  DateTime nextRenewalOn,  String? serviceKey,  String name,  String amountText,  BillingCycle billingCycle,  String cycleDaysText,  SubscribedVia subscribedVia,  String paymentLabel,  bool isTrial,  DateTime? trialEndsOn,  int reminderOffsetDays,  String? cancelUrl,  bool renewalDateEdited,  bool showErrors,  AsyncValue<void> submission)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String currency,  DateTime nextRenewalOn,  String? serviceKey,  String name,  String amountText,  BillingCycle billingCycle,  String cycleDaysText,  SubscribedVia subscribedVia,  String paymentLabel,  bool isTrial,  DateTime? trialEndsOn,  int reminderOffsetDays,  String? cancelUrl,  Subscription? original,  bool renewalDateEdited,  bool showErrors,  AsyncValue<void> submission)  $default,) {final _that = this;
 switch (_that) {
 case _SubscriptionFormState():
-return $default(_that.currency,_that.nextRenewalOn,_that.serviceKey,_that.name,_that.amountText,_that.billingCycle,_that.cycleDaysText,_that.subscribedVia,_that.paymentLabel,_that.isTrial,_that.trialEndsOn,_that.reminderOffsetDays,_that.cancelUrl,_that.renewalDateEdited,_that.showErrors,_that.submission);case _:
+return $default(_that.currency,_that.nextRenewalOn,_that.serviceKey,_that.name,_that.amountText,_that.billingCycle,_that.cycleDaysText,_that.subscribedVia,_that.paymentLabel,_that.isTrial,_that.trialEndsOn,_that.reminderOffsetDays,_that.cancelUrl,_that.original,_that.renewalDateEdited,_that.showErrors,_that.submission);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -215,10 +230,10 @@ return $default(_that.currency,_that.nextRenewalOn,_that.serviceKey,_that.name,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String currency,  DateTime nextRenewalOn,  String? serviceKey,  String name,  String amountText,  BillingCycle billingCycle,  String cycleDaysText,  SubscribedVia subscribedVia,  String paymentLabel,  bool isTrial,  DateTime? trialEndsOn,  int reminderOffsetDays,  String? cancelUrl,  bool renewalDateEdited,  bool showErrors,  AsyncValue<void> submission)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String currency,  DateTime nextRenewalOn,  String? serviceKey,  String name,  String amountText,  BillingCycle billingCycle,  String cycleDaysText,  SubscribedVia subscribedVia,  String paymentLabel,  bool isTrial,  DateTime? trialEndsOn,  int reminderOffsetDays,  String? cancelUrl,  Subscription? original,  bool renewalDateEdited,  bool showErrors,  AsyncValue<void> submission)?  $default,) {final _that = this;
 switch (_that) {
 case _SubscriptionFormState() when $default != null:
-return $default(_that.currency,_that.nextRenewalOn,_that.serviceKey,_that.name,_that.amountText,_that.billingCycle,_that.cycleDaysText,_that.subscribedVia,_that.paymentLabel,_that.isTrial,_that.trialEndsOn,_that.reminderOffsetDays,_that.cancelUrl,_that.renewalDateEdited,_that.showErrors,_that.submission);case _:
+return $default(_that.currency,_that.nextRenewalOn,_that.serviceKey,_that.name,_that.amountText,_that.billingCycle,_that.cycleDaysText,_that.subscribedVia,_that.paymentLabel,_that.isTrial,_that.trialEndsOn,_that.reminderOffsetDays,_that.cancelUrl,_that.original,_that.renewalDateEdited,_that.showErrors,_that.submission);case _:
   return null;
 
 }
@@ -230,7 +245,7 @@ return $default(_that.currency,_that.nextRenewalOn,_that.serviceKey,_that.name,_
 
 
 class _SubscriptionFormState extends SubscriptionFormState {
-  const _SubscriptionFormState({required this.currency, required this.nextRenewalOn, this.serviceKey, this.name = '', this.amountText = '', this.billingCycle = BillingCycle.monthly, this.cycleDaysText = '', this.subscribedVia = SubscribedVia.other, this.paymentLabel = '', this.isTrial = false, this.trialEndsOn, this.reminderOffsetDays = 3, this.cancelUrl, this.renewalDateEdited = false, this.showErrors = false, this.submission = const AsyncData<void>(null)}): super._();
+  const _SubscriptionFormState({required this.currency, required this.nextRenewalOn, this.serviceKey, this.name = '', this.amountText = '', this.billingCycle = BillingCycle.monthly, this.cycleDaysText = '', this.subscribedVia = SubscribedVia.other, this.paymentLabel = '', this.isTrial = false, this.trialEndsOn, this.reminderOffsetDays = 3, this.cancelUrl, this.original, this.renewalDateEdited = false, this.showErrors = false, this.submission = const AsyncData<void>(null)}): super._();
   
 
 @override final  String currency;
@@ -246,6 +261,9 @@ class _SubscriptionFormState extends SubscriptionFormState {
 @override final  DateTime? trialEndsOn;
 @override@JsonKey() final  int reminderOffsetDays;
 @override final  String? cancelUrl;
+/// The saved subscription being edited, or null for a new one. Fields the form doesn't
+/// show (id, status, start date, cancel steps) are kept from it on save.
+@override final  Subscription? original;
 /// True once the user picked a renewal date; until then it follows the billing cycle.
 @override@JsonKey() final  bool renewalDateEdited;
 /// Errors stay hidden until the first save attempt.
@@ -263,18 +281,18 @@ _$SubscriptionFormStateCopyWith<_SubscriptionFormState> get copyWith => __$Subsc
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SubscriptionFormState&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.nextRenewalOn, nextRenewalOn) || other.nextRenewalOn == nextRenewalOn)&&(identical(other.serviceKey, serviceKey) || other.serviceKey == serviceKey)&&(identical(other.name, name) || other.name == name)&&(identical(other.amountText, amountText) || other.amountText == amountText)&&(identical(other.billingCycle, billingCycle) || other.billingCycle == billingCycle)&&(identical(other.cycleDaysText, cycleDaysText) || other.cycleDaysText == cycleDaysText)&&(identical(other.subscribedVia, subscribedVia) || other.subscribedVia == subscribedVia)&&(identical(other.paymentLabel, paymentLabel) || other.paymentLabel == paymentLabel)&&(identical(other.isTrial, isTrial) || other.isTrial == isTrial)&&(identical(other.trialEndsOn, trialEndsOn) || other.trialEndsOn == trialEndsOn)&&(identical(other.reminderOffsetDays, reminderOffsetDays) || other.reminderOffsetDays == reminderOffsetDays)&&(identical(other.cancelUrl, cancelUrl) || other.cancelUrl == cancelUrl)&&(identical(other.renewalDateEdited, renewalDateEdited) || other.renewalDateEdited == renewalDateEdited)&&(identical(other.showErrors, showErrors) || other.showErrors == showErrors)&&(identical(other.submission, submission) || other.submission == submission));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SubscriptionFormState&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.nextRenewalOn, nextRenewalOn) || other.nextRenewalOn == nextRenewalOn)&&(identical(other.serviceKey, serviceKey) || other.serviceKey == serviceKey)&&(identical(other.name, name) || other.name == name)&&(identical(other.amountText, amountText) || other.amountText == amountText)&&(identical(other.billingCycle, billingCycle) || other.billingCycle == billingCycle)&&(identical(other.cycleDaysText, cycleDaysText) || other.cycleDaysText == cycleDaysText)&&(identical(other.subscribedVia, subscribedVia) || other.subscribedVia == subscribedVia)&&(identical(other.paymentLabel, paymentLabel) || other.paymentLabel == paymentLabel)&&(identical(other.isTrial, isTrial) || other.isTrial == isTrial)&&(identical(other.trialEndsOn, trialEndsOn) || other.trialEndsOn == trialEndsOn)&&(identical(other.reminderOffsetDays, reminderOffsetDays) || other.reminderOffsetDays == reminderOffsetDays)&&(identical(other.cancelUrl, cancelUrl) || other.cancelUrl == cancelUrl)&&(identical(other.original, original) || other.original == original)&&(identical(other.renewalDateEdited, renewalDateEdited) || other.renewalDateEdited == renewalDateEdited)&&(identical(other.showErrors, showErrors) || other.showErrors == showErrors)&&(identical(other.submission, submission) || other.submission == submission));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,currency,nextRenewalOn,serviceKey,name,amountText,billingCycle,cycleDaysText,subscribedVia,paymentLabel,isTrial,trialEndsOn,reminderOffsetDays,cancelUrl,renewalDateEdited,showErrors,submission);
+    return Object.hash(runtimeType,currency,nextRenewalOn,serviceKey,name,amountText,billingCycle,cycleDaysText,subscribedVia,paymentLabel,isTrial,trialEndsOn,reminderOffsetDays,cancelUrl,original,renewalDateEdited,showErrors,submission);
 }
 
 @override
 String toString() {
-    return 'SubscriptionFormState(currency: $currency, nextRenewalOn: $nextRenewalOn, serviceKey: $serviceKey, name: $name, amountText: $amountText, billingCycle: $billingCycle, cycleDaysText: $cycleDaysText, subscribedVia: $subscribedVia, paymentLabel: $paymentLabel, isTrial: $isTrial, trialEndsOn: $trialEndsOn, reminderOffsetDays: $reminderOffsetDays, cancelUrl: $cancelUrl, renewalDateEdited: $renewalDateEdited, showErrors: $showErrors, submission: $submission)';
+    return 'SubscriptionFormState(currency: $currency, nextRenewalOn: $nextRenewalOn, serviceKey: $serviceKey, name: $name, amountText: $amountText, billingCycle: $billingCycle, cycleDaysText: $cycleDaysText, subscribedVia: $subscribedVia, paymentLabel: $paymentLabel, isTrial: $isTrial, trialEndsOn: $trialEndsOn, reminderOffsetDays: $reminderOffsetDays, cancelUrl: $cancelUrl, original: $original, renewalDateEdited: $renewalDateEdited, showErrors: $showErrors, submission: $submission)';
 }
 
 
@@ -285,11 +303,11 @@ abstract mixin class _$SubscriptionFormStateCopyWith<$Res> implements $Subscript
   factory _$SubscriptionFormStateCopyWith(_SubscriptionFormState value, $Res Function(_SubscriptionFormState) _then) = __$SubscriptionFormStateCopyWithImpl;
 @override @useResult
 $Res call({
- String currency, DateTime nextRenewalOn, String? serviceKey, String name, String amountText, BillingCycle billingCycle, String cycleDaysText, SubscribedVia subscribedVia, String paymentLabel, bool isTrial, DateTime? trialEndsOn, int reminderOffsetDays, String? cancelUrl, bool renewalDateEdited, bool showErrors, AsyncValue<void> submission
+ String currency, DateTime nextRenewalOn, String? serviceKey, String name, String amountText, BillingCycle billingCycle, String cycleDaysText, SubscribedVia subscribedVia, String paymentLabel, bool isTrial, DateTime? trialEndsOn, int reminderOffsetDays, String? cancelUrl, Subscription? original, bool renewalDateEdited, bool showErrors, AsyncValue<void> submission
 });
 
 
-
+@override $SubscriptionCopyWith<$Res>? get original;
 
 }
 /// @nodoc
@@ -302,7 +320,7 @@ class __$SubscriptionFormStateCopyWithImpl<$Res>
 
 /// Create a copy of SubscriptionFormState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? currency = null,Object? nextRenewalOn = null,Object? serviceKey = freezed,Object? name = null,Object? amountText = null,Object? billingCycle = null,Object? cycleDaysText = null,Object? subscribedVia = null,Object? paymentLabel = null,Object? isTrial = null,Object? trialEndsOn = freezed,Object? reminderOffsetDays = null,Object? cancelUrl = freezed,Object? renewalDateEdited = null,Object? showErrors = null,Object? submission = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? currency = null,Object? nextRenewalOn = null,Object? serviceKey = freezed,Object? name = null,Object? amountText = null,Object? billingCycle = null,Object? cycleDaysText = null,Object? subscribedVia = null,Object? paymentLabel = null,Object? isTrial = null,Object? trialEndsOn = freezed,Object? reminderOffsetDays = null,Object? cancelUrl = freezed,Object? original = freezed,Object? renewalDateEdited = null,Object? showErrors = null,Object? submission = null,}) {
   return _then(_SubscriptionFormState(
 currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
 as String,nextRenewalOn: null == nextRenewalOn ? _self.nextRenewalOn : nextRenewalOn // ignore: cast_nullable_to_non_nullable
@@ -317,14 +335,27 @@ as String,isTrial: null == isTrial ? _self.isTrial : isTrial // ignore: cast_nul
 as bool,trialEndsOn: freezed == trialEndsOn ? _self.trialEndsOn : trialEndsOn // ignore: cast_nullable_to_non_nullable
 as DateTime?,reminderOffsetDays: null == reminderOffsetDays ? _self.reminderOffsetDays : reminderOffsetDays // ignore: cast_nullable_to_non_nullable
 as int,cancelUrl: freezed == cancelUrl ? _self.cancelUrl : cancelUrl // ignore: cast_nullable_to_non_nullable
-as String?,renewalDateEdited: null == renewalDateEdited ? _self.renewalDateEdited : renewalDateEdited // ignore: cast_nullable_to_non_nullable
+as String?,original: freezed == original ? _self.original : original // ignore: cast_nullable_to_non_nullable
+as Subscription?,renewalDateEdited: null == renewalDateEdited ? _self.renewalDateEdited : renewalDateEdited // ignore: cast_nullable_to_non_nullable
 as bool,showErrors: null == showErrors ? _self.showErrors : showErrors // ignore: cast_nullable_to_non_nullable
 as bool,submission: null == submission ? _self.submission : submission // ignore: cast_nullable_to_non_nullable
 as AsyncValue<void>,
   ));
 }
 
+/// Create a copy of SubscriptionFormState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SubscriptionCopyWith<$Res>? get original {
+    if (_self.original == null) {
+    return null;
+  }
 
+  return $SubscriptionCopyWith<$Res>(_self.original!, (value) {
+    return _then(_self.copyWith(original: value));
+  });
+}
 }
 
 // dart format on
