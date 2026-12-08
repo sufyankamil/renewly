@@ -31,4 +31,22 @@ abstract final class AppRoutes {
 
   /// Edit one subscription (`s-sub-form` in edit mode), opened over its detail screen.
   static String editSubscription(String id) => '${subscriptionDetail(id)}/edit';
+
+  /// Vault tab (`s-vault`): documents by category.
+  static const vault = '/vault';
+
+  /// Search over documents and subscriptions (`s-search`), opened over the tabs.
+  static const search = '$vault/search';
+
+  /// New document, filled in by hand (`s-review`), opened over the tabs.
+  static const newDocument = '$vault/new';
+
+  /// Path parameter of [documentDetail]: the document's id.
+  static const documentIdParam = 'id';
+
+  /// One document (`s-doc-detail`), opened over the tabs.
+  static String documentDetail(String id) => '$vault/$id';
+
+  /// Edit one document, opened over its detail screen.
+  static String editDocument(String id) => '${documentDetail(id)}/edit';
 }

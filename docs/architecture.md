@@ -64,7 +64,7 @@ sequenceDiagram
 
 `go_router`, configured in `core/router/app_router.dart` (`createAppRouter`), with every path in `core/router/app_routes.dart`.
 
-- **Tabs** are a `StatefulShellRoute.indexedStack` drawn by `AppShell` (`shared/widgets/`): Home (`/`), Subscriptions (`/subscriptions`) and Settings (`/settings`), with Settings always last. Vault joins when it exists, before Settings. Each tab keeps its own state while another is shown.
+- **Tabs** are a `StatefulShellRoute.indexedStack` drawn by `AppShell` (`shared/widgets/`): Home (`/`), Subscriptions (`/subscriptions`), Vault (`/vault`) and Settings (`/settings`), with Settings always last. Each tab keeps its own state while another is shown. Home and Vault each have their own `+`, so only Home's keeps the default hero tag.
 - **Every other screen** (picker, form, detail, edit) opens over the tabs on the root navigator, full screen. Its path sits under the tab it belongs to (`/subscriptions/:id`), so a deep link still has a tab underneath for Back.
 - Bottom sheets and dialogs open on the root navigator too, so the tab bar doesn't cut them short.
 

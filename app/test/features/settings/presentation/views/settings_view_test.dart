@@ -29,8 +29,8 @@ void main() {
     await pumpSettings(tester);
 
     final tabs = tester.widget<NavigationBar>(find.byType(NavigationBar));
-    expect(tabs.destinations, hasLength(3));
-    expect(tabs.selectedIndex, 2);
+    expect(tabs.destinations, hasLength(4));
+    expect(tabs.selectedIndex, 3);
     expect(find.text('Reminder time'), findsOneWidget);
     expect(find.text('9:00 AM'), findsOneWidget);
     expect(find.text('Default currency'), findsOneWidget);

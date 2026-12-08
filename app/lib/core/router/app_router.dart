@@ -2,6 +2,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/features/home/presentation/views/home_view.dart';
+import 'package:renewly/features/items/presentation/views/item_detail_view.dart';
+import 'package:renewly/features/items/presentation/views/item_edit_view.dart';
+import 'package:renewly/features/items/presentation/views/item_form_view.dart';
+import 'package:renewly/features/items/presentation/views/vault_view.dart';
+import 'package:renewly/features/search/presentation/views/search_view.dart';
 import 'package:renewly/features/settings/presentation/views/settings_view.dart';
 import 'package:renewly/features/subscriptions/presentation/views/subscription_detail_view.dart';
 import 'package:renewly/features/subscriptions/presentation/views/subscription_edit_view.dart';
@@ -15,12 +20,14 @@ part 'app_router.g.dart';
 
 /// Builds the app's router. Public so widget tests run the same routes.
 ///
-/// Home, Subscriptions and Settings are tabs; Settings stays last. Every other screen opens over the tabs, full screen, on
+/// Home, Subscriptions, Vault and Settings are tabs; Settings stays last. Every other screen
+/// opens over the tabs, full screen, on
 /// the root navigator, so going straight to one (from a notification later, say) still
 /// leaves a tab underneath for the back button.
 GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
   final rootKey = GlobalKey<NavigatorState>();
   String id(GoRouterState state) => state.pathParameters[AppRoutes.subscriptionIdParam]!;
+  String documentId(GoRouterState state) => state.pathParameters[AppRoutes.documentIdParam]!;
 
   return GoRouter(
     navigatorKey: rootKey,
@@ -65,6 +72,39 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
                         path: 'edit',
                         parentNavigatorKey: rootKey,
                         builder: (context, state) => SubscriptionEditView(id: id(state)),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.vault,
+                builder: (context, state) => const VaultView(),
+                routes: [
+                  // Listed before the detail route, so `new` and `search` are never read as ids.
+                  GoRoute(
+                    path: 'new',
+                    parentNavigatorKey: rootKey,
+                    builder: (context, state) => const ItemFormView(),
+                  ),
+                  GoRoute(
+                    path: 'search',
+                    parentNavigatorKey: rootKey,
+                    builder: (context, state) => const SearchView(),
+                  ),
+                  GoRoute(
+                    path: ':${AppRoutes.documentIdParam}',
+                    parentNavigatorKey: rootKey,
+                    builder: (context, state) => ItemDetailView(id: documentId(state)),
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        parentNavigatorKey: rootKey,
+                        builder: (context, state) => ItemEditView(id: documentId(state)),
                       ),
                     ],
                   ),

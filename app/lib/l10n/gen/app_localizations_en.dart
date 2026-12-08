@@ -539,4 +539,237 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subsError => 'Something went wrong loading your subscriptions.';
+
+  @override
+  String get navVault => 'Vault';
+
+  @override
+  String get addSheetManualHint => 'Documents, warranties and receipts';
+
+  @override
+  String get catIdentity => 'Identity';
+
+  @override
+  String get catVehicle => 'Vehicle';
+
+  @override
+  String get catInsurance => 'Insurance';
+
+  @override
+  String get catWarranty => 'Warranties & receipts';
+
+  @override
+  String get catHome => 'Home';
+
+  @override
+  String get catHealth => 'Health';
+
+  @override
+  String get catOther => 'Other';
+
+  @override
+  String get docFormNewTitle => 'New document';
+
+  @override
+  String get docFormEditTitle => 'Edit document';
+
+  @override
+  String get docFormType => 'Type';
+
+  @override
+  String get docFormName => 'Name';
+
+  @override
+  String get docFormNameHint => 'e.g. Passport';
+
+  @override
+  String get docFormNameError => 'Enter a name (up to 120 characters).';
+
+  @override
+  String get docFormIssued => 'Issued';
+
+  @override
+  String get docFormExpires => 'Expires';
+
+  @override
+  String get docFormNoDate => 'Not set';
+
+  @override
+  String get docFormClearDate => 'Clear date';
+
+  @override
+  String get docFormDateError => 'The issue date must be on or before the expiry date.';
+
+  @override
+  String get docFormOriginal => 'Original kept in';
+
+  @override
+  String get docFormOriginalHint => 'e.g. Bedroom drawer';
+
+  @override
+  String get docFormNotes => 'Notes';
+
+  @override
+  String get docFormNotesHelper => 'Don\'t add document or ID numbers.';
+
+  @override
+  String get docFormRemindMe => 'Remind me before it expires';
+
+  @override
+  String get docFormRemindNeedsDate => 'Add an expiry date to get reminders.';
+
+  @override
+  String docFormSaved(String title) {
+    return '$title saved';
+  }
+
+  @override
+  String docFormUpdated(String title) {
+    return '$title updated';
+  }
+
+  @override
+  String get docFormSaveError => 'Couldn\'t save. Try again.';
+
+  @override
+  String get docDetailEdit => 'Edit';
+
+  @override
+  String docDetailExpires(String date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String docDetailExpired(String date) {
+    return 'Expired $date';
+  }
+
+  @override
+  String get docDetailNoExpiry => 'No expiry date';
+
+  @override
+  String get docDetailCategory => 'Category';
+
+  @override
+  String get docDetailReminders => 'Reminders';
+
+  @override
+  String docDetailRemindersValue(String days) {
+    return '$days days before';
+  }
+
+  @override
+  String get docDetailNone => 'None';
+
+  @override
+  String get docDetailMarkRenewed => 'Mark as renewed';
+
+  @override
+  String get docDetailNewExpiry => 'New expiry date';
+
+  @override
+  String docDetailRenewed(String title, String date) {
+    return '$title now expires $date';
+  }
+
+  @override
+  String get docDetailRenewFailed => 'Couldn\'t update. Try again.';
+
+  @override
+  String get docDetailDelete => 'Delete';
+
+  @override
+  String docDetailDeleteTitle(String title) {
+    return 'Delete $title?';
+  }
+
+  @override
+  String get docDetailDeleteBody =>
+      'It\'s removed from Renewly on all your devices and its reminders stop.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String docDetailDeleted(String title) {
+    return '$title deleted';
+  }
+
+  @override
+  String get docDetailDeleteFailed => 'Couldn\'t delete. Try again.';
+
+  @override
+  String get docDetailNotFound => 'This document no longer exists.';
+
+  @override
+  String get docDetailError => 'Something went wrong loading this document.';
+
+  @override
+  String get vaultTitle => 'Vault';
+
+  @override
+  String get vaultSearch => 'Search';
+
+  @override
+  String get vaultAdd => 'Add document';
+
+  @override
+  String vaultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vaultNoExpiry => 'No expiry';
+
+  @override
+  String get vaultEmptyTitle => 'Your vault is empty';
+
+  @override
+  String get vaultEmptyMessage =>
+      'Add passports, insurance, warranties and receipts to keep their dates and where the originals are.';
+
+  @override
+  String get vaultError => 'Something went wrong loading your documents.';
+
+  @override
+  String get searchHint => 'Search names, notes and categories';
+
+  @override
+  String get searchAll => 'All';
+
+  @override
+  String get searchDocuments => 'Documents';
+
+  @override
+  String get searchSubscriptions => 'Subscriptions';
+
+  @override
+  String get searchExpired => 'Expired';
+
+  @override
+  String searchResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchPrompt => 'Search everything you keep in Renewly. It all stays on this phone.';
+
+  @override
+  String get searchSubscription => 'Subscription';
+
+  @override
+  String get searchError => 'Something went wrong while searching.';
 }

@@ -931,6 +931,402 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong loading your subscriptions.'**
   String get subsError;
+
+  /// Bottom tab: documents grouped by category.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault'**
+  String get navVault;
+
+  /// Under "Add manually" in the add sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents, warranties and receipts'**
+  String get addSheetManualHint;
+
+  /// Document category.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity'**
+  String get catIdentity;
+
+  /// Document category.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle'**
+  String get catVehicle;
+
+  /// Document category.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance'**
+  String get catInsurance;
+
+  /// Document category.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranties & receipts'**
+  String get catWarranty;
+
+  /// Document category.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get catHome;
+
+  /// Document category.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get catHealth;
+
+  /// Document category.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get catOther;
+
+  /// Title of the document form when adding.
+  ///
+  /// In en, this message translates to:
+  /// **'New document'**
+  String get docFormNewTitle;
+
+  /// Title of the document form when editing.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit document'**
+  String get docFormEditTitle;
+
+  /// Label of the category picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get docFormType;
+
+  /// Document name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get docFormName;
+
+  /// Hint in the name field.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Passport'**
+  String get docFormNameHint;
+
+  /// Shown when the name is missing or too long.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name (up to 120 characters).'**
+  String get docFormNameError;
+
+  /// Issue date field.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued'**
+  String get docFormIssued;
+
+  /// Expiry date field.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires'**
+  String get docFormExpires;
+
+  /// Date field with no date.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get docFormNoDate;
+
+  /// Tooltip of the button that removes a date.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear date'**
+  String get docFormClearDate;
+
+  /// Shown when the issue date is after the expiry date.
+  ///
+  /// In en, this message translates to:
+  /// **'The issue date must be on or before the expiry date.'**
+  String get docFormDateError;
+
+  /// Where the physical original is kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Original kept in'**
+  String get docFormOriginal;
+
+  /// Hint in the original location field.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Bedroom drawer'**
+  String get docFormOriginalHint;
+
+  /// Notes field.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get docFormNotes;
+
+  /// Privacy reminder under the notes field.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t add document or ID numbers.'**
+  String get docFormNotesHelper;
+
+  /// Label above the reminder chips.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me before it expires'**
+  String get docFormRemindMe;
+
+  /// Shown instead of the reminder chips when there is no expiry date.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an expiry date to get reminders.'**
+  String get docFormRemindNeedsDate;
+
+  /// Snackbar after adding a document.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} saved'**
+  String docFormSaved(String title);
+
+  /// Snackbar after editing a document.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} updated'**
+  String docFormUpdated(String title);
+
+  /// Shown when saving fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Try again.'**
+  String get docFormSaveError;
+
+  /// App bar action on the document detail screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get docDetailEdit;
+
+  /// Expiry line on the document detail screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {date}'**
+  String docDetailExpires(String date);
+
+  /// Expiry line for an expired document.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired {date}'**
+  String docDetailExpired(String date);
+
+  /// Shown when the document has no expiry date.
+  ///
+  /// In en, this message translates to:
+  /// **'No expiry date'**
+  String get docDetailNoExpiry;
+
+  /// Detail row label.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get docDetailCategory;
+
+  /// Detail row label.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get docDetailReminders;
+
+  /// Reminder offsets, e.g. "60, 30, 7 days before".
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days before'**
+  String docDetailRemindersValue(String days);
+
+  /// Detail row value when nothing is set.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get docDetailNone;
+
+  /// Button that asks for the new expiry date.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as renewed'**
+  String get docDetailMarkRenewed;
+
+  /// Title of the date picker after renewing.
+  ///
+  /// In en, this message translates to:
+  /// **'New expiry date'**
+  String get docDetailNewExpiry;
+
+  /// Snackbar after marking a document as renewed.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} now expires {date}'**
+  String docDetailRenewed(String title, String date);
+
+  /// Shown when marking as renewed fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update. Try again.'**
+  String get docDetailRenewFailed;
+
+  /// Button that deletes the document.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get docDetailDelete;
+
+  /// Delete confirmation title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {title}?'**
+  String docDetailDeleteTitle(String title);
+
+  /// Delete confirmation body.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s removed from Renewly on all your devices and its reminders stop.'**
+  String get docDetailDeleteBody;
+
+  /// Generic cancel button.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// Snackbar after deleting a document.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} deleted'**
+  String docDetailDeleted(String title);
+
+  /// Shown when deleting fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete. Try again.'**
+  String get docDetailDeleteFailed;
+
+  /// Shown when the document was deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This document no longer exists.'**
+  String get docDetailNotFound;
+
+  /// Shown when loading fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong loading this document.'**
+  String get docDetailError;
+
+  /// Vault tab title.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault'**
+  String get vaultTitle;
+
+  /// Tooltip of the search button.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get vaultSearch;
+
+  /// Tooltip of the add button on the Vault.
+  ///
+  /// In en, this message translates to:
+  /// **'Add document'**
+  String get vaultAdd;
+
+  /// Number of documents in a category.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 document} other{{count} documents}}'**
+  String vaultCount(int count);
+
+  /// Row text for a document without an expiry date.
+  ///
+  /// In en, this message translates to:
+  /// **'No expiry'**
+  String get vaultNoExpiry;
+
+  /// Empty state title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vault is empty'**
+  String get vaultEmptyTitle;
+
+  /// Empty state message.
+  ///
+  /// In en, this message translates to:
+  /// **'Add passports, insurance, warranties and receipts to keep their dates and where the originals are.'**
+  String get vaultEmptyMessage;
+
+  /// Shown when loading fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong loading your documents.'**
+  String get vaultError;
+
+  /// Hint in the search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Search names, notes and categories'**
+  String get searchHint;
+
+  /// Search filter chip.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get searchAll;
+
+  /// Search filter chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get searchDocuments;
+
+  /// Search filter chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get searchSubscriptions;
+
+  /// Search filter chip, and the badge on an expired document.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get searchExpired;
+
+  /// Number of search results.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No results} =1{1 result} other{{count} results}}'**
+  String searchResults(int count);
+
+  /// Shown before anything is typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Search everything you keep in Renewly. It all stays on this phone.'**
+  String get searchPrompt;
+
+  /// Kind shown under a subscription result.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get searchSubscription;
+
+  /// Shown when loading fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while searching.'**
+  String get searchError;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
