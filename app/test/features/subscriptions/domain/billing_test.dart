@@ -23,6 +23,37 @@ void main() {
     expect(Billing.next(DateTime(2028, 2, 29), BillingCycle.yearly), DateTime(2029, 2, 28));
   });
 
+  test('a billing day wins over the day of a clamped date (#30)', () {
+    expect(
+      Billing.next(DateTime(2027, 2, 28), BillingCycle.monthly, billingDay: 31),
+      DateTime(2027, 3, 31),
+    );
+    expect(
+      Billing.next(DateTime(2027, 2, 28), BillingCycle.monthly, billingDay: 30),
+      DateTime(2027, 3, 30),
+    );
+    expect(
+      Billing.next(DateTime(2027, 3, 31), BillingCycle.monthly, billingDay: 31),
+      DateTime(2027, 4, 30),
+    );
+    expect(
+      Billing.next(DateTime(2027, 2, 28), BillingCycle.yearly, billingDay: 29),
+      DateTime(2028, 2, 29),
+    );
+    // Weekly and custom cycles ignore it.
+    expect(
+      Billing.next(DateTime(2027, 2, 28), BillingCycle.weekly, billingDay: 31),
+      DateTime(2027, 3, 7),
+    );
+  });
+
+  test('billingDayFor keeps the day only for monthly and yearly cycles', () {
+    expect(Billing.billingDayFor(DateTime(2027, 1, 31), BillingCycle.monthly), 31);
+    expect(Billing.billingDayFor(DateTime(2028, 2, 29), BillingCycle.yearly), 29);
+    expect(Billing.billingDayFor(DateTime(2027, 1, 31), BillingCycle.weekly), isNull);
+    expect(Billing.billingDayFor(DateTime(2027, 1, 31), BillingCycle.custom), isNull);
+  });
+
   test('several cycles are counted from the start date in one step', () {
     expect(
       Billing.next(DateTime(2027, 1, 31), BillingCycle.monthly, cycles: 2),
@@ -95,6 +126,28 @@ void main() {
       expect(
         first(DateTime(2027, 1, 31), DateTime(2027, 2, 20), BillingCycle.monthly),
         DateTime(2027, 2, 28),
+      );
+    });
+
+    test('keeps the billing day across separate roll-forwards (#30)', () {
+      // 31 Jan rolled to 28 Feb on one run; the next run starts from 28 Feb.
+      expect(
+        Billing.firstOnOrAfter(
+          DateTime(2027, 2, 28),
+          DateTime(2027, 3, 2),
+          BillingCycle.monthly,
+          billingDay: 31,
+        ),
+        DateTime(2027, 3, 31),
+      );
+      expect(
+        Billing.firstOnOrAfter(
+          DateTime(2027, 4, 30),
+          DateTime(2027, 5, 15),
+          BillingCycle.monthly,
+          billingDay: 31,
+        ),
+        DateTime(2027, 5, 31),
       );
     });
 

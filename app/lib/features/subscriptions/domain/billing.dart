@@ -4,27 +4,42 @@ import 'package:renewly/features/subscriptions/domain/subscription.dart';
 abstract final class Billing {
   /// The date [cycles] billing [cycle]s after [from] (one by default).
   ///
-  /// Monthly and yearly cycles keep the day of the month, clamped to the month's last day:
-  /// 31 Jan + 1 month is 28 Feb (29 in a leap year), and 29 Feb + 1 year is 28 Feb. Several
-  /// cycles are counted from [from] in one step, so 31 Jan + 2 months is 31 Mar.
-  /// [cycleDays] is required for [BillingCycle.custom].
-  static DateTime next(DateTime from, BillingCycle cycle, {int? cycleDays, int cycles = 1}) {
+  /// Monthly and yearly cycles land on [billingDay] (the day of [from] when null), clamped to
+  /// the month's last day: 31 Jan + 1 month is 28 Feb (29 in a leap year), and 29 Feb + 1 year
+  /// is 28 Feb. Passing the original [billingDay] brings a clamped date back: 28 Feb + 1 month
+  /// with billing day 31 is 31 Mar (issue #30). Several cycles are counted from [from] in one
+  /// step, so 31 Jan + 2 months is 31 Mar. [cycleDays] is required for [BillingCycle.custom].
+  static DateTime next(
+    DateTime from,
+    BillingCycle cycle, {
+    int? cycleDays,
+    int? billingDay,
+    int cycles = 1,
+  }) {
     if (cycles < 0) throw ArgumentError.value(cycles, 'cycles', 'Must not be negative');
     return switch (cycle) {
       BillingCycle.weekly => _addDays(from, 7 * cycles),
-      BillingCycle.monthly => _addMonths(from, cycles),
-      BillingCycle.yearly => _addMonths(from, 12 * cycles),
+      BillingCycle.monthly => _addMonths(from, cycles, billingDay),
+      BillingCycle.yearly => _addMonths(from, 12 * cycles, billingDay),
       BillingCycle.custom => _addDays(from, _requireDays(cycleDays) * cycles),
     };
   }
 
-  /// The first renewal on or after [today], stepping whole cycles forward from [renewsOn].
-  /// Returns [renewsOn] itself when it isn't before [today].
+  /// The billing day to keep for a subscription that renews on [renewsOn]: its day of the
+  /// month for monthly and yearly cycles, null for weekly and custom ones (they count days).
+  static int? billingDayFor(DateTime renewsOn, BillingCycle cycle) => switch (cycle) {
+    BillingCycle.monthly || BillingCycle.yearly => renewsOn.day,
+    BillingCycle.weekly || BillingCycle.custom => null,
+  };
+
+  /// The first renewal on or after [today], stepping whole cycles forward from [renewsOn] and
+  /// keeping [billingDay] (see [next]). Returns [renewsOn] itself when it isn't before [today].
   static DateTime firstOnOrAfter(
     DateTime renewsOn,
     DateTime today,
     BillingCycle cycle, {
     int? cycleDays,
+    int? billingDay,
   }) {
     if (!renewsOn.isBefore(today)) return renewsOn;
     // Estimate the number of cycles from the calendar, then correct for clamping and
@@ -35,7 +50,8 @@ abstract final class Billing {
       BillingCycle.monthly => _monthsBetween(renewsOn, today),
       BillingCycle.yearly => _monthsBetween(renewsOn, today) ~/ 12,
     };
-    DateTime at(int n) => next(renewsOn, cycle, cycleDays: cycleDays, cycles: n);
+    DateTime at(int n) =>
+        next(renewsOn, cycle, cycleDays: cycleDays, billingDay: billingDay, cycles: n);
     while (cycles > 0 && !at(cycles - 1).isBefore(today)) {
       cycles--;
     }
@@ -89,9 +105,10 @@ abstract final class Billing {
   static DateTime _addDays(DateTime from, int days) =>
       DateTime(from.year, from.month, from.day + days);
 
-  static DateTime _addMonths(DateTime from, int months) {
+  static DateTime _addMonths(DateTime from, int months, int? billingDay) {
     final firstOfTarget = DateTime(from.year, from.month + months);
     final lastDay = DateTime(firstOfTarget.year, firstOfTarget.month + 1, 0).day;
-    return DateTime(firstOfTarget.year, firstOfTarget.month, from.day.clamp(1, lastDay));
+    final day = billingDay ?? from.day;
+    return DateTime(firstOfTarget.year, firstOfTarget.month, day.clamp(1, lastDay));
   }
 }

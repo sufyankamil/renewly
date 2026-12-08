@@ -61,6 +61,23 @@ void main() {
     );
   });
 
+  test('a billing day is 1 to 31, and only for monthly and yearly cycles', () {
+    expect(SubscriptionRules.validate(valid.copyWith(billingDay: 31)), isEmpty);
+    expect(
+      SubscriptionRules.validate(valid.copyWith(billingCycle: BillingCycle.yearly, billingDay: 1)),
+      isEmpty,
+    );
+    for (final day in [0, 32]) {
+      expect(SubscriptionRules.validate(valid.copyWith(billingDay: day)), [
+        SubscriptionProblem.invalidBillingDay,
+      ]);
+    }
+    expect(
+      SubscriptionRules.validate(valid.copyWith(billingCycle: BillingCycle.weekly, billingDay: 9)),
+      [SubscriptionProblem.invalidBillingDay],
+    );
+  });
+
   test('cancel links must be https', () {
     expect(SubscriptionRules.validate(valid.copyWith(cancelUrl: 'http://example.com')), [
       SubscriptionProblem.insecureCancelUrl,

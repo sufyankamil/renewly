@@ -51,6 +51,11 @@ abstract class Subscription with _$Subscription {
     required DateTime nextRenewalOn,
     @Default(BillingCycle.monthly) BillingCycle billingCycle,
     int? cycleDays,
+
+    /// Day of the month (1 to 31) a monthly or yearly subscription renews on, kept when a
+    /// shorter month clamps [nextRenewalOn] (issue #30). Null for weekly and custom cycles,
+    /// and for rows saved before it existed (the day of [nextRenewalOn] is used then).
+    int? billingDay,
     @Default(SubscribedVia.other) SubscribedVia subscribedVia,
 
     /// A label such as "Visa ending 4821". Never a card number (see [SubscriptionRules]).
@@ -71,6 +76,7 @@ enum SubscriptionProblem {
   negativeAmount,
   invalidCurrency,
   customCycleNeedsDays,
+  invalidBillingDay,
   unsafePaymentLabel,
   trialEndWithoutTrial,
   insecureCancelUrl,
@@ -98,6 +104,12 @@ abstract final class SubscriptionRules {
     if (!_currency.hasMatch(s.currency)) SubscriptionProblem.invalidCurrency,
     if ((s.billingCycle == BillingCycle.custom) != (s.cycleDays != null))
       SubscriptionProblem.customCycleNeedsDays,
+    if (s.billingDay != null &&
+        (s.billingDay! < 1 ||
+            s.billingDay! > 31 ||
+            s.billingCycle == BillingCycle.weekly ||
+            s.billingCycle == BillingCycle.custom))
+      SubscriptionProblem.invalidBillingDay,
     if (!isSafePaymentLabel(s.paymentLabel)) SubscriptionProblem.unsafePaymentLabel,
     if (!s.isTrial && s.trialEndsOn != null) SubscriptionProblem.trialEndWithoutTrial,
     if (s.cancelUrl != null && !s.cancelUrl!.startsWith('https://'))
