@@ -67,6 +67,93 @@ class AppLocalizationsEn extends AppLocalizations {
   String get comingSoon => 'Coming soon';
 
   @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsError => 'Something went wrong loading your settings.';
+
+  @override
+  String get settingsSaveFailed => 'Couldn\'t save that change. Try again.';
+
+  @override
+  String get settingsAccount => 'Using Renewly without an account';
+
+  @override
+  String get settingsAccountHint => 'Sign up to back up, sync and use AI scanning.';
+
+  @override
+  String get settingsSectionReminders => 'Reminders';
+
+  @override
+  String get settingsReminderTime => 'Reminder time';
+
+  @override
+  String get settingsReminderTimeHint => 'When reminders arrive on their day';
+
+  @override
+  String get settingsDocumentReminders => 'Documents';
+
+  @override
+  String get settingsSubscriptionReminders => 'Subscriptions';
+
+  @override
+  String get settingsSectionSubscriptions => 'Subscriptions';
+
+  @override
+  String get settingsCurrency => 'Default currency';
+
+  @override
+  String get settingsCurrencyHint => 'For new subscriptions';
+
+  @override
+  String settingsCurrencyDevice(String currency) {
+    return 'For new subscriptions · follows your region ($currency)';
+  }
+
+  @override
+  String get settingsCurrencyFollowDevice => 'Follow my region';
+
+  @override
+  String get settingsSectionBackup => 'Backup';
+
+  @override
+  String get settingsBackupICloud => 'Back up to iCloud Drive';
+
+  @override
+  String get settingsBackupGoogleDrive => 'Back up to Google Drive';
+
+  @override
+  String get settingsExport => 'Export data';
+
+  @override
+  String get settingsSectionPrivacyPlan => 'Privacy & plan';
+
+  @override
+  String get settingsAppLock => 'App lock';
+
+  @override
+  String get settingsFamily => 'Family sharing';
+
+  @override
+  String get settingsPlan => 'Plan';
+
+  @override
+  String get settingsSectionAbout => 'About';
+
+  @override
+  String get settingsVersion => 'Version';
+
+  @override
+  String get settingsPrivacy => 'Your documents stay on this device';
+
+  @override
+  String get settingsPrivacyBody =>
+      'Document photos and scanned text are stored only on this phone. Nothing is uploaded unless you choose to back up to your own cloud.';
+
+  @override
   String get addSheetTitle => 'Add to Renewly';
 
   @override
