@@ -421,5 +421,322 @@
   "subsError": "Something went wrong loading your subscriptions.",
   "@subsError": {
     "description": "Shown when loading fails."
+  },
+  "navVault": "Vault",
+  "@navVault": {
+    "description": "Bottom tab: documents grouped by category."
+  },
+  "addSheetManualHint": "Documents, warranties and receipts",
+  "@addSheetManualHint": {
+    "description": "Under \"Add manually\" in the add sheet."
+  },
+  "catIdentity": "Identity",
+  "@catIdentity": {
+    "description": "Document category."
+  },
+  "catVehicle": "Vehicle",
+  "@catVehicle": {
+    "description": "Document category."
+  },
+  "catInsurance": "Insurance",
+  "@catInsurance": {
+    "description": "Document category."
+  },
+  "catWarranty": "Warranties & receipts",
+  "@catWarranty": {
+    "description": "Document category."
+  },
+  "catHome": "Home",
+  "@catHome": {
+    "description": "Document category."
+  },
+  "catHealth": "Health",
+  "@catHealth": {
+    "description": "Document category."
+  },
+  "catOther": "Other",
+  "@catOther": {
+    "description": "Document category."
+  },
+  "docFormNewTitle": "New document",
+  "@docFormNewTitle": {
+    "description": "Title of the document form when adding."
+  },
+  "docFormEditTitle": "Edit document",
+  "@docFormEditTitle": {
+    "description": "Title of the document form when editing."
+  },
+  "docFormType": "Type",
+  "@docFormType": {
+    "description": "Label of the category picker."
+  },
+  "docFormName": "Name",
+  "@docFormName": {
+    "description": "Document name field."
+  },
+  "docFormNameHint": "e.g. Passport",
+  "@docFormNameHint": {
+    "description": "Hint in the name field."
+  },
+  "docFormNameError": "Enter a name (up to 120 characters).",
+  "@docFormNameError": {
+    "description": "Shown when the name is missing or too long."
+  },
+  "docFormIssued": "Issued",
+  "@docFormIssued": {
+    "description": "Issue date field."
+  },
+  "docFormExpires": "Expires",
+  "@docFormExpires": {
+    "description": "Expiry date field."
+  },
+  "docFormNoDate": "Not set",
+  "@docFormNoDate": {
+    "description": "Date field with no date."
+  },
+  "docFormClearDate": "Clear date",
+  "@docFormClearDate": {
+    "description": "Tooltip of the button that removes a date."
+  },
+  "docFormDateError": "The issue date must be on or before the expiry date.",
+  "@docFormDateError": {
+    "description": "Shown when the issue date is after the expiry date."
+  },
+  "docFormOriginal": "Original kept in",
+  "@docFormOriginal": {
+    "description": "Where the physical original is kept."
+  },
+  "docFormOriginalHint": "e.g. Bedroom drawer",
+  "@docFormOriginalHint": {
+    "description": "Hint in the original location field."
+  },
+  "docFormNotes": "Notes",
+  "@docFormNotes": {
+    "description": "Notes field."
+  },
+  "docFormNotesHelper": "Don't add document or ID numbers.",
+  "@docFormNotesHelper": {
+    "description": "Privacy reminder under the notes field."
+  },
+  "docFormRemindMe": "Remind me before it expires",
+  "@docFormRemindMe": {
+    "description": "Label above the reminder chips."
+  },
+  "docFormRemindNeedsDate": "Add an expiry date to get reminders.",
+  "@docFormRemindNeedsDate": {
+    "description": "Shown instead of the reminder chips when there is no expiry date."
+  },
+  "docFormSaved": "{title} saved",
+  "@docFormSaved": {
+    "description": "Snackbar after adding a document.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "docFormUpdated": "{title} updated",
+  "@docFormUpdated": {
+    "description": "Snackbar after editing a document.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "docFormSaveError": "Couldn't save. Try again.",
+  "@docFormSaveError": {
+    "description": "Shown when saving fails."
+  },
+  "docDetailEdit": "Edit",
+  "@docDetailEdit": {
+    "description": "App bar action on the document detail screen."
+  },
+  "docDetailExpires": "Expires {date}",
+  "@docDetailExpires": {
+    "description": "Expiry line on the document detail screen.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "docDetailExpired": "Expired {date}",
+  "@docDetailExpired": {
+    "description": "Expiry line for an expired document.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "docDetailNoExpiry": "No expiry date",
+  "@docDetailNoExpiry": {
+    "description": "Shown when the document has no expiry date."
+  },
+  "docDetailCategory": "Category",
+  "@docDetailCategory": {
+    "description": "Detail row label."
+  },
+  "docDetailReminders": "Reminders",
+  "@docDetailReminders": {
+    "description": "Detail row label."
+  },
+  "docDetailRemindersValue": "{days} days before",
+  "@docDetailRemindersValue": {
+    "description": "Reminder offsets, e.g. \"60, 30, 7 days before\".",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "docDetailNone": "None",
+  "@docDetailNone": {
+    "description": "Detail row value when nothing is set."
+  },
+  "docDetailMarkRenewed": "Mark as renewed",
+  "@docDetailMarkRenewed": {
+    "description": "Button that asks for the new expiry date."
+  },
+  "docDetailNewExpiry": "New expiry date",
+  "@docDetailNewExpiry": {
+    "description": "Title of the date picker after renewing."
+  },
+  "docDetailRenewed": "{title} now expires {date}",
+  "@docDetailRenewed": {
+    "description": "Snackbar after marking a document as renewed.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "docDetailRenewFailed": "Couldn't update. Try again.",
+  "@docDetailRenewFailed": {
+    "description": "Shown when marking as renewed fails."
+  },
+  "docDetailDelete": "Delete",
+  "@docDetailDelete": {
+    "description": "Button that deletes the document."
+  },
+  "docDetailDeleteTitle": "Delete {title}?",
+  "@docDetailDeleteTitle": {
+    "description": "Delete confirmation title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "docDetailDeleteBody": "It's removed from Renewly on all your devices and its reminders stop.",
+  "@docDetailDeleteBody": {
+    "description": "Delete confirmation body."
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Generic cancel button."
+  },
+  "docDetailDeleted": "{title} deleted",
+  "@docDetailDeleted": {
+    "description": "Snackbar after deleting a document.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "docDetailDeleteFailed": "Couldn't delete. Try again.",
+  "@docDetailDeleteFailed": {
+    "description": "Shown when deleting fails."
+  },
+  "docDetailNotFound": "This document no longer exists.",
+  "@docDetailNotFound": {
+    "description": "Shown when the document was deleted."
+  },
+  "docDetailError": "Something went wrong loading this document.",
+  "@docDetailError": {
+    "description": "Shown when loading fails."
+  },
+  "vaultTitle": "Vault",
+  "@vaultTitle": {
+    "description": "Vault tab title."
+  },
+  "vaultSearch": "Search",
+  "@vaultSearch": {
+    "description": "Tooltip of the search button."
+  },
+  "vaultAdd": "Add document",
+  "@vaultAdd": {
+    "description": "Tooltip of the add button on the Vault."
+  },
+  "vaultCount": "{count, plural, =1{1 document} other{{count} documents}}",
+  "@vaultCount": {
+    "description": "Number of documents in a category.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultNoExpiry": "No expiry",
+  "@vaultNoExpiry": {
+    "description": "Row text for a document without an expiry date."
+  },
+  "vaultEmptyTitle": "Your vault is empty",
+  "@vaultEmptyTitle": {
+    "description": "Empty state title."
+  },
+  "vaultEmptyMessage": "Add passports, insurance, warranties and receipts to keep their dates and where the originals are.",
+  "@vaultEmptyMessage": {
+    "description": "Empty state message."
+  },
+  "vaultError": "Something went wrong loading your documents.",
+  "@vaultError": {
+    "description": "Shown when loading fails."
+  },
+  "searchHint": "Search names, notes and categories",
+  "@searchHint": {
+    "description": "Hint in the search field."
+  },
+  "searchAll": "All",
+  "@searchAll": {
+    "description": "Search filter chip."
+  },
+  "searchDocuments": "Documents",
+  "@searchDocuments": {
+    "description": "Search filter chip."
+  },
+  "searchSubscriptions": "Subscriptions",
+  "@searchSubscriptions": {
+    "description": "Search filter chip."
+  },
+  "searchExpired": "Expired",
+  "@searchExpired": {
+    "description": "Search filter chip, and the badge on an expired document."
+  },
+  "searchResults": "{count, plural, =0{No results} =1{1 result} other{{count} results}}",
+  "@searchResults": {
+    "description": "Number of search results.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchPrompt": "Search everything you keep in Renewly. It all stays on this phone.",
+  "@searchPrompt": {
+    "description": "Shown before anything is typed."
+  },
+  "searchSubscription": "Subscription",
+  "@searchSubscription": {
+    "description": "Kind shown under a subscription result."
+  },
+  "searchError": "Something went wrong while searching.",
+  "@searchError": {
+    "description": "Shown when loading fails."
   }
 }

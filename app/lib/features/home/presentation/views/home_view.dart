@@ -68,9 +68,13 @@ class _Timeline extends StatelessWidget {
           for (final item in items)
             DueItemTile(
               item: item,
-              onTap: item.kind == DueItemKind.subscription
-                  ? () => unawaited(context.push(AppRoutes.subscriptionDetail(item.id)))
-                  : null,
+              onTap: () => unawaited(
+                context.push(
+                  item.kind == DueItemKind.subscription
+                      ? AppRoutes.subscriptionDetail(item.id)
+                      : AppRoutes.documentDetail(item.id),
+                ),
+              ),
             ),
         ],
       ],

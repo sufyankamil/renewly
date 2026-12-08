@@ -1,0 +1,215 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:renewly/core/database/app_database.dart';
+import 'package:renewly/core/router/app_routes.dart';
+import 'package:renewly/features/items/data/drift_item_repository.dart';
+import 'package:renewly/features/items/domain/item.dart';
+import 'package:renewly/features/items/presentation/views/item_detail_view.dart';
+import 'package:renewly/features/items/presentation/views/item_form_view.dart';
+import 'package:renewly/features/items/presentation/views/vault_view.dart';
+import 'package:renewly/features/search/presentation/views/search_view.dart';
+import 'package:renewly/features/subscriptions/data/drift_subscription_repository.dart';
+import 'package:renewly/features/subscriptions/presentation/views/subscription_detail_view.dart';
+
+import '../../../../helpers/database.dart';
+import '../../../../helpers/items.dart';
+import '../../../../helpers/router_app.dart';
+
+void main() {
+  // Today in tests is 6 Dec 2026.
+  Future<AppDatabase> pumpWith(
+    WidgetTester tester, {
+    List<Item> items = const [],
+    String location = AppRoutes.home,
+  }) async {
+    final db = testDatabase();
+    addTearDown(db.close);
+    await tester.runAsync(() async {
+      for (final item in items) {
+        await DriftItemRepository(db).save(item);
+      }
+    });
+    await pumpRouterApp(tester, database: db, location: location);
+    return db;
+  }
+
+  Future<Item?> stored(WidgetTester tester, AppDatabase db, String id) =>
+      tester.runAsync<Item?>(() => DriftItemRepository(db).watch(id).first);
+
+  final passport = doc(
+    'Passport',
+    inDays: 141,
+    issuedOn: DateTime(2017, 4, 27),
+    originalLocation: 'Bedroom drawer',
+    notes: 'Renew at the embassy',
+  );
+
+  testWidgets('adding a document by hand opens it, with Home behind it', (tester) async {
+    final db = await pumpWith(tester);
+
+    await tester.tap(find.byTooltip('Add item'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add manually'));
+    await tester.pumpAndSettle();
+
+    // Saving without a name shows the error and stays.
+    await tester.tap(find.text('Save'));
+    await settleDatabase(tester);
+    expect(find.text('Enter a name (up to 120 characters).'), findsOneWidget);
+    expect(find.text('Add an expiry date to get reminders.'), findsOneWidget);
+
+    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Driving licence');
+    await tester.enterText(find.widgetWithText(TextField, 'Original kept in'), 'Wallet');
+    await tester.tap(find.text('Save'));
+    await settleDatabase(tester);
+
+    expect(find.byType(ItemDetailView), findsOneWidget);
+    expect(find.text('Driving licence saved'), findsOneWidget);
+    expect(find.text('No expiry date'), findsOneWidget);
+    expect(find.text('Wallet'), findsOneWidget);
+    final all = await tester.runAsync(() => DriftItemRepository(db).watchActive().first);
+    expect(all!.single.title, 'Driving licence');
+
+    await tester.tap(find.byTooltip('Back'));
+    await settleDatabase(tester);
+    expect(find.byType(ItemFormView), findsNothing);
+    expect(find.byTooltip('Add item'), findsOneWidget);
+  });
+
+  testWidgets('a document on Home opens its details', (tester) async {
+    await pumpWith(tester, items: [passport]);
+
+    await tester.tap(find.text('Passport'));
+    await settleDatabase(tester);
+
+    expect(find.byType(ItemDetailView), findsOneWidget);
+    expect(find.text('Expires Apr 26, 2027'), findsOneWidget);
+    expect(find.text('In 141 days'), findsOneWidget);
+    expect(find.text('Identity'), findsOneWidget);
+    expect(find.text('Apr 27, 2017'), findsOneWidget);
+    expect(find.text('Bedroom drawer'), findsOneWidget);
+    expect(find.text('60, 30, 7 days before'), findsOneWidget);
+    expect(find.text('Renew at the embassy'), findsOneWidget);
+  });
+
+  testWidgets('edit changes the document and returns to it', (tester) async {
+    final db = await pumpWith(tester, items: [passport], location: '/vault/passport');
+
+    await tester.tap(find.text('Edit'));
+    await settleDatabase(tester);
+    expect(find.text('Edit document'), findsOneWidget);
+
+    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Passport (UK)');
+    await tester.tap(find.text('30 days before'));
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await settleDatabase(tester);
+
+    expect(find.byType(ItemDetailView), findsOneWidget);
+    expect(find.text('Passport (UK) updated'), findsOneWidget);
+    expect(find.text('60, 7 days before'), findsOneWidget);
+    expect((await stored(tester, db, 'passport'))!.title, 'Passport (UK)');
+  });
+
+  testWidgets('mark as renewed asks for the new expiry date', (tester) async {
+    final db = await pumpWith(tester, items: [passport], location: '/vault/passport');
+
+    await tester.tap(find.text('Mark as renewed'));
+    await tester.pumpAndSettle();
+    expect(find.text('New expiry date'), findsOneWidget);
+    // Suggests a year after the current expiry date.
+    await tester.tap(find.text('OK'));
+    await settleDatabase(tester);
+
+    expect((await stored(tester, db, 'passport'))!.expiresOn, DateTime(2028, 4, 26));
+    expect(find.text('Expires Apr 26, 2028'), findsOneWidget);
+  });
+
+  testWidgets('delete asks first, then removes the document', (tester) async {
+    final db = await pumpWith(tester, items: [passport]);
+    await tester.tap(find.text('Passport'));
+    await settleDatabase(tester);
+
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(await stored(tester, db, 'passport'), isNotNull);
+
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+    await settleDatabase(tester);
+
+    expect(await stored(tester, db, 'passport'), isNull);
+    expect(find.byType(ItemDetailView), findsNothing);
+    expect(find.text('Passport deleted'), findsOneWidget);
+  });
+
+  testWidgets('the Vault groups documents by category', (tester) async {
+    await pumpWith(
+      tester,
+      items: [
+        passport,
+        doc('Car insurance', inDays: 20, category: ItemCategory.insurance),
+        doc('Old visa', inDays: -5),
+      ],
+    );
+
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Vault'));
+    await settleDatabase(tester);
+
+    expect(find.byType(VaultView), findsOneWidget);
+    expect(find.text('Identity'), findsOneWidget);
+    expect(find.text('2 documents'), findsOneWidget);
+    expect(find.text('Insurance'), findsOneWidget);
+    expect(find.text('1 document'), findsOneWidget);
+    expect(find.text('Expired'), findsOneWidget);
+
+    await tester.tap(find.text('Car insurance'));
+    await settleDatabase(tester);
+    expect(find.byType(ItemDetailView), findsOneWidget);
+  });
+
+  testWidgets('the Vault starts empty and adds a document', (tester) async {
+    await pumpWith(tester, location: AppRoutes.vault);
+
+    expect(find.text('Your vault is empty'), findsOneWidget);
+    await tester.tap(find.byTooltip('Add document'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ItemFormView), findsOneWidget);
+  });
+
+  testWidgets('search finds documents and subscriptions', (tester) async {
+    final db = await pumpWith(tester, items: [passport], location: AppRoutes.vault);
+    await tester.runAsync(
+      () => DriftSubscriptionRepository(db).save(subscriptionDue('Netflix', inDays: 3)),
+    );
+
+    await tester.tap(find.byTooltip('Search'));
+    await settleDatabase(tester);
+    expect(find.byType(SearchView), findsOneWidget);
+    expect(
+      find.text('Search everything you keep in Renewly. It all stays on this phone.'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(find.byType(TextField), 'embassy');
+    await settleDatabase(tester);
+    expect(find.text('1 result'), findsOneWidget);
+    expect(find.text('Passport'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '');
+    // The chips scroll sideways; the wide test font pushes this one off screen.
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Subscriptions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Subscriptions'));
+    await settleDatabase(tester);
+    expect(find.text('Netflix'), findsOneWidget);
+    expect(find.text('Passport'), findsNothing);
+
+    await tester.tap(find.text('Netflix'));
+    await settleDatabase(tester);
+    expect(find.byType(SubscriptionDetailView), findsOneWidget);
+  });
+}
