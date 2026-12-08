@@ -1,0 +1,102 @@
+name: Website CI
+
+on:
+  # Runs on every PR (no path filter) so the check always reports. When a PR doesn't touch
+  # the website, the job below is skipped, and GitHub counts a skipped check as passing.
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - "website/**"
+      - ".github/workflows/website.yml"
+  workflow_dispatch:
+
+# A newer push to the same PR cancels the run that is still going.
+concurrency:
+  group: website-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: website
+
+jobs:
+  changes:
+    name: Detect website changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      website: ${{ steps.filter.outputs.website }}
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check whether the website changed
+        id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          # Pushes to main and manual runs always check.
+          if [[ "$EVENT" != "pull_request" ]]; then
+            echo "website=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed=$(git diff --name-only "origin/${BASE_REF}...HEAD")
+          if grep -qE '^(website/|\.github/workflows/website\.yml$)' <<<"$changed"; then
+            echo "website=true" >> "$GITHUB_OUTPUT"
+            echo "Website files changed: building and checking."
+          else
+            echo "website=false" >> "$GITHUB_OUTPUT"
+            echo "No website changes: checks will be skipped."
+          fi
+
+  checks:
+    name: Build, HTML, links, accessibility
+    needs: changes
+    if: needs.changes.outputs.website == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: website/.nvmrc
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      # npm ci installs exactly what package-lock.json lists and fails if it's out of date.
+      # .npmrc turns off dependency install scripts.
+      - name: Install tools (lockfile must match)
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Validate HTML
+        run: npm run check:html
+
+      - name: Check links
+        run: npm run check:links
+
+      # Uses the Chrome that ships on the runner image, so no browser is downloaded.
+      - name: Accessibility, layout and no third-party requests
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: npm run check:a11y -- --screenshots screenshots
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: website-screenshots
+          path: website/screenshots/
+          if-no-files-found: ignore

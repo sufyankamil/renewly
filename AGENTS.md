@@ -153,6 +153,14 @@ supabase start                    # from repo root: local Supabase stack
 supabase db reset                 # re-apply migrations and seed locally
 ```
 
+Website (run from `website/`, see [`website/README.md`](website/README.md)):
+
+```bash
+npm ci
+npm start                         # build and serve at http://127.0.0.1:4173
+npm run check                     # build, HTML, links, accessibility (needs Chrome)
+```
+
 ## 11. Decisions
 
 Significant decisions are recorded as ADRs in [`docs/decisions/`](docs/decisions/), numbered `NNNN-title.md`. Write a new ADR instead of editing an accepted one. Mark the old ADR as superseded.

@@ -14,7 +14,7 @@
 | Path | What |
 |---|---|
 | [`app/`](app/) | Flutter app for iOS and Android (MVVM + Riverpod) *(coming)* |
-| [`website/`](website/) | Marketing site *(coming)* |
+| [`website/`](website/) | Marketing site: static HTML and CSS, no tracking |
 | [`supabase/`](supabase/) | Database migrations, RLS policies, edge functions *(coming)* |
 | [`docs/`](docs/) | [Wireframes](docs/wireframes/README.md), [architecture](docs/architecture.md), [decisions](docs/decisions/) |
 
