@@ -65,7 +65,8 @@ void main() {
     expect(find.text('Netflix updated'), findsOneWidget);
 
     final saved = await tester.runAsync(() => repository.watch('netflix-1').first);
-    expect(saved, netflix.copyWith(amountMinor: 6000));
+    // A row saved before #30 gets the billing day of its renewal date.
+    expect(saved, netflix.copyWith(amountMinor: 6000, billingDay: 9));
   });
 
   testWidgets('Back from Edit leaves the subscription unchanged', (tester) async {

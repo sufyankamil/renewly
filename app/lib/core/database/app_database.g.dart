@@ -1293,6 +1293,15 @@ class $SubscriptionsTable extends Subscriptions
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _billingDayMeta = const VerificationMeta('billingDay');
+  @override
+  late final GeneratedColumn<int> billingDay = GeneratedColumn<int>(
+    'billing_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<DateTime, String> nextRenewalOn =
       GeneratedColumn<String>(
@@ -1406,6 +1415,7 @@ class $SubscriptionsTable extends Subscriptions
     currency,
     billingCycle,
     cycleDays,
+    billingDay,
     nextRenewalOn,
     subscribedVia,
     paymentLabel,
@@ -1481,6 +1491,12 @@ class $SubscriptionsTable extends Subscriptions
       context.handle(
         _cycleDaysMeta,
         cycleDays.isAcceptableOrUnknown(data['cycle_days']!, _cycleDaysMeta),
+      );
+    }
+    if (data.containsKey('billing_day')) {
+      context.handle(
+        _billingDayMeta,
+        billingDay.isAcceptableOrUnknown(data['billing_day']!, _billingDayMeta),
       );
     }
     if (data.containsKey('payment_label')) {
@@ -1563,6 +1579,10 @@ class $SubscriptionsTable extends Subscriptions
       cycleDays: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}cycle_days'],
+      ),
+      billingDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}billing_day'],
       ),
       nextRenewalOn: $SubscriptionsTable.$converternextRenewalOn.fromSql(
         attachedDatabase.typeMapping.read(
@@ -1656,6 +1676,9 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
   final String currency;
   final BillingCycle billingCycle;
   final int? cycleDays;
+
+  /// Day of the month (1 to 31) monthly and yearly cycles renew on (issue #30). Schema v2.
+  final int? billingDay;
   final DateTime nextRenewalOn;
   final SubscribedVia subscribedVia;
   final String? paymentLabel;
@@ -1678,6 +1701,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     required this.currency,
     required this.billingCycle,
     this.cycleDays,
+    this.billingDay,
     required this.nextRenewalOn,
     required this.subscribedVia,
     this.paymentLabel,
@@ -1716,6 +1740,9 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     }
     if (!nullToAbsent || cycleDays != null) {
       map['cycle_days'] = Variable<int>(cycleDays);
+    }
+    if (!nullToAbsent || billingDay != null) {
+      map['billing_day'] = Variable<int>(billingDay);
     }
     {
       map['next_renewal_on'] = Variable<String>(
@@ -1767,6 +1794,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       currency: Value(currency),
       billingCycle: Value(billingCycle),
       cycleDays: cycleDays == null && nullToAbsent ? const Value.absent() : Value(cycleDays),
+      billingDay: billingDay == null && nullToAbsent ? const Value.absent() : Value(billingDay),
       nextRenewalOn: Value(nextRenewalOn),
       subscribedVia: Value(subscribedVia),
       paymentLabel: paymentLabel == null && nullToAbsent
@@ -1796,6 +1824,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       currency: serializer.fromJson<String>(json['currency']),
       billingCycle: serializer.fromJson<BillingCycle>(json['billingCycle']),
       cycleDays: serializer.fromJson<int?>(json['cycleDays']),
+      billingDay: serializer.fromJson<int?>(json['billingDay']),
       nextRenewalOn: serializer.fromJson<DateTime>(json['nextRenewalOn']),
       subscribedVia: serializer.fromJson<SubscribedVia>(json['subscribedVia']),
       paymentLabel: serializer.fromJson<String?>(json['paymentLabel']),
@@ -1823,6 +1852,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       'currency': serializer.toJson<String>(currency),
       'billingCycle': serializer.toJson<BillingCycle>(billingCycle),
       'cycleDays': serializer.toJson<int?>(cycleDays),
+      'billingDay': serializer.toJson<int?>(billingDay),
       'nextRenewalOn': serializer.toJson<DateTime>(nextRenewalOn),
       'subscribedVia': serializer.toJson<SubscribedVia>(subscribedVia),
       'paymentLabel': serializer.toJson<String?>(paymentLabel),
@@ -1848,6 +1878,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     String? currency,
     BillingCycle? billingCycle,
     Value<int?> cycleDays = const Value.absent(),
+    Value<int?> billingDay = const Value.absent(),
     DateTime? nextRenewalOn,
     SubscribedVia? subscribedVia,
     Value<String?> paymentLabel = const Value.absent(),
@@ -1870,6 +1901,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     currency: currency ?? this.currency,
     billingCycle: billingCycle ?? this.billingCycle,
     cycleDays: cycleDays.present ? cycleDays.value : this.cycleDays,
+    billingDay: billingDay.present ? billingDay.value : this.billingDay,
     nextRenewalOn: nextRenewalOn ?? this.nextRenewalOn,
     subscribedVia: subscribedVia ?? this.subscribedVia,
     paymentLabel: paymentLabel.present ? paymentLabel.value : this.paymentLabel,
@@ -1894,6 +1926,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       currency: data.currency.present ? data.currency.value : this.currency,
       billingCycle: data.billingCycle.present ? data.billingCycle.value : this.billingCycle,
       cycleDays: data.cycleDays.present ? data.cycleDays.value : this.cycleDays,
+      billingDay: data.billingDay.present ? data.billingDay.value : this.billingDay,
       nextRenewalOn: data.nextRenewalOn.present ? data.nextRenewalOn.value : this.nextRenewalOn,
       subscribedVia: data.subscribedVia.present ? data.subscribedVia.value : this.subscribedVia,
       paymentLabel: data.paymentLabel.present ? data.paymentLabel.value : this.paymentLabel,
@@ -1923,6 +1956,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
           ..write('currency: $currency, ')
           ..write('billingCycle: $billingCycle, ')
           ..write('cycleDays: $cycleDays, ')
+          ..write('billingDay: $billingDay, ')
           ..write('nextRenewalOn: $nextRenewalOn, ')
           ..write('subscribedVia: $subscribedVia, ')
           ..write('paymentLabel: $paymentLabel, ')
@@ -1950,6 +1984,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     currency,
     billingCycle,
     cycleDays,
+    billingDay,
     nextRenewalOn,
     subscribedVia,
     paymentLabel,
@@ -1976,6 +2011,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
           other.currency == this.currency &&
           other.billingCycle == this.billingCycle &&
           other.cycleDays == this.cycleDays &&
+          other.billingDay == this.billingDay &&
           other.nextRenewalOn == this.nextRenewalOn &&
           other.subscribedVia == this.subscribedVia &&
           other.paymentLabel == this.paymentLabel &&
@@ -2000,6 +2036,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
   final Value<String> currency;
   final Value<BillingCycle> billingCycle;
   final Value<int?> cycleDays;
+  final Value<int?> billingDay;
   final Value<DateTime> nextRenewalOn;
   final Value<SubscribedVia> subscribedVia;
   final Value<String?> paymentLabel;
@@ -2023,6 +2060,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     this.currency = const Value.absent(),
     this.billingCycle = const Value.absent(),
     this.cycleDays = const Value.absent(),
+    this.billingDay = const Value.absent(),
     this.nextRenewalOn = const Value.absent(),
     this.subscribedVia = const Value.absent(),
     this.paymentLabel = const Value.absent(),
@@ -2047,6 +2085,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     required String currency,
     this.billingCycle = const Value.absent(),
     this.cycleDays = const Value.absent(),
+    this.billingDay = const Value.absent(),
     required DateTime nextRenewalOn,
     this.subscribedVia = const Value.absent(),
     this.paymentLabel = const Value.absent(),
@@ -2074,6 +2113,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     Expression<String>? currency,
     Expression<String>? billingCycle,
     Expression<int>? cycleDays,
+    Expression<int>? billingDay,
     Expression<String>? nextRenewalOn,
     Expression<String>? subscribedVia,
     Expression<String>? paymentLabel,
@@ -2098,6 +2138,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
       if (currency != null) 'currency': currency,
       if (billingCycle != null) 'billing_cycle': billingCycle,
       if (cycleDays != null) 'cycle_days': cycleDays,
+      if (billingDay != null) 'billing_day': billingDay,
       if (nextRenewalOn != null) 'next_renewal_on': nextRenewalOn,
       if (subscribedVia != null) 'subscribed_via': subscribedVia,
       if (paymentLabel != null) 'payment_label': paymentLabel,
@@ -2124,6 +2165,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     Value<String>? currency,
     Value<BillingCycle>? billingCycle,
     Value<int?>? cycleDays,
+    Value<int?>? billingDay,
     Value<DateTime>? nextRenewalOn,
     Value<SubscribedVia>? subscribedVia,
     Value<String?>? paymentLabel,
@@ -2148,6 +2190,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
       currency: currency ?? this.currency,
       billingCycle: billingCycle ?? this.billingCycle,
       cycleDays: cycleDays ?? this.cycleDays,
+      billingDay: billingDay ?? this.billingDay,
       nextRenewalOn: nextRenewalOn ?? this.nextRenewalOn,
       subscribedVia: subscribedVia ?? this.subscribedVia,
       paymentLabel: paymentLabel ?? this.paymentLabel,
@@ -2201,6 +2244,9 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     }
     if (cycleDays.present) {
       map['cycle_days'] = Variable<int>(cycleDays.value);
+    }
+    if (billingDay.present) {
+      map['billing_day'] = Variable<int>(billingDay.value);
     }
     if (nextRenewalOn.present) {
       map['next_renewal_on'] = Variable<String>(
@@ -2260,6 +2306,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
           ..write('currency: $currency, ')
           ..write('billingCycle: $billingCycle, ')
           ..write('cycleDays: $cycleDays, ')
+          ..write('billingDay: $billingDay, ')
           ..write('nextRenewalOn: $nextRenewalOn, ')
           ..write('subscribedVia: $subscribedVia, ')
           ..write('paymentLabel: $paymentLabel, ')
@@ -2329,11 +2376,10 @@ class $UserSettingsTable extends UserSettings with TableInfo<$UserSettingsTable,
   late final GeneratedColumn<String> currency = GeneratedColumn<String>(
     'currency',
     aliasedName,
-    false,
+    true,
     additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 3, maxTextLength: 3),
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('USD'),
   );
   static const VerificationMeta _backupProviderMeta = const VerificationMeta('backupProvider');
   @override
@@ -2451,7 +2497,7 @@ class $UserSettingsTable extends UserSettings with TableInfo<$UserSettingsTable,
       currency: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}currency'],
-      )!,
+      ),
       backupProvider: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}backup_provider'],
@@ -2488,7 +2534,10 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
 
   /// Local time of day for reminders, `HH:mm`.
   final String reminderTime;
-  final String currency;
+
+  /// ISO 4217 currency for new subscriptions. Null follows the device's region. Nullable
+  /// since schema v2.
+  final String? currency;
   final String backupProvider;
   final DateTime updatedAt;
   final SyncState syncState;
@@ -2497,7 +2546,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
     required this.defaultDocOffsetsDays,
     required this.defaultSubOffsetDays,
     required this.reminderTime,
-    required this.currency,
+    this.currency,
     required this.backupProvider,
     required this.updatedAt,
     required this.syncState,
@@ -2513,7 +2562,9 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
     }
     map['default_sub_offset_days'] = Variable<int>(defaultSubOffsetDays);
     map['reminder_time'] = Variable<String>(reminderTime);
-    map['currency'] = Variable<String>(currency);
+    if (!nullToAbsent || currency != null) {
+      map['currency'] = Variable<String>(currency);
+    }
     map['backup_provider'] = Variable<String>(backupProvider);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     {
@@ -2528,7 +2579,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
       defaultDocOffsetsDays: Value(defaultDocOffsetsDays),
       defaultSubOffsetDays: Value(defaultSubOffsetDays),
       reminderTime: Value(reminderTime),
-      currency: Value(currency),
+      currency: currency == null && nullToAbsent ? const Value.absent() : Value(currency),
       backupProvider: Value(backupProvider),
       updatedAt: Value(updatedAt),
       syncState: Value(syncState),
@@ -2542,7 +2593,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
       defaultDocOffsetsDays: serializer.fromJson<List<int>>(json['defaultDocOffsetsDays']),
       defaultSubOffsetDays: serializer.fromJson<int>(json['defaultSubOffsetDays']),
       reminderTime: serializer.fromJson<String>(json['reminderTime']),
-      currency: serializer.fromJson<String>(json['currency']),
+      currency: serializer.fromJson<String?>(json['currency']),
       backupProvider: serializer.fromJson<String>(json['backupProvider']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       syncState: serializer.fromJson<SyncState>(json['syncState']),
@@ -2556,7 +2607,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
       'defaultDocOffsetsDays': serializer.toJson<List<int>>(defaultDocOffsetsDays),
       'defaultSubOffsetDays': serializer.toJson<int>(defaultSubOffsetDays),
       'reminderTime': serializer.toJson<String>(reminderTime),
-      'currency': serializer.toJson<String>(currency),
+      'currency': serializer.toJson<String?>(currency),
       'backupProvider': serializer.toJson<String>(backupProvider),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'syncState': serializer.toJson<SyncState>(syncState),
@@ -2568,7 +2619,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
     List<int>? defaultDocOffsetsDays,
     int? defaultSubOffsetDays,
     String? reminderTime,
-    String? currency,
+    Value<String?> currency = const Value.absent(),
     String? backupProvider,
     DateTime? updatedAt,
     SyncState? syncState,
@@ -2577,7 +2628,7 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
     defaultDocOffsetsDays: defaultDocOffsetsDays ?? this.defaultDocOffsetsDays,
     defaultSubOffsetDays: defaultSubOffsetDays ?? this.defaultSubOffsetDays,
     reminderTime: reminderTime ?? this.reminderTime,
-    currency: currency ?? this.currency,
+    currency: currency.present ? currency.value : this.currency,
     backupProvider: backupProvider ?? this.backupProvider,
     updatedAt: updatedAt ?? this.updatedAt,
     syncState: syncState ?? this.syncState,
@@ -2644,7 +2695,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRow> {
   final Value<List<int>> defaultDocOffsetsDays;
   final Value<int> defaultSubOffsetDays;
   final Value<String> reminderTime;
-  final Value<String> currency;
+  final Value<String?> currency;
   final Value<String> backupProvider;
   final Value<DateTime> updatedAt;
   final Value<SyncState> syncState;
@@ -2695,7 +2746,7 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRow> {
     Value<List<int>>? defaultDocOffsetsDays,
     Value<int>? defaultSubOffsetDays,
     Value<String>? reminderTime,
-    Value<String>? currency,
+    Value<String?>? currency,
     Value<String>? backupProvider,
     Value<DateTime>? updatedAt,
     Value<SyncState>? syncState,
@@ -3501,6 +3552,7 @@ typedef $$SubscriptionsTableCreateCompanionBuilder = SubscriptionsCompanion Func
   required String currency,
   Value<BillingCycle> billingCycle,
   Value<int?> cycleDays,
+  Value<int?> billingDay,
   required DateTime nextRenewalOn,
   Value<SubscribedVia> subscribedVia,
   Value<String?> paymentLabel,
@@ -3525,6 +3577,7 @@ typedef $$SubscriptionsTableUpdateCompanionBuilder = SubscriptionsCompanion Func
   Value<String> currency,
   Value<BillingCycle> billingCycle,
   Value<int?> cycleDays,
+  Value<int?> billingDay,
   Value<DateTime> nextRenewalOn,
   Value<SubscribedVia> subscribedVia,
   Value<String?> paymentLabel,
@@ -3583,6 +3636,9 @@ class $$SubscriptionsTableFilterComposer extends Composer<_$AppDatabase, $Subscr
 
   ColumnFilters<int> get cycleDays =>
       $composableBuilder(column: $table.cycleDays, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get billingDay =>
+      $composableBuilder(column: $table.billingDay, builder: (column) => ColumnFilters(column));
 
   ColumnWithTypeConverterFilters<DateTime, DateTime, String> get nextRenewalOn =>
       $composableBuilder(
@@ -3671,6 +3727,9 @@ class $$SubscriptionsTableOrderingComposer extends Composer<_$AppDatabase, $Subs
   ColumnOrderings<int> get cycleDays =>
       $composableBuilder(column: $table.cycleDays, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get billingDay =>
+      $composableBuilder(column: $table.billingDay, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get nextRenewalOn => $composableBuilder(
     column: $table.nextRenewalOn,
     builder: (column) => ColumnOrderings(column),
@@ -3749,6 +3808,9 @@ class $$SubscriptionsTableAnnotationComposer extends Composer<_$AppDatabase, $Su
   GeneratedColumn<int> get cycleDays =>
       $composableBuilder(column: $table.cycleDays, builder: (column) => column);
 
+  GeneratedColumn<int> get billingDay =>
+      $composableBuilder(column: $table.billingDay, builder: (column) => column);
+
   GeneratedColumnWithTypeConverter<DateTime, String> get nextRenewalOn =>
       $composableBuilder(column: $table.nextRenewalOn, builder: (column) => column);
 
@@ -3818,6 +3880,7 @@ class $$SubscriptionsTableTableManager
                 Value<String> currency = const Value.absent(),
                 Value<BillingCycle> billingCycle = const Value.absent(),
                 Value<int?> cycleDays = const Value.absent(),
+                Value<int?> billingDay = const Value.absent(),
                 Value<DateTime> nextRenewalOn = const Value.absent(),
                 Value<SubscribedVia> subscribedVia = const Value.absent(),
                 Value<String?> paymentLabel = const Value.absent(),
@@ -3841,6 +3904,7 @@ class $$SubscriptionsTableTableManager
                 currency: currency,
                 billingCycle: billingCycle,
                 cycleDays: cycleDays,
+                billingDay: billingDay,
                 nextRenewalOn: nextRenewalOn,
                 subscribedVia: subscribedVia,
                 paymentLabel: paymentLabel,
@@ -3866,6 +3930,7 @@ class $$SubscriptionsTableTableManager
                 required String currency,
                 Value<BillingCycle> billingCycle = const Value.absent(),
                 Value<int?> cycleDays = const Value.absent(),
+                Value<int?> billingDay = const Value.absent(),
                 required DateTime nextRenewalOn,
                 Value<SubscribedVia> subscribedVia = const Value.absent(),
                 Value<String?> paymentLabel = const Value.absent(),
@@ -3889,6 +3954,7 @@ class $$SubscriptionsTableTableManager
                 currency: currency,
                 billingCycle: billingCycle,
                 cycleDays: cycleDays,
+                billingDay: billingDay,
                 nextRenewalOn: nextRenewalOn,
                 subscribedVia: subscribedVia,
                 paymentLabel: paymentLabel,
@@ -3933,7 +3999,7 @@ typedef $$UserSettingsTableCreateCompanionBuilder = UserSettingsCompanion Functi
   Value<List<int>> defaultDocOffsetsDays,
   Value<int> defaultSubOffsetDays,
   Value<String> reminderTime,
-  Value<String> currency,
+  Value<String?> currency,
   Value<String> backupProvider,
   Value<DateTime> updatedAt,
   Value<SyncState> syncState,
@@ -3943,7 +4009,7 @@ typedef $$UserSettingsTableUpdateCompanionBuilder = UserSettingsCompanion Functi
   Value<List<int>> defaultDocOffsetsDays,
   Value<int> defaultSubOffsetDays,
   Value<String> reminderTime,
-  Value<String> currency,
+  Value<String?> currency,
   Value<String> backupProvider,
   Value<DateTime> updatedAt,
   Value<SyncState> syncState,
@@ -4090,7 +4156,7 @@ class $$UserSettingsTableTableManager
                 Value<List<int>> defaultDocOffsetsDays = const Value.absent(),
                 Value<int> defaultSubOffsetDays = const Value.absent(),
                 Value<String> reminderTime = const Value.absent(),
-                Value<String> currency = const Value.absent(),
+                Value<String?> currency = const Value.absent(),
                 Value<String> backupProvider = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<SyncState> syncState = const Value.absent(),
@@ -4110,7 +4176,7 @@ class $$UserSettingsTableTableManager
                 Value<List<int>> defaultDocOffsetsDays = const Value.absent(),
                 Value<int> defaultSubOffsetDays = const Value.absent(),
                 Value<String> reminderTime = const Value.absent(),
-                Value<String> currency = const Value.absent(),
+                Value<String?> currency = const Value.absent(),
                 Value<String> backupProvider = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<SyncState> syncState = const Value.absent(),

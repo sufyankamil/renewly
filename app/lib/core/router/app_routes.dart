@@ -6,6 +6,9 @@ abstract final class AppRoutes {
   /// Subscriptions tab (`s-subs`).
   static const subscriptions = '/subscriptions';
 
+  /// Settings tab (`s-settings`), the last tab.
+  static const settings = '/settings';
+
   /// Service picker for a new subscription (`s-sub-pick`), opened over the tabs.
   static const newSubscription = '$subscriptions/new';
 

@@ -1,0 +1,75 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:renewly/core/services/app_info.dart';
+import 'package:renewly/core/services/locale_currency.dart';
+import 'package:renewly/features/settings/data/drift_settings_repository.dart';
+import 'package:renewly/features/settings/domain/app_settings.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'settings_view_model.freezed.dart';
+part 'settings_view_model.g.dart';
+
+/// What the Settings tab (`s-settings`) shows.
+@freezed
+abstract class SettingsState with _$SettingsState {
+  const factory({
+    required ReminderTime reminderTime,
+
+    /// The currency picked for new subscriptions, or null to follow the device.
+    required String? currency,
+
+    /// The currency for the device's region, used while [currency] is null.
+    required String deviceCurrency,
+
+    /// The installed version, or null while it loads (or if the platform can't tell).
+    String? appVersion,
+  }) = _SettingsState;
+
+  const new _();
+
+  /// The currency new subscriptions start with.
+  // `this.` because the top-level `deviceCurrency` provider function would win otherwise.
+  String get effectiveCurrency => currency ?? this.deviceCurrency;
+}
+
+/// ViewModel for the Settings tab (`s-settings`). No Flutter UI imports allowed here
+/// (AGENTS.md §4).
+///
+/// Changes are saved straight away. Reminders follow a new time by themselves: `ReminderSync`
+/// watches the same settings.
+@riverpod
+class SettingsViewModel extends _$SettingsViewModel {
+  @override
+  Stream<SettingsState> build() {
+    final deviceCurrency = ref.watch(deviceCurrencyProvider);
+    final appVersion = ref.watch(appVersionProvider).value;
+    return ref
+        .watch(settingsRepositoryProvider)
+        .watch()
+        .map(
+          (settings) => SettingsState(
+            reminderTime: settings.reminderTime,
+            currency: settings.currency,
+            deviceCurrency: deviceCurrency,
+            appVersion: appVersion,
+          ),
+        );
+  }
+
+  /// Saves the reminder time. Returns false if it couldn't be saved.
+  Future<bool> setReminderTime(ReminderTime time) =>
+      _guard(() => ref.read(settingsRepositoryProvider).setReminderTime(time));
+
+  /// Saves the currency for new subscriptions; null follows the device. Returns false if it
+  /// couldn't be saved.
+  Future<bool> setCurrency(String? currency) =>
+      _guard(() => ref.read(settingsRepositoryProvider).setCurrency(currency));
+
+  static Future<bool> _guard(Future<void> Function() write) async {
+    try {
+      await write();
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+}

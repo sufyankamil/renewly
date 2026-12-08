@@ -145,6 +145,7 @@ void main() {
         amountMinor: 5600,
         currency: 'AED',
         nextRenewalOn: DateTime(2027, 1, 6),
+        billingDay: 6,
         subscribedVia: SubscribedVia.appStore,
         paymentLabel: 'Visa ending 4821',
         isTrial: true,
@@ -253,8 +254,57 @@ void main() {
       expect(await viewModel.save(), 'gym-1');
       expect(
         savedSubscription(),
-        saved.copyWith(amountMinor: 19900, billingCycle: BillingCycle.monthly, cycleDays: null),
+        saved.copyWith(
+          amountMinor: 19900,
+          billingCycle: BillingCycle.monthly,
+          cycleDays: null,
+          billingDay: 20,
+        ),
       );
+    });
+
+    group('billing day (#30)', () {
+      final clamped = saved.copyWith(
+        billingCycle: BillingCycle.monthly,
+        cycleDays: null,
+        nextRenewalOn: DateTime(2027, 2, 28),
+        billingDay: 31,
+      );
+
+      SubscriptionFormViewModel editClamped() {
+        final provider = subscriptionFormViewModelProvider(null, original: clamped);
+        final container = ProviderContainer.test(
+          overrides: [
+            subscriptionRepositoryProvider.overrideWithValue(repository),
+            todayProvider.overrideWithValue(testToday),
+          ],
+        )..listen(provider, (_, _) {});
+        return container.read(provider.notifier);
+      }
+
+      test('an edit that keeps the renewal date keeps the billing day', () async {
+        final viewModel = editClamped()..setAmount('10');
+
+        await viewModel.save();
+
+        expect(savedSubscription().billingDay, 31);
+      });
+
+      test('picking a new renewal date takes its day', () async {
+        final viewModel = editClamped()..setNextRenewal(DateTime(2027, 3, 15));
+
+        await viewModel.save();
+
+        expect(savedSubscription().billingDay, 15);
+      });
+
+      test('a weekly cycle has no billing day', () async {
+        final viewModel = editClamped()..setBillingCycle(BillingCycle.weekly);
+
+        await viewModel.save();
+
+        expect(savedSubscription().billingDay, isNull);
+      });
     });
 
     test('keeps a cancelled status', () async {

@@ -10,8 +10,8 @@ Only **item details** that sync between a user's devices. Document images, OCR t
 |---|---|
 | `people` | Owners of items: self, family, vehicle, home |
 | `items` | Documents, warranties, receipts: title, category, dates, where the original is kept, reminder offsets |
-| `subscriptions` | Recurring payments and trials: amount (integer minor units + ISO currency), cycle, next renewal, where subscribed, payment label, how to cancel |
-| `user_settings` | Reminder defaults, reminder time, currency, backup provider |
+| `subscriptions` | Recurring payments and trials: amount (integer minor units + ISO currency), cycle, next renewal and billing day (kept across short months), where subscribed, payment label, how to cancel |
+| `user_settings` | Reminder defaults, reminder time, currency for new subscriptions (null follows the device), backup provider |
 
 ### Sync columns (every synced table)
 

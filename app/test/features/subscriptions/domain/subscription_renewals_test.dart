@@ -9,6 +9,7 @@ void main() {
     required DateTime renewsOn,
     BillingCycle cycle = BillingCycle.monthly,
     int? cycleDays,
+    int? billingDay,
     bool isTrial = false,
     DateTime? trialEndsOn,
     SubscriptionStatus status = SubscriptionStatus.active,
@@ -20,6 +21,7 @@ void main() {
     nextRenewalOn: renewsOn,
     billingCycle: cycle,
     cycleDays: cycleDays,
+    billingDay: billingDay,
     isTrial: isTrial,
     trialEndsOn: trialEndsOn,
     status: status,
@@ -37,6 +39,14 @@ void main() {
       SubscriptionRenewals.rollForward(before, today),
       before.copyWith(nextRenewalOn: DateTime(2027, 2, 7)),
     );
+  });
+
+  test('a 31st billing day comes back after a short month (#30)', () {
+    final february = netflix(renewsOn: DateTime(2027, 2, 28), billingDay: 31);
+
+    final rolled = SubscriptionRenewals.rollForward(february, DateTime(2027, 3));
+
+    expect(rolled, february.copyWith(nextRenewalOn: DateTime(2027, 3, 31)));
   });
 
   test('several missed cycles are skipped in one go', () {

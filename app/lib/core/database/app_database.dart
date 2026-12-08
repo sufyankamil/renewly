@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:renewly/core/database/app_database.steps.dart';
 import 'package:renewly/core/database/converters.dart';
 import 'package:renewly/core/database/sync_state.dart';
 import 'package:renewly/core/database/tables.dart';
@@ -20,10 +21,24 @@ class AppDatabase extends _$AppDatabase {
   new([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'renewly'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: stepByStep(
+      from1To2: (m, schema) async {
+        // Issue #30: keep the billing day of monthly and yearly subscriptions. Existing rows
+        // start from the day of their next renewal, which is what they renewed on so far.
+        await m.addColumn(schema.subscriptions, schema.subscriptions.billingDay);
+        await customStatement(
+          'UPDATE subscriptions SET billing_day = CAST(substr(next_renewal_on, 9, 2) AS INTEGER) '
+          "WHERE billing_cycle IN ('monthly', 'yearly')",
+        );
+        // Settings: a null currency follows the device's region. SQLite can't drop NOT NULL in
+        // place, so the one-row table is rebuilt.
+        await m.alterTable(TableMigration(schema.userSettings));
+      },
+    ),
     beforeOpen: (details) async {
       // SQLite leaves foreign keys off by default.
       await customStatement('PRAGMA foreign_keys = ON');

@@ -80,6 +80,9 @@ class Subscriptions extends Table with SyncColumns {
 
   IntColumn get cycleDays => integer().nullable()();
 
+  /// Day of the month (1 to 31) monthly and yearly cycles renew on (issue #30). Schema v2.
+  IntColumn get billingDay => integer().nullable()();
+
   TextColumn get nextRenewalOn => text().map(const DateOnlyConverter())();
 
   TextColumn get subscribedVia => text()
@@ -120,7 +123,9 @@ class UserSettings extends Table {
   /// Local time of day for reminders, `HH:mm`.
   TextColumn get reminderTime => text().withDefault(const Constant('09:00'))();
 
-  TextColumn get currency => text().withLength(min: 3, max: 3).withDefault(const Constant('USD'))();
+  /// ISO 4217 currency for new subscriptions. Null follows the device's region. Nullable
+  /// since schema v2.
+  TextColumn get currency => text().withLength(min: 3, max: 3).nullable()();
 
   TextColumn get backupProvider => text().withDefault(const Constant('none'))();
 

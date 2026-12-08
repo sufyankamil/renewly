@@ -32,6 +32,7 @@ void main() {
   test('saves and reads back every field', () async {
     final original = subscription('a', renews: DateTime(2026, 12, 9)).copyWith(
       billingCycle: BillingCycle.yearly,
+      billingDay: 31,
       isTrial: true,
       trialEndsOn: DateTime(2026, 12, 21),
       cancelUrl: 'https://www.netflix.com/cancelplan',
