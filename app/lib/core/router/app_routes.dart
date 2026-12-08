@@ -3,8 +3,11 @@ abstract final class AppRoutes {
   /// Home timeline (`s-home`).
   static const home = '/';
 
-  /// Service picker for a new subscription (`s-sub-pick`).
-  static const newSubscription = '/subscriptions/new';
+  /// Subscriptions tab (`s-subs`).
+  static const subscriptions = '/subscriptions';
+
+  /// Service picker for a new subscription (`s-sub-pick`), opened over the tabs.
+  static const newSubscription = '$subscriptions/new';
 
   /// Path parameter of [subscriptionForm]: a catalogue service key, or [customService].
   static const serviceParam = 'service';
@@ -20,8 +23,8 @@ abstract final class AppRoutes {
   /// Path parameter of [subscriptionDetail]: the subscription's id.
   static const subscriptionIdParam = 'id';
 
-  /// One subscription (`s-sub-detail`), opened over Home.
-  static String subscriptionDetail(String id) => '/subscriptions/$id';
+  /// One subscription (`s-sub-detail`), opened over the tabs.
+  static String subscriptionDetail(String id) => '$subscriptions/$id';
 
   /// Edit one subscription (`s-sub-form` in edit mode), opened over its detail screen.
   static String editSubscription(String id) => '${subscriptionDetail(id)}/edit';

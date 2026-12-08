@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -86,8 +88,13 @@ class _SubscriptionFormViewState extends ConsumerState<SubscriptionFormView> {
         // Back to the detail screen, which already shows the change.
         context.pop();
       } else {
-        // Replaces the add flow with Home → the subscription.
-        context.go(AppRoutes.subscriptionDetail(id));
+        // Replaces the add flow (picker and form) with the new subscription, over whichever
+        // tab it was started from.
+        final router = GoRouter.of(context);
+        while (router.canPop()) {
+          router.pop();
+        }
+        unawaited(router.push(AppRoutes.subscriptionDetail(id)));
       }
     }
 

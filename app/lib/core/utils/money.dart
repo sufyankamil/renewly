@@ -66,6 +66,22 @@ String formatAmountMinor(int amountMinor, String currency) {
   return '$major.$minor';
 }
 
+/// Formats minor units for display, with the currency code and thousands separators:
+/// `180000, 'INR'` → `INR 1,800.00`. Input fields use [formatAmountMinor] instead.
+String formatMoney(int amountMinor, String currency) {
+  final sign = amountMinor < 0 ? '-' : '';
+  final plain = formatAmountMinor(amountMinor.abs(), currency);
+  final dot = plain.indexOf('.');
+  final whole = dot < 0 ? plain : plain.substring(0, dot);
+  final fraction = dot < 0 ? '' : plain.substring(dot);
+  final grouped = StringBuffer();
+  for (var i = 0; i < whole.length; i++) {
+    if (i > 0 && (whole.length - i) % 3 == 0) grouped.write(',');
+    grouped.write(whole[i]);
+  }
+  return '$currency $sign$grouped$fraction';
+}
+
 int _pow10(int exponent) {
   var result = 1;
   for (var i = 0; i < exponent; i++) {

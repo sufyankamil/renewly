@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/database/app_database.dart';
 import 'package:renewly/core/router/app_router.dart';
@@ -27,7 +26,7 @@ Future<AppDatabase> pumpRouterApp(
 
   final db = database ?? testDatabase();
   if (database == null) addTearDown(db.close);
-  final router = GoRouter(routes: appRoutes, initialLocation: location);
+  final router = createAppRouter(initialLocation: location);
   addTearDown(router.dispose);
 
   await tester.pumpWidget(

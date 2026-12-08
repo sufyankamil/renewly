@@ -39,4 +39,14 @@ void main() {
     expect(formatAmountMinor(1500, 'JPY'), '1500');
     expect(formatAmountMinor(3125, 'KWD'), '3.125');
   });
+
+  test('formatMoney adds the currency code and thousands separators', () {
+    expect(formatMoney(180000, 'INR'), 'INR 1,800.00');
+    expect(formatMoney(5600, 'AED'), 'AED 56.00');
+    expect(formatMoney(0, 'USD'), 'USD 0.00');
+    expect(formatMoney(123456789, 'USD'), 'USD 1,234,567.89');
+    expect(formatMoney(1500000, 'JPY'), 'JPY 1,500,000');
+    expect(formatMoney(1234567, 'KWD'), 'KWD 1,234.567');
+    expect(formatMoney(-250000, 'EUR'), 'EUR -2,500.00');
+  });
 }

@@ -348,5 +348,78 @@
   "subDetailError": "Couldn't load this subscription.",
   "@subDetailError": {
     "description": "Shown when loading fails."
+  },
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Bottom navigation tab."
+  },
+  "navSubscriptions": "Subscriptions",
+  "@navSubscriptions": {
+    "description": "Bottom navigation tab."
+  },
+  "subsTitle": "Subscriptions",
+  "@subsTitle": {
+    "description": "Title of the Subscriptions tab (s-subs)."
+  },
+  "subsAdd": "Add subscription",
+  "@subsAdd": {
+    "description": "Tooltip of the + button on s-subs."
+  },
+  "subsYouSpend": "You spend",
+  "@subsYouSpend": {
+    "description": "Heading of the totals card on s-subs."
+  },
+  "subsTrialsNotCounted": "Free trials aren't counted until they end.",
+  "@subsTrialsNotCounted": {
+    "description": "Note under the totals when there are free trials."
+  },
+  "subsSortNextRenewal": "Next renewal",
+  "@subsSortNextRenewal": {
+    "description": "Sort option."
+  },
+  "subsSortCost": "Cost",
+  "@subsSortCost": {
+    "description": "Sort option: highest monthly cost first."
+  },
+  "subsSortName": "Name",
+  "@subsSortName": {
+    "description": "Sort option: A to Z."
+  },
+  "subsTrial": "Free trial",
+  "@subsTrial": {
+    "description": "Marks a subscription in its free trial."
+  },
+  "subsTrialEnds": "Trial ends {date}",
+  "@subsTrialEnds": {
+    "description": "When a free trial ends, on a row.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subsArchived": "Archived",
+  "@subsArchived": {
+    "description": "Section of cancelled subscriptions."
+  },
+  "subsCancelled": "Cancelled",
+  "@subsCancelled": {
+    "description": "Status of an archived subscription."
+  },
+  "subsNoActive": "No active subscriptions.",
+  "@subsNoActive": {
+    "description": "Shown when every subscription is cancelled."
+  },
+  "subsEmptyTitle": "No subscriptions yet",
+  "@subsEmptyTitle": {
+    "description": "Empty state title."
+  },
+  "subsEmptyMessage": "Add one to see what you spend each month and when it renews.",
+  "@subsEmptyMessage": {
+    "description": "Empty state message."
+  },
+  "subsError": "Something went wrong loading your subscriptions.",
+  "@subsError": {
+    "description": "Shown when loading fails."
   }
 }

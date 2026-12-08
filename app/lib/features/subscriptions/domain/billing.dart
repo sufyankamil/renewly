@@ -57,6 +57,13 @@ abstract final class Billing {
     }(),
   };
 
+  /// What [amountMinor] per [cycle] costs a month on average, in the same minor units: a
+  /// twelfth of [yearlyMinor], rounded to the nearest minor unit. Monthly is exact.
+  static int monthlyMinor(int amountMinor, BillingCycle cycle, {int? cycleDays}) =>
+      cycle == BillingCycle.monthly
+      ? amountMinor
+      : (yearlyMinor(amountMinor, cycle, cycleDays: cycleDays) + 6) ~/ 12;
+
   /// Length of one [cycle] in days, starting at [from] (months and years vary).
   static int cycleLengthDays(DateTime from, BillingCycle cycle, {int? cycleDays}) =>
       _daysBetween(from, next(from, cycle, cycleDays: cycleDays));

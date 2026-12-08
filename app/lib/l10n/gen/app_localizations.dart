@@ -661,6 +661,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load this subscription.'**
   String get subDetailError;
+
+  /// Bottom navigation tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// Bottom navigation tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get navSubscriptions;
+
+  /// Title of the Subscriptions tab (s-subs).
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get subsTitle;
+
+  /// Tooltip of the + button on s-subs.
+  ///
+  /// In en, this message translates to:
+  /// **'Add subscription'**
+  String get subsAdd;
+
+  /// Heading of the totals card on s-subs.
+  ///
+  /// In en, this message translates to:
+  /// **'You spend'**
+  String get subsYouSpend;
+
+  /// Note under the totals when there are free trials.
+  ///
+  /// In en, this message translates to:
+  /// **'Free trials aren\'t counted until they end.'**
+  String get subsTrialsNotCounted;
+
+  /// Sort option.
+  ///
+  /// In en, this message translates to:
+  /// **'Next renewal'**
+  String get subsSortNextRenewal;
+
+  /// Sort option: highest monthly cost first.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get subsSortCost;
+
+  /// Sort option: A to Z.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get subsSortName;
+
+  /// Marks a subscription in its free trial.
+  ///
+  /// In en, this message translates to:
+  /// **'Free trial'**
+  String get subsTrial;
+
+  /// When a free trial ends, on a row.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial ends {date}'**
+  String subsTrialEnds(String date);
+
+  /// Section of cancelled subscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get subsArchived;
+
+  /// Status of an archived subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get subsCancelled;
+
+  /// Shown when every subscription is cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'No active subscriptions.'**
+  String get subsNoActive;
+
+  /// Empty state title.
+  ///
+  /// In en, this message translates to:
+  /// **'No subscriptions yet'**
+  String get subsEmptyTitle;
+
+  /// Empty state message.
+  ///
+  /// In en, this message translates to:
+  /// **'Add one to see what you spend each month and when it renews.'**
+  String get subsEmptyMessage;
+
+  /// Shown when loading fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong loading your subscriptions.'**
+  String get subsError;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
