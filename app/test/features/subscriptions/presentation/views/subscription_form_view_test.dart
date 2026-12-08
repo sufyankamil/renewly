@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/features/home/presentation/views/home_view.dart';
+import 'package:renewly/features/subscriptions/presentation/views/subscription_detail_view.dart';
 
 import '../../../../helpers/router_app.dart';
 
@@ -43,7 +44,7 @@ void main() {
     expect(find.text('Before the trial ends'), findsOneWidget);
   });
 
-  testWidgets('saving goes back to Home, where the subscription now appears', (tester) async {
+  testWidgets('saving opens the new subscription, with Home behind it', (tester) async {
     await pumpRouterApp(tester, location: AppRoutes.subscriptionForm('netflix'));
 
     expect(find.text('6 Jan 2027'), findsNothing); // en locale formats as "Jan 6, 2027"
@@ -53,8 +54,14 @@ void main() {
     await tester.tap(find.text('Save'));
     await settleDatabase(tester);
 
-    expect(find.byType(HomeView), findsOneWidget);
+    expect(find.byType(SubscriptionDetailView), findsOneWidget);
     expect(find.text('Netflix added'), findsOneWidget);
+    expect(find.text('AED 56.00 / month'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Back'));
+    await settleDatabase(tester);
+
+    expect(find.byType(HomeView), findsOneWidget);
     expect(find.text('Netflix'), findsOneWidget);
     expect(find.text('In 31 days'), findsOneWidget);
   });

@@ -68,11 +68,12 @@ class _SubscriptionFormViewState extends ConsumerState<SubscriptionFormView> {
     }
 
     Future<void> save() async {
-      final saved = await viewModel.save();
-      if (!saved || !context.mounted) return;
+      final id = await viewModel.save();
+      if (id == null || !context.mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l10n.subFormSaved(state.name.trim()))));
-      context.go(AppRoutes.home);
+      // Replaces the add flow with Home → the new subscription.
+      context.go(AppRoutes.subscriptionDetail(id));
     }
 
     final currencies = {state.currency, ...commonCurrencies}.toList();

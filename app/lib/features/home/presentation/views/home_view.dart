@@ -1,5 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:renewly/core/router/app_routes.dart';
+import 'package:renewly/features/home/domain/due_item.dart';
 import 'package:renewly/features/home/presentation/view_models/home_state.dart';
 import 'package:renewly/features/home/presentation/view_models/home_view_model.dart';
 import 'package:renewly/features/home/presentation/widgets/add_sheet.dart';
@@ -60,7 +65,13 @@ class _Timeline extends StatelessWidget {
             padding: const EdgeInsets.only(top: 16, bottom: 8),
             child: Text(title, style: Theme.of(context).textTheme.labelLarge),
           ),
-          for (final item in items) DueItemTile(item: item),
+          for (final item in items)
+            DueItemTile(
+              item: item,
+              onTap: item.kind == DueItemKind.subscription
+                  ? () => unawaited(context.push(AppRoutes.subscriptionDetail(item.id)))
+                  : null,
+            ),
         ],
       ],
     );

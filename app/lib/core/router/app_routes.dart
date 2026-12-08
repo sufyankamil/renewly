@@ -16,4 +16,10 @@ abstract final class AppRoutes {
   /// names a known service.
   static String subscriptionForm(String? serviceKey) =>
       '$newSubscription/${serviceKey ?? customService}';
+
+  /// Path parameter of [subscriptionDetail]: the subscription's id.
+  static const subscriptionIdParam = 'id';
+
+  /// One subscription (`s-sub-detail`), opened over Home.
+  static String subscriptionDetail(String id) => '/subscriptions/$id';
 }

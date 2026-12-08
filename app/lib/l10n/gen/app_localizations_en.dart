@@ -257,4 +257,135 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String subDetailDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'days left',
+      one: 'day left',
+      zero: 'due today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get subDetailOverdue => 'overdue';
+
+  @override
+  String subDetailRingSemantics(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left',
+      one: '1 day left',
+      zero: 'Due today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String subDetailPerWeek(String amount) {
+    return '$amount / week';
+  }
+
+  @override
+  String subDetailPerMonth(String amount) {
+    return '$amount / month';
+  }
+
+  @override
+  String subDetailPerYear(String amount) {
+    return '$amount / year';
+  }
+
+  @override
+  String subDetailPerDays(String amount, int days) {
+    return '$amount every $days days';
+  }
+
+  @override
+  String subDetailRenewsOn(String date) {
+    return 'renews $date';
+  }
+
+  @override
+  String subDetailTrialEndsOn(String date) {
+    return 'free trial ends $date';
+  }
+
+  @override
+  String get subDetailStarted => 'Started';
+
+  @override
+  String get subDetailPaidWith => 'Paid with';
+
+  @override
+  String get subDetailReminder => 'Reminder';
+
+  @override
+  String get subDetailNotSet => 'Not set';
+
+  @override
+  String get subDetailHowToCancel => 'How to cancel';
+
+  @override
+  String subDetailCancelAppStore(String name) {
+    return 'On your iPhone: Settings → your name → Subscriptions → $name → Cancel Subscription.';
+  }
+
+  @override
+  String subDetailCancelPlayStore(String name) {
+    return 'On your Android phone: Play Store → your profile → Payments & subscriptions → Subscriptions → $name → Cancel subscription.';
+  }
+
+  @override
+  String subDetailCancelWebsite(String name) {
+    return 'Sign in to $name on its website and cancel from your account page.';
+  }
+
+  @override
+  String subDetailCancelOther(String name) {
+    return 'Cancel it wherever you signed up for $name.';
+  }
+
+  @override
+  String get subDetailOpenCancelPage => 'Open cancel page';
+
+  @override
+  String get subDetailOpenFailed => 'Couldn\'t open the page';
+
+  @override
+  String get subDetailMarkCancelled => 'Mark as cancelled';
+
+  @override
+  String subDetailConfirmTitle(String name) {
+    return 'Mark $name as cancelled?';
+  }
+
+  @override
+  String subDetailConfirmBody(String name) {
+    return 'It leaves Home and its reminders stop. This doesn\'t cancel it with $name: do that first.';
+  }
+
+  @override
+  String get subDetailKeep => 'Keep it';
+
+  @override
+  String subDetailMarkedCancelled(String name) {
+    return '$name marked as cancelled';
+  }
+
+  @override
+  String get subDetailMarkFailed => 'Couldn\'t save. Try again.';
+
+  @override
+  String get subDetailCancelled => 'Cancelled';
+
+  @override
+  String get subDetailNotFound => 'This subscription no longer exists.';
+
+  @override
+  String get subDetailError => 'Couldn\'t load this subscription.';
 }

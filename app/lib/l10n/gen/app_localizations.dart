@@ -469,6 +469,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{days, plural, =0{Expires today} =1{Expires tomorrow} other{Expires in {days} days}}'**
   String reminderExpiryBody(int days);
+
+  /// Label under the number of days in the ring.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{due today} =1{day left} other{days left}}'**
+  String subDetailDaysLeft(int days);
+
+  /// Ring label when the date has passed.
+  ///
+  /// In en, this message translates to:
+  /// **'overdue'**
+  String get subDetailOverdue;
+
+  /// Screen reader text for the ring.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Due today} =1{1 day left} other{{days} days left}}'**
+  String subDetailRingSemantics(int days);
+
+  /// Price of a weekly plan.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} / week'**
+  String subDetailPerWeek(String amount);
+
+  /// Price of a monthly plan.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} / month'**
+  String subDetailPerMonth(String amount);
+
+  /// Price of a yearly plan, or the yearly equivalent.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} / year'**
+  String subDetailPerYear(String amount);
+
+  /// Price of a custom cycle.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} every {days} days'**
+  String subDetailPerDays(String amount, int days);
+
+  /// When the next renewal is.
+  ///
+  /// In en, this message translates to:
+  /// **'renews {date}'**
+  String subDetailRenewsOn(String date);
+
+  /// When the free trial ends.
+  ///
+  /// In en, this message translates to:
+  /// **'free trial ends {date}'**
+  String subDetailTrialEndsOn(String date);
+
+  /// Row label: when the subscription started.
+  ///
+  /// In en, this message translates to:
+  /// **'Started'**
+  String get subDetailStarted;
+
+  /// Row label: the payment label, such as Visa ending 4821.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid with'**
+  String get subDetailPaidWith;
+
+  /// Row label: the reminder offset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get subDetailReminder;
+
+  /// Row value when there is nothing to show.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get subDetailNotSet;
+
+  /// Title of the cancel card.
+  ///
+  /// In en, this message translates to:
+  /// **'How to cancel'**
+  String get subDetailHowToCancel;
+
+  /// Cancel steps for an App Store subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'On your iPhone: Settings → your name → Subscriptions → {name} → Cancel Subscription.'**
+  String subDetailCancelAppStore(String name);
+
+  /// Cancel steps for a Play Store subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'On your Android phone: Play Store → your profile → Payments & subscriptions → Subscriptions → {name} → Cancel subscription.'**
+  String subDetailCancelPlayStore(String name);
+
+  /// Cancel steps for a subscription bought on the service's website.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to {name} on its website and cancel from your account page.'**
+  String subDetailCancelWebsite(String name);
+
+  /// Cancel steps when we don't know where it was bought.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel it wherever you signed up for {name}.'**
+  String subDetailCancelOther(String name);
+
+  /// Button that opens the cancel page in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open cancel page'**
+  String get subDetailOpenCancelPage;
+
+  /// Shown when the cancel page can't be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the page'**
+  String get subDetailOpenFailed;
+
+  /// Button that archives the subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as cancelled'**
+  String get subDetailMarkCancelled;
+
+  /// Confirmation dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {name} as cancelled?'**
+  String subDetailConfirmTitle(String name);
+
+  /// Confirmation dialog text.
+  ///
+  /// In en, this message translates to:
+  /// **'It leaves Home and its reminders stop. This doesn\'t cancel it with {name}: do that first.'**
+  String subDetailConfirmBody(String name);
+
+  /// Dialog button that closes without changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get subDetailKeep;
+
+  /// Shown after marking a subscription as cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} marked as cancelled'**
+  String subDetailMarkedCancelled(String name);
+
+  /// Shown when marking as cancelled fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Try again.'**
+  String get subDetailMarkFailed;
+
+  /// Shown instead of the button on a cancelled subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get subDetailCancelled;
+
+  /// Shown when the subscription was deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This subscription no longer exists.'**
+  String get subDetailNotFound;
+
+  /// Shown when loading fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this subscription.'**
+  String get subDetailError;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

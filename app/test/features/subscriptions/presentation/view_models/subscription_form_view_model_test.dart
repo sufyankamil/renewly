@@ -88,7 +88,7 @@ void main() {
   test('saving an empty custom form shows errors and saves nothing', () async {
     final (:container, :viewModel) = create(null);
 
-    expect(await viewModel.save(), isFalse);
+    expect(await viewModel.save(), isNull);
 
     expect(stateOf(container, null).visibleErrors, {
       SubscriptionFormError.nameRequired,
@@ -103,7 +103,7 @@ void main() {
       ..setAmount('56')
       ..setPaymentLabel('4111 1111 1111 1111');
 
-    expect(await viewModel.save(), isFalse);
+    expect(await viewModel.save(), isNull);
     expect(stateOf(container, 'netflix').visibleErrors, {SubscriptionFormError.unsafePaymentLabel});
   });
 
@@ -114,7 +114,7 @@ void main() {
       ..setBillingCycle(BillingCycle.custom)
       ..setTrial(isTrial: true);
 
-    expect(await viewModel.save(), isFalse);
+    expect(await viewModel.save(), isNull);
     expect(stateOf(container, 'netflix').visibleErrors, {
       SubscriptionFormError.cycleDaysInvalid,
       SubscriptionFormError.trialEndRequired,
@@ -131,10 +131,11 @@ void main() {
       ..setTrialEnd(DateTime(2026, 12, 21))
       ..setReminderOffset(1);
 
-    expect(await viewModel.save(), isTrue);
+    final id = await viewModel.save();
 
     final saved = savedSubscription();
     expect(saved.id, isNotEmpty);
+    expect(id, saved.id);
     expect(
       saved,
       Subscription(
@@ -167,7 +168,7 @@ void main() {
       ..setTrialEnd(DateTime(2026, 12, 10))
       ..setTrial(isTrial: false);
 
-    expect(await viewModel.save(), isTrue);
+    expect(await viewModel.save(), isNotNull);
 
     final saved = savedSubscription();
     expect(saved.name, 'Gym membership');
@@ -183,7 +184,7 @@ void main() {
     final (:container, :viewModel) = create('netflix');
     viewModel.setAmount('56');
 
-    expect(await viewModel.save(), isFalse);
+    expect(await viewModel.save(), isNull);
     expect(stateOf(container, 'netflix').submission.hasError, isTrue);
   });
 }

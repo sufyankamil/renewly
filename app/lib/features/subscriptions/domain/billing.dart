@@ -45,6 +45,22 @@ abstract final class Billing {
     return at(cycles);
   }
 
+  /// What [amountMinor] per [cycle] costs over a year, in the same minor units. Weeks count
+  /// as 52 a year and custom cycles as 365 days, rounded to the nearest minor unit.
+  static int yearlyMinor(int amountMinor, BillingCycle cycle, {int? cycleDays}) => switch (cycle) {
+    BillingCycle.weekly => amountMinor * 52,
+    BillingCycle.monthly => amountMinor * 12,
+    BillingCycle.yearly => amountMinor,
+    BillingCycle.custom => () {
+      final days = _requireDays(cycleDays);
+      return (amountMinor * 365 + days ~/ 2) ~/ days;
+    }(),
+  };
+
+  /// Length of one [cycle] in days, starting at [from] (months and years vary).
+  static int cycleLengthDays(DateTime from, BillingCycle cycle, {int? cycleDays}) =>
+      _daysBetween(from, next(from, cycle, cycleDays: cycleDays));
+
   // Whole calendar days, independent of daylight-saving changes.
   static int _daysBetween(DateTime from, DateTime to) => DateTime.utc(
     to.year,

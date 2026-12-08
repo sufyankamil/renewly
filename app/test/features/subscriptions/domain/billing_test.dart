@@ -106,6 +106,20 @@ void main() {
     });
   });
 
+  test('yearly cost per cycle, in minor units', () {
+    expect(Billing.yearlyMinor(5600, BillingCycle.monthly), 67200);
+    expect(Billing.yearlyMinor(1000, BillingCycle.weekly), 52000);
+    expect(Billing.yearlyMinor(99900, BillingCycle.yearly), 99900);
+    // 1000 every 30 days = 12166.67 a year, rounded to the nearest minor unit.
+    expect(Billing.yearlyMinor(1000, BillingCycle.custom, cycleDays: 30), 12167);
+  });
+
+  test('cycle length follows the calendar', () {
+    expect(Billing.cycleLengthDays(DateTime(2027, 2), BillingCycle.monthly), 28);
+    expect(Billing.cycleLengthDays(DateTime(2028), BillingCycle.yearly), 366);
+    expect(Billing.cycleLengthDays(DateTime(2027), BillingCycle.weekly), 7);
+  });
+
   test('custom without days is a programming error', () {
     expect(() => Billing.next(DateTime(2026), BillingCycle.custom), throwsArgumentError);
   });
