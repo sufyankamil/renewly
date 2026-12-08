@@ -6,9 +6,12 @@ import 'package:renewly/features/home/domain/due_item.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
 
 class DueItemTile extends ConsumerWidget {
-  const new({required this.item, super.key});
+  const new({required this.item, super.key, this.onTap});
 
   final DueItem item;
+
+  /// Opens the item. Null while its kind has no detail screen.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -20,6 +23,7 @@ class DueItemTile extends ConsumerWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
+        onTap: onTap,
         leading: Icon(
           item.kind == DueItemKind.document ? Icons.description_outlined : Icons.autorenew,
         ),

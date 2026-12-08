@@ -60,11 +60,12 @@ class SubscriptionFormViewModel extends _$SubscriptionFormViewModel {
 
   void setReminderOffset(int days) => state = state.copyWith(reminderOffsetDays: days);
 
-  /// Validates and saves. Returns true when the subscription was saved, so the View can leave.
-  Future<bool> save() async {
-    if (state.submission.isLoading) return false;
+  /// Validates and saves. Returns the new subscription's id once saved, so the View can open
+  /// it, or null when nothing was saved.
+  Future<String?> save() async {
+    if (state.submission.isLoading) return null;
     state = state.copyWith(showErrors: true);
-    if (state.errors.isNotEmpty) return false;
+    if (state.errors.isNotEmpty) return null;
 
     final form = state;
     final paymentLabel = form.paymentLabel.trim();
@@ -90,9 +91,9 @@ class SubscriptionFormViewModel extends _$SubscriptionFormViewModel {
     final result = await AsyncValue.guard(
       () => ref.read(subscriptionRepositoryProvider).save(subscription),
     );
-    if (!ref.mounted) return false;
+    if (!ref.mounted) return null;
     state = state.copyWith(submission: result);
-    return !result.hasError;
+    return result.hasError ? null : subscription.id;
   }
 
   // Until the user picks a date, the next renewal is one cycle from today.

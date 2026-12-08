@@ -143,5 +143,199 @@
         "type": "int"
       }
     }
+  },
+  "subDetailDaysLeft": "{days, plural, =0{due today} =1{day left} other{days left}}",
+  "@subDetailDaysLeft": {
+    "description": "Label under the number of days in the ring.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subDetailOverdue": "overdue",
+  "@subDetailOverdue": {
+    "description": "Ring label when the date has passed."
+  },
+  "subDetailRingSemantics": "{days, plural, =0{Due today} =1{1 day left} other{{days} days left}}",
+  "@subDetailRingSemantics": {
+    "description": "Screen reader text for the ring.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subDetailPerWeek": "{amount} / week",
+  "@subDetailPerWeek": {
+    "description": "Price of a weekly plan.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "subDetailPerMonth": "{amount} / month",
+  "@subDetailPerMonth": {
+    "description": "Price of a monthly plan.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "subDetailPerYear": "{amount} / year",
+  "@subDetailPerYear": {
+    "description": "Price of a yearly plan, or the yearly equivalent.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "subDetailPerDays": "{amount} every {days} days",
+  "@subDetailPerDays": {
+    "description": "Price of a custom cycle.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "subDetailRenewsOn": "renews {date}",
+  "@subDetailRenewsOn": {
+    "description": "When the next renewal is.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subDetailTrialEndsOn": "free trial ends {date}",
+  "@subDetailTrialEndsOn": {
+    "description": "When the free trial ends.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subDetailStarted": "Started",
+  "@subDetailStarted": {
+    "description": "Row label: when the subscription started."
+  },
+  "subDetailPaidWith": "Paid with",
+  "@subDetailPaidWith": {
+    "description": "Row label: the payment label, such as Visa ending 4821."
+  },
+  "subDetailReminder": "Reminder",
+  "@subDetailReminder": {
+    "description": "Row label: the reminder offset."
+  },
+  "subDetailNotSet": "Not set",
+  "@subDetailNotSet": {
+    "description": "Row value when there is nothing to show."
+  },
+  "subDetailHowToCancel": "How to cancel",
+  "@subDetailHowToCancel": {
+    "description": "Title of the cancel card."
+  },
+  "subDetailCancelAppStore": "On your iPhone: Settings → your name → Subscriptions → {name} → Cancel Subscription.",
+  "@subDetailCancelAppStore": {
+    "description": "Cancel steps for an App Store subscription.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subDetailCancelPlayStore": "On your Android phone: Play Store → your profile → Payments & subscriptions → Subscriptions → {name} → Cancel subscription.",
+  "@subDetailCancelPlayStore": {
+    "description": "Cancel steps for a Play Store subscription.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subDetailCancelWebsite": "Sign in to {name} on its website and cancel from your account page.",
+  "@subDetailCancelWebsite": {
+    "description": "Cancel steps for a subscription bought on the service's website.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subDetailCancelOther": "Cancel it wherever you signed up for {name}.",
+  "@subDetailCancelOther": {
+    "description": "Cancel steps when we don't know where it was bought.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subDetailOpenCancelPage": "Open cancel page",
+  "@subDetailOpenCancelPage": {
+    "description": "Button that opens the cancel page in the browser."
+  },
+  "subDetailOpenFailed": "Couldn't open the page",
+  "@subDetailOpenFailed": {
+    "description": "Shown when the cancel page can't be opened."
+  },
+  "subDetailMarkCancelled": "Mark as cancelled",
+  "@subDetailMarkCancelled": {
+    "description": "Button that archives the subscription."
+  },
+  "subDetailConfirmTitle": "Mark {name} as cancelled?",
+  "@subDetailConfirmTitle": {
+    "description": "Confirmation dialog title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subDetailConfirmBody": "It leaves Home and its reminders stop. This doesn't cancel it with {name}: do that first.",
+  "@subDetailConfirmBody": {
+    "description": "Confirmation dialog text.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subDetailKeep": "Keep it",
+  "@subDetailKeep": {
+    "description": "Dialog button that closes without changes."
+  },
+  "subDetailMarkedCancelled": "{name} marked as cancelled",
+  "@subDetailMarkedCancelled": {
+    "description": "Shown after marking a subscription as cancelled.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "subDetailMarkFailed": "Couldn't save. Try again.",
+  "@subDetailMarkFailed": {
+    "description": "Shown when marking as cancelled fails."
+  },
+  "subDetailCancelled": "Cancelled",
+  "@subDetailCancelled": {
+    "description": "Shown instead of the button on a cancelled subscription."
+  },
+  "subDetailNotFound": "This subscription no longer exists.",
+  "@subDetailNotFound": {
+    "description": "Shown when the subscription was deleted."
+  },
+  "subDetailError": "Couldn't load this subscription.",
+  "@subDetailError": {
+    "description": "Shown when loading fails."
   }
 }
