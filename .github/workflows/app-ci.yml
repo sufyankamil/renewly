@@ -123,10 +123,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Caching Gradle's downloads keeps most runs off Maven Central, which rate-limits shared
+      # runners (HTTP 429). The key follows the Gradle files under app/android.
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
+          cache: gradle
+          cache-dependency-path: |
+            app/android/*.gradle*
+            app/android/gradle/wrapper/gradle-wrapper.properties
 
       - uses: subosito/flutter-action@v2
         with:
@@ -134,10 +140,22 @@ jobs:
           channel: stable
           cache: true
 
+      # A rate limit or a network blip is usually gone a minute later, so try up to three
+      # times before failing. A real build error fails all three the same way.
       - name: Build APK
         run: |
           flutter pub get --enforce-lockfile
-          flutter build apk --debug
+          for attempt in 1 2 3; do
+            if flutter build apk --debug; then
+              exit 0
+            fi
+            if [[ "$attempt" -lt 3 ]]; then
+              echo "::warning::Android build attempt ${attempt} failed; retrying in $((attempt * 60))s."
+              sleep $((attempt * 60))
+            fi
+          done
+          echo "::error::Android build failed three times."
+          exit 1
 
   build-ios:
     name: Build iOS (simulator)
