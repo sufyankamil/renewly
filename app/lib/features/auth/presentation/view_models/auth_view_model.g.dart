@@ -60,7 +60,7 @@ final class AuthViewModelProvider extends $NotifierProvider<AuthViewModel, AuthS
   }
 }
 
-String _$authViewModelHash() => r'6e073f46e246081d8745cde50f90021f3ada3ac8';
+String _$authViewModelHash() => r'2bfbaa7c22d0f5d2459d806320b6914143f89deb';
 
 /// ViewModel for sign up / log in (`s-auth`). Checks the form, switches between the two
 /// modes and calls [AuthRepository]. No Flutter UI imports allowed here (AGENTS.md §4).
