@@ -38,6 +38,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeErrorMessage => 'Something went wrong loading your items.';
 
   @override
+  String get homeGreetingMorning => 'Good morning';
+
+  @override
+  String get homeGreetingAfternoon => 'Good afternoon';
+
+  @override
+  String get homeGreetingEvening => 'Good evening';
+
+  @override
+  String homeSummaryAttention(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count things need attention',
+      one: '1 thing needs attention',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeSummaryAllClear => 'You\'re all caught up';
+
+  @override
+  String homeSummaryOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count overdue',
+      one: '1 overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeSummaryTracked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracked',
+      one: '1 tracked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeSummaryNext(String title) {
+    return 'Next: $title';
+  }
+
+  @override
+  String get homeFilterAll => 'All';
+
+  @override
+  String get homeFilterDocuments => 'Documents';
+
+  @override
+  String get homeFilterSubscriptions => 'Subscriptions';
+
+  @override
+  String get homeFilterEmpty => 'Nothing here yet';
+
+  @override
   String dueInDays(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
@@ -65,6 +127,207 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comingSoon => 'Coming soon';
+
+  @override
+  String get onboardingTrackTitle => 'Never miss a renewal again';
+
+  @override
+  String get onboardingTrackBody =>
+      'Passports, insurance, warranties and subscriptions, all in one place.';
+
+  @override
+  String get onboardingRemindTitle => 'Reminded in good time';
+
+  @override
+  String get onboardingRemindBody =>
+      'We remind you before anything expires or renews, so there\'s time to act.';
+
+  @override
+  String get onboardingPrivateTitle => 'Private by default';
+
+  @override
+  String get onboardingPrivateBody => 'No account needed. Your documents stay on this device.';
+
+  @override
+  String get onboardingGetStarted => 'Get started';
+
+  @override
+  String get onboardingHaveAccount => 'I already have an account';
+
+  @override
+  String get onboardingSamplePassport => 'Passport';
+
+  @override
+  String get onboardingSampleMusic => 'Music streaming';
+
+  @override
+  String get onboardingSampleInsurance => 'Car insurance';
+
+  @override
+  String get onboardingSampleNotificationTitle => 'Passport expires in 30 days';
+
+  @override
+  String get onboardingSampleNotificationBody => 'Renew it before your next trip.';
+
+  @override
+  String get onboardingSampleNow => 'now';
+
+  @override
+  String get onboardingChipOnDevice => 'Stays on this device';
+
+  @override
+  String get onboardingChipNoAccount => 'No account needed';
+
+  @override
+  String get onboardingChipBackup => 'Back up to your own cloud';
+
+  @override
+  String get authSignUpTitle => 'Create your account';
+
+  @override
+  String get authSignUpSubtitle => 'Back up and sync across your devices.';
+
+  @override
+  String get authLogInTitle => 'Welcome back';
+
+  @override
+  String get authLogInSubtitle => 'Log in to sync your items.';
+
+  @override
+  String get authContinueApple => 'Continue with Apple';
+
+  @override
+  String get authContinueGoogle => 'Continue with Google';
+
+  @override
+  String get authOr => 'or';
+
+  @override
+  String get authEmail => 'Email';
+
+  @override
+  String get authEmailHint => 'name@example.com';
+
+  @override
+  String get authPassword => 'Password';
+
+  @override
+  String get authShowPassword => 'Show password';
+
+  @override
+  String get authHidePassword => 'Hide password';
+
+  @override
+  String get authCreateAccount => 'Create account';
+
+  @override
+  String get authLogIn => 'Log in';
+
+  @override
+  String get authPrivacyNote =>
+      'Your document images stay on this device. Only item details (name, dates, amount) sync.';
+
+  @override
+  String get authHaveAccount => 'Have an account?';
+
+  @override
+  String get authNoAccount => 'New to Renewly?';
+
+  @override
+  String get authSwitchToLogIn => 'Log in';
+
+  @override
+  String get authSwitchToSignUp => 'Create an account';
+
+  @override
+  String get authEmailInvalid => 'Enter a valid email address';
+
+  @override
+  String authPasswordTooShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Use at least $count characters',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get authComingSoon =>
+      'Accounts are coming soon. Everything keeps working on this device meanwhile.';
+
+  @override
+  String get authSocialComingSoon => 'Coming soon. Use your email for now.';
+
+  @override
+  String get authCheckEmail =>
+      'Account created. Confirm your email from the message we sent, then log in.';
+
+  @override
+  String get authWrongCredentials => 'That email and password don\'t match.';
+
+  @override
+  String get authEmailInUse => 'There\'s already an account with this email. Log in instead.';
+
+  @override
+  String get authNotConfirmed => 'Confirm your email first, using the link we sent you.';
+
+  @override
+  String get authOffline => 'Can\'t reach Renewly. Check your connection and try again.';
+
+  @override
+  String get settingsAccountSignedIn => 'Signed in. Tap to log out.';
+
+  @override
+  String get settingsAccountNoEmail => 'Your account';
+
+  @override
+  String get settingsLogOutTitle => 'Log out?';
+
+  @override
+  String get settingsLogOutBody => 'Everything stays on this device. Log in again any time.';
+
+  @override
+  String get settingsLogOut => 'Log out';
+
+  @override
+  String get settingsLogOutFailed => 'Couldn\'t log out. Try again.';
+
+  @override
+  String get authFailed => 'Couldn\'t sign you in. Check your connection and try again.';
+
+  @override
+  String get notificationsOffTitle => 'Reminders are off';
+
+  @override
+  String get notificationsOffMessage =>
+      'Turn on notifications so Renewly can remind you before things expire or renew.';
+
+  @override
+  String get notificationsTurnOn => 'Turn on';
+
+  @override
+  String get settingsNotifications => 'Notifications';
+
+  @override
+  String get settingsNotificationsOn => 'On';
+
+  @override
+  String get settingsNotificationsOff => 'Off';
+
+  @override
+  String get settingsNotificationsOnHint => 'Reminders show as notifications';
+
+  @override
+  String get settingsNotificationsOffHint => 'Tap to turn on in your phone\'s settings';
+
+  @override
+  String get settingsNotificationsNotAskedHint => 'Tap to allow reminders as notifications';
+
+  @override
+  String onboardingSlideLabel(int index, int count) {
+    return 'Slide $index of $count';
+  }
 
   @override
   String get navSettings => 'Settings';

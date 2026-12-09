@@ -5,13 +5,17 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_routes.dart';
+import 'package:renewly/core/theme/app_colors.dart';
+import 'package:renewly/core/theme/app_theme.dart';
 import 'package:renewly/core/utils/money.dart';
 import 'package:renewly/features/subscriptions/domain/subscription.dart';
 import 'package:renewly/features/subscriptions/domain/subscription_overview.dart';
 import 'package:renewly/features/subscriptions/presentation/view_models/subscriptions_view_model.dart';
 import 'package:renewly/features/subscriptions/presentation/widgets/service_avatar.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
+import 'package:renewly/shared/widgets/countdown_pill.dart';
 import 'package:renewly/shared/widgets/empty_state.dart';
+import 'package:renewly/shared/widgets/section_header.dart';
 
 /// Subscriptions tab (`s-subs`): what every subscription costs and when it renews.
 class SubscriptionsView extends ConsumerWidget {
@@ -58,7 +62,7 @@ class _List extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(AppSpace.page, AppSpace.sm, AppSpace.page, AppSpace.xl),
       children: [
         if (state.totals.isNotEmpty || state.hasTrials)
           _SpendCard(totals: state.totals, hasTrials: state.hasTrials),
@@ -83,14 +87,11 @@ class _List extends ConsumerWidget {
             onSelectionChanged: (selection) =>
                 ref.read(subscriptionsViewModelProvider.notifier).setSort(selection.single),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.md),
           for (final item in state.active) _Row(item: item),
         ],
         if (state.archived.isNotEmpty) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: 16, bottom: 8),
-            child: Text(l10n.subsArchived, style: textTheme.labelLarge),
-          ),
+          SectionHeader(l10n.subsArchived),
           for (final item in state.archived) _Row(item: item),
         ],
       ],
@@ -109,45 +110,62 @@ class _SpendCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.subsYouSpend, style: textTheme.labelLarge?.copyWith(color: muted)),
-            for (final total in totals)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.end,
-                  spacing: 12,
-                  children: [
-                    Text(
-                      l10n.subDetailPerMonth(formatMoney(total.monthlyMinor, total.currency)),
-                      style: textTheme.titleLarge,
-                    ),
-                    Text(
-                      l10n.subDetailPerYear(formatMoney(total.yearlyMinor, total.currency)),
-                      style: textTheme.bodyMedium?.copyWith(color: muted),
-                    ),
-                  ],
-                ),
+    const onHero = Colors.white;
+    return Container(
+      decoration: BoxDecoration(
+        gradient: AppTones.of(context).heroGradient,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.teal.withValues(alpha: 0.25),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(AppSpace.xl - 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.account_balance_wallet_outlined, color: onHero, size: 20),
+              const SizedBox(width: AppSpace.sm),
+              Text(
+                l10n.subsYouSpend,
+                style: textTheme.labelLarge?.copyWith(color: onHero.withValues(alpha: 0.9)),
               ),
-            if (hasTrials)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  l10n.subsTrialsNotCounted,
-                  style: textTheme.bodySmall?.copyWith(color: muted),
-                ),
+            ],
+          ),
+          for (final total in totals)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpace.md),
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.end,
+                spacing: AppSpace.md,
+                children: [
+                  Text(
+                    l10n.subDetailPerMonth(formatMoney(total.monthlyMinor, total.currency)),
+                    style: textTheme.headlineSmall?.copyWith(color: onHero),
+                  ),
+                  Text(
+                    l10n.subDetailPerYear(formatMoney(total.yearlyMinor, total.currency)),
+                    style: textTheme.bodyMedium?.copyWith(color: onHero.withValues(alpha: 0.85)),
+                  ),
+                ],
               ),
-          ],
-        ),
+            ),
+          if (hasTrials)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpace.md),
+              child: Text(
+                l10n.subsTrialsNotCounted,
+                style: textTheme.bodySmall?.copyWith(color: onHero.withValues(alpha: 0.85)),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -180,37 +198,49 @@ class _Row extends StatelessWidget {
     ].join(' · ');
 
     final days = item.daysLeft;
-    final String when;
+    final Widget when;
     if (cancelled) {
-      when = l10n.subsCancelled;
+      when = Text(
+        l10n.subsCancelled,
+        style: textTheme.labelMedium?.copyWith(color: colors.onSurfaceVariant),
+      );
     } else if (sub.isTrial && sub.trialEndsOn != null) {
-      when = l10n.subsTrialEnds(DateFormat.MMMd(locale).format(item.dueOn));
+      when = Text(
+        l10n.subsTrialEnds(DateFormat.MMMd(locale).format(item.dueOn)),
+        style: textTheme.labelMedium?.copyWith(
+          color: AppTones.of(context).soon,
+          fontWeight: FontWeight.w700,
+        ),
+      );
     } else {
-      when = days < 0 ? l10n.overdueByDays(-days) : l10n.dueInDays(days);
+      when = CountdownPill(days: days);
     }
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        onTap: () => unawaited(context.push(AppRoutes.subscriptionDetail(sub.id))),
-        leading: ServiceAvatar(name: sub.name, radius: 20),
-        title: Text(sub.name),
-        subtitle: Text(subtitle),
-        trailing: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              formatMoney(sub.amountMinor, sub.currency),
-              style: textTheme.bodyLarge?.copyWith(color: cancelled ? colors.outline : null),
-            ),
-            Text(
-              when,
-              style: textTheme.bodySmall?.copyWith(
-                color: !cancelled && days < 0 ? colors.error : colors.onSurfaceVariant,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.sm),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          onTap: () => unawaited(context.push(AppRoutes.subscriptionDetail(sub.id))),
+          contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: 6),
+          leading: ServiceAvatar(name: sub.name, radius: 22),
+          title: Text(sub.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+          subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+          trailing: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                formatMoney(sub.amountMinor, sub.currency),
+                style: textTheme.titleMedium?.copyWith(
+                  color: cancelled ? colors.outline : null,
+                  decoration: cancelled ? TextDecoration.lineThrough : null,
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: AppSpace.xs),
+              when,
+            ],
+          ),
         ),
       ),
     );

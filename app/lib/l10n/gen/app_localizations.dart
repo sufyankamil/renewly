@@ -140,6 +140,78 @@ abstract class AppLocalizations {
   /// **'Something went wrong loading your items.'**
   String get homeErrorMessage;
 
+  /// Greeting above the app name on Home, before noon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get homeGreetingMorning;
+
+  /// Greeting on Home, noon to 6 pm.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
+  String get homeGreetingAfternoon;
+
+  /// Greeting on Home, after 6 pm.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get homeGreetingEvening;
+
+  /// Summary card headline: items overdue or due within a week.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 thing needs attention} other{{count} things need attention}}'**
+  String homeSummaryAttention(int count);
+
+  /// Summary card headline when nothing is overdue or due this week.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all caught up'**
+  String get homeSummaryAllClear;
+
+  /// Summary card chip counting overdue items.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 overdue} other{{count} overdue}}'**
+  String homeSummaryOverdue(int count);
+
+  /// Summary card chip counting all saved items.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 tracked} other{{count} tracked}}'**
+  String homeSummaryTracked(int count);
+
+  /// Summary card line naming the next upcoming item.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {title}'**
+  String homeSummaryNext(String title);
+
+  /// No description provided for @homeFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get homeFilterAll;
+
+  /// No description provided for @homeFilterDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get homeFilterDocuments;
+
+  /// Home filter chip labels (All / Documents / Subscriptions).
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get homeFilterSubscriptions;
+
+  /// Shown under the filter chips when the chosen filter has no items.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get homeFilterEmpty;
+
   /// Countdown badge for an upcoming item.
   ///
   /// In en, this message translates to:
@@ -163,6 +235,378 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Coming soon'**
   String get comingSoon;
+
+  /// Onboarding slide 1 title (s-onboard).
+  ///
+  /// In en, this message translates to:
+  /// **'Never miss a renewal again'**
+  String get onboardingTrackTitle;
+
+  /// Onboarding slide 1 text.
+  ///
+  /// In en, this message translates to:
+  /// **'Passports, insurance, warranties and subscriptions, all in one place.'**
+  String get onboardingTrackBody;
+
+  /// Onboarding slide 2 title.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminded in good time'**
+  String get onboardingRemindTitle;
+
+  /// Onboarding slide 2 text.
+  ///
+  /// In en, this message translates to:
+  /// **'We remind you before anything expires or renews, so there\'s time to act.'**
+  String get onboardingRemindBody;
+
+  /// Onboarding slide 3 title.
+  ///
+  /// In en, this message translates to:
+  /// **'Private by default'**
+  String get onboardingPrivateTitle;
+
+  /// Onboarding slide 3 text.
+  ///
+  /// In en, this message translates to:
+  /// **'No account needed. Your documents stay on this device.'**
+  String get onboardingPrivateBody;
+
+  /// Button that leaves onboarding and opens Home, with no account.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get onboardingGetStarted;
+
+  /// Onboarding link to log in (s-auth).
+  ///
+  /// In en, this message translates to:
+  /// **'I already have an account'**
+  String get onboardingHaveAccount;
+
+  /// Example document in the onboarding illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport'**
+  String get onboardingSamplePassport;
+
+  /// Example subscription in the onboarding illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'Music streaming'**
+  String get onboardingSampleMusic;
+
+  /// Example document in the onboarding illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'Car insurance'**
+  String get onboardingSampleInsurance;
+
+  /// Example reminder in the onboarding illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport expires in 30 days'**
+  String get onboardingSampleNotificationTitle;
+
+  /// Example reminder text in the onboarding illustration.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew it before your next trip.'**
+  String get onboardingSampleNotificationBody;
+
+  /// Time on the example notification.
+  ///
+  /// In en, this message translates to:
+  /// **'now'**
+  String get onboardingSampleNow;
+
+  /// No description provided for @onboardingChipOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays on this device'**
+  String get onboardingChipOnDevice;
+
+  /// No description provided for @onboardingChipNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'No account needed'**
+  String get onboardingChipNoAccount;
+
+  /// Chips on the Private by default onboarding slide.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up to your own cloud'**
+  String get onboardingChipBackup;
+
+  /// Sign up screen title (s-auth).
+  ///
+  /// In en, this message translates to:
+  /// **'Create your account'**
+  String get authSignUpTitle;
+
+  /// No description provided for @authSignUpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up and sync across your devices.'**
+  String get authSignUpSubtitle;
+
+  /// Log in screen title (s-auth).
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get authLogInTitle;
+
+  /// No description provided for @authLogInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to sync your items.'**
+  String get authLogInSubtitle;
+
+  /// No description provided for @authContinueApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get authContinueApple;
+
+  /// No description provided for @authContinueGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get authContinueGoogle;
+
+  /// Between the provider buttons and the email form.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get authOr;
+
+  /// No description provided for @authEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get authEmail;
+
+  /// No description provided for @authEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'name@example.com'**
+  String get authEmailHint;
+
+  /// No description provided for @authPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authPassword;
+
+  /// No description provided for @authShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get authShowPassword;
+
+  /// No description provided for @authHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get authHidePassword;
+
+  /// No description provided for @authCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get authCreateAccount;
+
+  /// No description provided for @authLogIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get authLogIn;
+
+  /// No description provided for @authPrivacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your document images stay on this device. Only item details (name, dates, amount) sync.'**
+  String get authPrivacyNote;
+
+  /// No description provided for @authHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Have an account?'**
+  String get authHaveAccount;
+
+  /// No description provided for @authNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'New to Renewly?'**
+  String get authNoAccount;
+
+  /// No description provided for @authSwitchToLogIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get authSwitchToLogIn;
+
+  /// No description provided for @authSwitchToSignUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get authSwitchToSignUp;
+
+  /// No description provided for @authEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address'**
+  String get authEmailInvalid;
+
+  /// No description provided for @authPasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Use at least {count} characters}}'**
+  String authPasswordTooShort(int count);
+
+  /// Shown when sign-in isn't available in this build yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts are coming soon. Everything keeps working on this device meanwhile.'**
+  String get authComingSoon;
+
+  /// Snack bar when Apple or Google sign-in isn't available yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon. Use your email for now.'**
+  String get authSocialComingSoon;
+
+  /// Snack bar after sign up when the email must be confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created. Confirm your email from the message we sent, then log in.'**
+  String get authCheckEmail;
+
+  /// Snack bar when log in fails with wrong details.
+  ///
+  /// In en, this message translates to:
+  /// **'That email and password don\'t match.'**
+  String get authWrongCredentials;
+
+  /// Snack bar when signing up with an email that has an account.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s already an account with this email. Log in instead.'**
+  String get authEmailInUse;
+
+  /// Snack bar when logging in before confirming the email.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email first, using the link we sent you.'**
+  String get authNotConfirmed;
+
+  /// Snack bar when the server can't be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach Renewly. Check your connection and try again.'**
+  String get authOffline;
+
+  /// Subtitle of the account row on s-settings when signed in.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in. Tap to log out.'**
+  String get settingsAccountSignedIn;
+
+  /// Account row title when the account has no email.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account'**
+  String get settingsAccountNoEmail;
+
+  /// Title of the log out dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out?'**
+  String get settingsLogOutTitle;
+
+  /// Body of the log out dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything stays on this device. Log in again any time.'**
+  String get settingsLogOutBody;
+
+  /// Confirm button in the log out dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get settingsLogOut;
+
+  /// Snack bar when log out fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t log out. Try again.'**
+  String get settingsLogOutFailed;
+
+  /// No description provided for @authFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sign you in. Check your connection and try again.'**
+  String get authFailed;
+
+  /// Home card title when notifications are not allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders are off'**
+  String get notificationsOffTitle;
+
+  /// Home card text when notifications are not allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications so Renewly can remind you before things expire or renew.'**
+  String get notificationsOffMessage;
+
+  /// Button on the Home card that turns notifications on.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get notificationsTurnOn;
+
+  /// Settings row: whether reminders can show as notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get settingsNotifications;
+
+  /// Settings notifications row value when allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get settingsNotificationsOn;
+
+  /// Settings notifications row value when not allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsNotificationsOff;
+
+  /// Settings notifications row hint when allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders show as notifications'**
+  String get settingsNotificationsOnHint;
+
+  /// Settings notifications row hint after the user said no.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to turn on in your phone\'s settings'**
+  String get settingsNotificationsOffHint;
+
+  /// Settings notifications row hint before the user has been asked.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to allow reminders as notifications'**
+  String get settingsNotificationsNotAskedHint;
+
+  /// Screen-reader label for the onboarding page dots.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide {index} of {count}'**
+  String onboardingSlideLabel(int index, int count);
 
   /// Bottom navigation tab (last).
   ///
@@ -188,7 +632,7 @@ abstract class AppLocalizations {
   /// **'Couldn\'t save that change. Try again.'**
   String get settingsSaveFailed;
 
-  /// Account row on s-settings (disabled until accounts exist).
+  /// Account row on s-settings when signed out; opens Create account.
   ///
   /// In en, this message translates to:
   /// **'Using Renewly without an account'**

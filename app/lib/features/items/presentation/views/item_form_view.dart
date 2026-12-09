@@ -96,7 +96,7 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
       appBar: AppBar(title: Text(state.isEditing ? l10n.docFormEditTitle : l10n.docFormNewTitle)),
       body: ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
           DropdownButtonFormField<ItemCategory>(
             initialValue: state.category,
@@ -237,7 +237,7 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: EdgeInsets.fromLTRB(16, 8, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+          padding: EdgeInsets.fromLTRB(20, 8, 20, 16 + MediaQuery.viewInsetsOf(context).bottom),
           child: FilledButton(
             onPressed: state.submission.isLoading ? null : save,
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),

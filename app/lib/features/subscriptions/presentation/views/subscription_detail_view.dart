@@ -5,10 +5,13 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_routes.dart';
+import 'package:renewly/core/theme/app_colors.dart';
+import 'package:renewly/core/theme/app_theme.dart';
 import 'package:renewly/core/utils/money.dart';
 import 'package:renewly/features/subscriptions/domain/cancel_guide.dart';
 import 'package:renewly/features/subscriptions/domain/subscription.dart';
 import 'package:renewly/features/subscriptions/presentation/view_models/subscription_detail_view_model.dart';
+import 'package:renewly/features/subscriptions/presentation/widgets/service_avatar.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
 
 /// One subscription (`s-sub-detail`): when it renews, what it costs, where it was bought and
@@ -93,26 +96,60 @@ class _Details extends ConsumerWidget {
     final started = sub.startedOn;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(AppSpace.page, AppSpace.sm, AppSpace.page, AppSpace.xl),
       children: [
-        Center(child: _DaysRing(detail: detail)),
-        const SizedBox(height: 16),
-        Text(perCycle, textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
-        const SizedBox(height: 4),
-        Text(
-          summary,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpace.xl),
+            child: Column(
+              children: [
+                _DaysRing(detail: detail),
+                const SizedBox(height: AppSpace.lg),
+                Text(perCycle, textAlign: TextAlign.center, style: theme.textTheme.headlineSmall),
+                const SizedBox(height: AppSpace.xs),
+                Text(
+                  summary,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-        const SizedBox(height: 16),
-        _Row(label: l10n.subFormSubscribedVia, value: via),
-        _Row(label: l10n.subDetailPaidWith, value: sub.paymentLabel ?? l10n.subDetailNotSet),
-        _Row(
-          label: l10n.subDetailStarted,
-          value: started == null ? l10n.subDetailNotSet : DateFormat.yMMM(locale).format(started),
+        const SizedBox(height: AppSpace.md),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg, vertical: AppSpace.xs),
+            child: Column(
+              children: [
+                _Row(icon: Icons.storefront_outlined, label: l10n.subFormSubscribedVia, value: via),
+                const Divider(),
+                _Row(
+                  icon: Icons.credit_card_outlined,
+                  label: l10n.subDetailPaidWith,
+                  value: sub.paymentLabel ?? l10n.subDetailNotSet,
+                ),
+                const Divider(),
+                _Row(
+                  icon: Icons.event_outlined,
+                  label: l10n.subDetailStarted,
+                  value: started == null
+                      ? l10n.subDetailNotSet
+                      : DateFormat.yMMM(locale).format(started),
+                ),
+                const Divider(),
+                _Row(
+                  icon: Icons.notifications_outlined,
+                  label: l10n.subDetailReminder,
+                  value: l10n.daysBefore(sub.reminderOffsetDays),
+                ),
+              ],
+            ),
+          ),
         ),
-        _Row(label: l10n.subDetailReminder, value: l10n.daysBefore(sub.reminderOffsetDays)),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.md),
         _HowToCancel(id: id, detail: detail),
       ],
     );
@@ -128,28 +165,46 @@ class _DaysRing extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final tones = AppTones.of(context);
     final overdue = detail.daysLeft < 0;
     final days = overdue ? -detail.daysLeft : detail.daysLeft;
+    final ringColor = switch (detail.daysLeft) {
+      < 0 => tones.overdue,
+      <= 7 => tones.soon,
+      _ => theme.colorScheme.primary,
+    };
 
     return Semantics(
       label: overdue ? l10n.overdueByDays(days) : l10n.subDetailRingSemantics(days),
       child: ExcludeSemantics(
         child: SizedBox.square(
-          dimension: 148,
+          dimension: 168,
           child: Stack(
             fit: StackFit.expand,
             children: [
               CircularProgressIndicator(
                 value: detail.cycleLeft,
-                strokeWidth: 8,
-                backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                color: overdue ? theme.colorScheme.error : null,
+                strokeWidth: 12,
+                strokeCap: StrokeCap.round,
+                backgroundColor: theme.colorScheme.surfaceContainer,
+                color: ringColor,
+              ),
+              Align(
+                alignment: const Alignment(0, -0.5),
+                child: ServiceAvatar(name: detail.subscription.name, radius: 14),
               ),
               Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('$days', style: theme.textTheme.displaySmall),
+                    const SizedBox(height: 36),
+                    Text(
+                      '$days',
+                      style: theme.textTheme.displaySmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: overdue ? tones.overdue : null,
+                      ),
+                    ),
                     Text(
                       overdue ? l10n.subDetailOverdue : l10n.subDetailDaysLeft(days),
                       style: theme.textTheme.labelMedium,
@@ -166,8 +221,9 @@ class _DaysRing extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const new({required this.label, required this.value});
+  const new({required this.icon, required this.label, required this.value});
 
+  final IconData icon;
   final String label;
   final String value;
 
@@ -175,16 +231,24 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: 14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Icon(icon, size: 20, color: theme.colorScheme.onSurfaceVariant),
+          const SizedBox(width: AppSpace.md),
           Text(
             label,
             style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
-          const SizedBox(width: 16),
-          Expanded(child: Text(value, textAlign: TextAlign.end)),
+          const SizedBox(width: AppSpace.lg),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ),
         ],
       ),
     );
@@ -219,14 +283,21 @@ class _HowToCancel extends ConsumerWidget {
     }
 
     return Card(
-      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpace.lg + 4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.subDetailHowToCancel, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(Icons.exit_to_app, color: theme.colorScheme.primary),
+                const SizedBox(width: AppSpace.sm),
+                Expanded(
+                  child: Text(l10n.subDetailHowToCancel, style: theme.textTheme.titleMedium),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpace.md),
             Text(steps),
             if (cancel.notes != null) ...[const SizedBox(height: 8), Text(cancel.notes!)],
             if (cancel.url != null) ...[
@@ -292,10 +363,14 @@ class _CancelBar extends ConsumerWidget {
     }
 
     return SafeArea(
-      minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      minimum: const EdgeInsets.fromLTRB(AppSpace.page, AppSpace.sm, AppSpace.page, AppSpace.lg),
       child: detail.isCancelled
           ? Text(l10n.subDetailCancelled, textAlign: TextAlign.center)
           : OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.danger,
+                side: BorderSide(color: AppColors.danger.withValues(alpha: 0.4)),
+              ),
               onPressed: () => unawaited(markCancelled()),
               child: Text(l10n.subDetailMarkCancelled),
             ),

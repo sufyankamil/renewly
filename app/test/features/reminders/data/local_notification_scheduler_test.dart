@@ -13,6 +13,7 @@ void main() {
   late _MockPlugin plugin;
   late LocalNotificationScheduler scheduler;
   late List<String> calls;
+  late int asked;
 
   setUpAll(() {
     registerFallbackValue(const InitializationSettings());
@@ -23,6 +24,7 @@ void main() {
 
   setUp(() {
     calls = [];
+    asked = 0;
     plugin = _MockPlugin();
     when(() => plugin.initialize(settings: any(named: 'settings'))).thenAnswer((_) async => true);
     when(plugin.cancelAllPendingNotifications).thenAnswer((_) async => calls.add('cancel'));
@@ -36,7 +38,13 @@ void main() {
         body: any(named: 'body'),
       ),
     ).thenAnswer((_) async => calls.add('schedule'));
-    scheduler = LocalNotificationScheduler(plugin);
+    scheduler = LocalNotificationScheduler(
+      askPermission: () async {
+        asked++;
+        calls.add('ask');
+      },
+      plugin: plugin,
+    );
   });
 
   Reminder reminder(ReminderKind kind, int days, DateTime fireAt) => Reminder(
@@ -55,7 +63,7 @@ void main() {
       reminder(ReminderKind.expiry, 0, DateTime(2026, 12, 25, 9)),
     ]);
 
-    expect(calls, ['cancel', 'schedule', 'schedule', 'schedule']);
+    expect(calls, ['cancel', 'ask', 'schedule', 'schedule', 'schedule']);
     final scheduled = verify(
       () => plugin.zonedSchedule(
         id: captureAny(named: 'id'),
@@ -80,6 +88,7 @@ void main() {
     await scheduler.replaceAll([]);
 
     verify(plugin.cancelAllPendingNotifications).called(1);
+    expect(asked, 0, reason: 'nothing to remind about, so no prompt');
     verifyNever(
       () => plugin.zonedSchedule(
         id: any(named: 'id'),
@@ -100,5 +109,16 @@ void main() {
         verify(() => plugin.initialize(settings: captureAny(named: 'settings'))).captured.single
             as InitializationSettings;
     expect(settings.iOS?.requestAlertPermission, isFalse);
+  });
+
+  test('still schedules when asking for permission fails', () async {
+    scheduler = LocalNotificationScheduler(
+      askPermission: () async => throw Exception('platform'),
+      plugin: plugin,
+    );
+
+    await scheduler.replaceAll([reminder(ReminderKind.renewal, 3, DateTime(2026, 12, 17, 9))]);
+
+    expect(calls, ['cancel', 'schedule']);
   });
 }

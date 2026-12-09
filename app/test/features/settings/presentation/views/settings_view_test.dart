@@ -5,17 +5,27 @@ import 'package:renewly/core/database/app_database.dart';
 import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/core/services/app_info.dart';
 import 'package:renewly/core/services/locale_currency.dart';
+import 'package:renewly/features/auth/data/unavailable_auth_repository.dart';
+import 'package:renewly/features/auth/domain/auth_repository.dart';
+import 'package:renewly/features/auth/presentation/views/auth_view.dart';
+import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/data/drift_settings_repository.dart';
 import 'package:renewly/features/settings/domain/app_settings.dart';
 
 import '../../../../helpers/database.dart';
+import '../../../../helpers/notifications.dart';
 import '../../../../helpers/router_app.dart';
 
 void main() {
-  Future<AppDatabase> pumpSettings(WidgetTester tester, {AppDatabase? database}) => pumpRouterApp(
+  Future<AppDatabase> pumpSettings(
+    WidgetTester tester, {
+    AppDatabase? database,
+    FakeNotificationPermission? permission,
+  }) => pumpRouterApp(
     tester,
     location: AppRoutes.settings,
     database: database,
+    notificationPermission: permission,
     overrides: [
       deviceCurrencyProvider.overrideWithValue('AED'),
       appVersionProvider.overrideWithValue(const AsyncData('1.0.0 (1)')),
@@ -33,6 +43,7 @@ void main() {
     expect(tabs.selectedIndex, 3);
     expect(find.text('Reminder time'), findsOneWidget);
     expect(find.text('9:00 AM'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Default currency'), 100);
     expect(find.text('Default currency'), findsOneWidget);
     expect(find.textContaining('follows your region (AED)'), findsOneWidget);
   });
@@ -40,12 +51,46 @@ void main() {
   testWidgets('rows that are not built yet are disabled and say so', (tester) async {
     await pumpSettings(tester);
 
-    for (final title in ['Using Renewly without an account', 'Documents', 'Export data']) {
+    for (final title in ['Documents', 'Export data']) {
       await tester.scrollUntilVisible(find.text(title), 100);
       final tile = tester.widget<ListTile>(find.widgetWithText(ListTile, title));
       expect(tile.enabled, isFalse, reason: title);
     }
     expect(find.textContaining('Coming soon'), findsWidgets);
+  });
+
+  testWidgets('the account row opens Create account', (tester) async {
+    await pumpSettings(tester);
+
+    await tester.tap(find.text('Using Renewly without an account'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AuthView), findsOneWidget);
+    expect(find.text('Create your account'), findsOneWidget);
+  });
+
+  testWidgets('signed in, the account row shows the email and logs out after asking', (
+    tester,
+  ) async {
+    final auth = _FakeAuthRepository();
+    await pumpRouterApp(
+      tester,
+      location: AppRoutes.settings,
+      overrides: [
+        deviceCurrencyProvider.overrideWithValue('AED'),
+        appVersionProvider.overrideWithValue(const AsyncData('1.0.0 (1)')),
+        authRepositoryProvider.overrideWithValue(auth),
+      ],
+    );
+
+    expect(find.text('me@mail.org'), findsOneWidget);
+    await tester.tap(find.text('me@mail.org'));
+    await tester.pumpAndSettle();
+    expect(find.text('Log out?'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Log out'));
+    await tester.pumpAndSettle();
+    expect(auth.loggedOut, isTrue);
   });
 
   testWidgets('About shows the version and that documents stay on the device', (tester) async {
@@ -58,6 +103,8 @@ void main() {
   testWidgets('picking a currency saves it, and "Follow my region" clears it', (tester) async {
     final db = await pumpSettings(tester);
 
+    await tester.scrollUntilVisible(find.text('Default currency'), 100);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Default currency'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ListTile, 'EUR'));
@@ -104,6 +151,47 @@ void main() {
     await pumpSettings(tester, database: db);
 
     expect(find.text('6:45 AM'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('GBP'), 100);
     expect(find.text('GBP'), findsOneWidget);
   });
+
+  testWidgets('notifications on: the row says so and does nothing on tap', (tester) async {
+    await pumpSettings(tester);
+
+    final tile = tester.widget<ListTile>(find.widgetWithText(ListTile, 'Notifications'));
+    expect(find.text('On'), findsOneWidget);
+    expect(tile.onTap, isNull);
+  });
+
+  testWidgets('notifications off: tapping the row opens the system settings', (tester) async {
+    final permission = FakeNotificationPermission(NotificationAccess.denied);
+    await pumpSettings(tester, permission: permission);
+
+    expect(find.text('Off'), findsOneWidget);
+    await tester.tap(find.text('Notifications'));
+    await tester.pumpAndSettle();
+
+    expect(permission.settingsOpened, 1);
+  });
+
+  testWidgets('never asked: tapping the row shows the system prompt', (tester) async {
+    final permission = FakeNotificationPermission(NotificationAccess.notAsked);
+    await pumpSettings(tester, permission: permission);
+
+    await tester.tap(find.text('Notifications'));
+    await settleDatabase(tester);
+
+    expect(permission.requests, 1);
+    expect(find.text('On'), findsOneWidget);
+  });
+}
+
+class _FakeAuthRepository extends UnavailableAuthRepository {
+  bool loggedOut = false;
+
+  @override
+  Stream<AuthUser?> watchUser() => Stream.value(const AuthUser(id: 'u1', email: 'me@mail.org'));
+
+  @override
+  Future<void> logOut() async => loggedOut = true;
 }

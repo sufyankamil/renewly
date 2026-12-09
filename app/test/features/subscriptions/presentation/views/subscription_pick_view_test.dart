@@ -12,14 +12,14 @@ void main() {
     expect(find.text('Netflix'), findsOneWidget);
     expect(find.text('Spotify'), findsOneWidget);
 
-    await tester.enterText(find.byType(SearchBar), 'spot');
+    await tester.enterText(find.byType(TextField), 'spot');
     await tester.pumpAndSettle();
 
     expect(find.text('Spotify'), findsOneWidget);
     expect(find.text('Netflix'), findsNothing);
     expect(find.text('Popular'), findsNothing);
 
-    await tester.enterText(find.byType(SearchBar), 'zzz');
+    await tester.enterText(find.byType(TextField), 'zzz');
     await tester.pumpAndSettle();
     expect(find.textContaining('No matching service'), findsOneWidget);
   });

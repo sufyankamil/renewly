@@ -6,20 +6,31 @@ import 'package:renewly/core/services/clock.dart';
 import 'package:renewly/features/home/data/drift_due_item_repository.dart';
 import 'package:renewly/features/home/domain/due_item.dart';
 import 'package:renewly/features/home/presentation/views/home_view.dart';
+import 'package:renewly/features/reminders/data/notification_access.dart';
+import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/subscriptions/data/drift_subscription_repository.dart';
 import 'package:renewly/features/subscriptions/domain/subscription.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
 
 import '../../../../helpers/database.dart';
 import '../../../../helpers/due_items.dart';
+import '../../../../helpers/notifications.dart';
 
 void main() {
-  Future<void> pumpHome(WidgetTester tester, List<DueItem> items) async {
+  Future<void> pumpHome(
+    WidgetTester tester,
+    List<DueItem> items, {
+    FakeNotificationPermission? permission,
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           dueItemRepositoryProvider.overrideWithValue(FakeDueItemRepository(items)),
           todayProvider.overrideWithValue(testToday),
+          clockProvider.overrideWithValue(() => DateTime(2026, 12, 9, 8)),
+          notificationPermissionProvider.overrideWithValue(
+            permission ?? FakeNotificationPermission(),
+          ),
         ],
         child: const MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -51,6 +62,44 @@ void main() {
     expect(find.text('2 days ago'), findsOneWidget);
     expect(find.text('In 3 days'), findsOneWidget);
     expect(find.text('Nothing to renew yet'), findsNothing);
+  });
+
+  testWidgets('greets and sums up what needs attention', (tester) async {
+    await pumpHome(tester, [
+      dueItem('Car insurance', inDays: -2),
+      dueItem('Netflix', inDays: 3, kind: DueItemKind.subscription),
+      dueItem('Passport', inDays: 142),
+    ]);
+
+    expect(find.text('Good morning'), findsOneWidget);
+    expect(find.text('2 things need attention'), findsOneWidget);
+    expect(find.text('Next: Netflix'), findsOneWidget);
+    expect(find.text('1 overdue'), findsOneWidget);
+    expect(find.text('3 tracked'), findsOneWidget);
+  });
+
+  testWidgets('all caught up when nothing is due soon', (tester) async {
+    await pumpHome(tester, [dueItem('Passport', inDays: 142)]);
+
+    expect(find.text("You're all caught up"), findsOneWidget);
+  });
+
+  testWidgets('filter chips narrow the timeline', (tester) async {
+    await pumpHome(tester, [
+      dueItem('Car insurance', inDays: -2),
+      dueItem('Netflix', inDays: 3, kind: DueItemKind.subscription),
+    ]);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Subscriptions'));
+    await tester.pumpAndSettle();
+    expect(find.text('Netflix'), findsWidgets);
+    expect(find.text('Car insurance'), findsNothing);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Documents'));
+    await tester.pumpAndSettle();
+    expect(find.text('Car insurance'), findsOneWidget);
+    expect(find.text('Overdue'), findsOneWidget);
+    expect(find.text('This week'), findsNothing);
   });
 
   testWidgets('reads the timeline from the drift database', (tester) async {
@@ -86,5 +135,23 @@ void main() {
 
     expect(find.text('Netflix'), findsOneWidget);
     expect(find.text('In 3 days'), findsOneWidget);
+  });
+
+  testWidgets('says reminders are off when notifications were denied, and Turn on opens '
+      'the system settings', (tester) async {
+    final permission = FakeNotificationPermission(NotificationAccess.denied);
+    await pumpHome(tester, [dueItem('Netflix', inDays: 3)], permission: permission);
+
+    expect(find.text('Reminders are off'), findsOneWidget);
+    await tester.tap(find.text('Turn on'));
+    await tester.pumpAndSettle();
+
+    expect(permission.settingsOpened, 1);
+  });
+
+  testWidgets('no card while notifications are allowed', (tester) async {
+    await pumpHome(tester, [dueItem('Netflix', inDays: 3)]);
+
+    expect(find.text('Reminders are off'), findsNothing);
   });
 }

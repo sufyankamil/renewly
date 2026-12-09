@@ -41,6 +41,11 @@ void main() {
     await tester.tap(find.text('Free trial'));
     await tester.pumpAndSettle();
     expect(find.text('Trial ends'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Before the trial ends'),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Before the trial ends'), findsOneWidget);
   });
 

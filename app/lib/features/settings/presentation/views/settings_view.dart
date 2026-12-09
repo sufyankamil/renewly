@@ -1,16 +1,22 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:renewly/core/router/app_routes.dart';
+import 'package:renewly/core/theme/app_colors.dart';
 import 'package:renewly/core/utils/money.dart';
+import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/domain/app_settings.dart';
 import 'package:renewly/features/settings/presentation/view_models/settings_view_model.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
+import 'package:renewly/shared/widgets/icon_badge.dart';
+import 'package:renewly/shared/widgets/section_header.dart';
 
 /// Settings tab (`s-settings`).
 ///
-/// Only what works offline is built: reminder time, default currency and About. The other
-/// rows of the wireframe are shown disabled until their issues land.
+/// Only what works offline is built: reminder time, notifications, default currency and
+/// About. The other rows of the wireframe are shown disabled until their issues land.
 class SettingsView extends ConsumerWidget {
   const new({super.key});
 
@@ -52,6 +58,29 @@ class _Settings extends ConsumerWidget {
       showSaveFailed(await viewModel.setReminderTime(ReminderTime(picked.hour, picked.minute)));
     }
 
+    Future<void> logOut() async {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.settingsLogOutTitle),
+          content: Text(l10n.settingsLogOutBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.settingsLogOut),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || await viewModel.logOut() || !context.mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.settingsLogOutFailed)));
+    }
+
     Future<void> pickCurrency() async {
       final picked = await _CurrencySheet.show(context, state);
       if (picked == null) return;
@@ -59,93 +88,150 @@ class _Settings extends ConsumerWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: const EdgeInsets.fromLTRB(AppSpace.page, 0, AppSpace.page, AppSpace.xxl),
       children: [
-        ListTile(
-          leading: const Icon(Icons.person_outline),
-          title: Text(l10n.settingsAccount),
-          subtitle: Text('${l10n.settingsAccountHint}\n${l10n.comingSoon}'),
-          isThreeLine: true,
-          enabled: false,
+        const SizedBox(height: AppSpace.sm),
+        _Group(
+          children: [
+            if (state.account case final account?)
+              ListTile(
+                leading: const _Badge(Icons.verified_user_outlined),
+                title: Text(account.email ?? l10n.settingsAccountNoEmail),
+                subtitle: Text(l10n.settingsAccountSignedIn),
+                trailing: const Icon(Icons.logout),
+                onTap: () => unawaited(logOut()),
+              )
+            else
+              ListTile(
+                leading: const _Badge(Icons.person_outline),
+                title: Text(l10n.settingsAccount),
+                subtitle: Text(l10n.settingsAccountHint),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => unawaited(context.push(AppRoutes.signUp)),
+              ),
+          ],
         ),
         _Section(l10n.settingsSectionReminders),
-        ListTile(
-          leading: const Icon(Icons.schedule),
-          title: Text(l10n.settingsReminderTime),
-          subtitle: Text(l10n.settingsReminderTimeHint),
-          trailing: Text(MaterialLocalizations.of(context).formatTimeOfDay(time)),
-          onTap: () => unawaited(pickTime()),
-        ),
-        ListTile(
-          leading: const Icon(Icons.description_outlined),
-          title: Text(l10n.settingsDocumentReminders),
-          subtitle: Text(l10n.comingSoon),
-          enabled: false,
-        ),
-        ListTile(
-          leading: const Icon(Icons.autorenew),
-          title: Text(l10n.settingsSubscriptionReminders),
-          subtitle: Text(l10n.comingSoon),
-          enabled: false,
+        _Group(
+          children: [
+            ListTile(
+              leading: const _Badge(Icons.schedule),
+              title: Text(l10n.settingsReminderTime),
+              subtitle: Text(l10n.settingsReminderTimeHint),
+              trailing: Text(MaterialLocalizations.of(context).formatTimeOfDay(time)),
+              onTap: () => unawaited(pickTime()),
+            ),
+            if (state.notifications case final access?)
+              ListTile(
+                leading: _Badge(
+                  access == NotificationAccess.denied
+                      ? Icons.notifications_off_outlined
+                      : Icons.notifications_outlined,
+                ),
+                title: Text(l10n.settingsNotifications),
+                subtitle: Text(switch (access) {
+                  NotificationAccess.granted => l10n.settingsNotificationsOnHint,
+                  NotificationAccess.denied => l10n.settingsNotificationsOffHint,
+                  NotificationAccess.notAsked => l10n.settingsNotificationsNotAskedHint,
+                }),
+                trailing: Text(
+                  access == NotificationAccess.granted
+                      ? l10n.settingsNotificationsOn
+                      : l10n.settingsNotificationsOff,
+                ),
+                // Once allowed, only the system settings can turn them off; nothing to do here.
+                onTap: access == NotificationAccess.granted
+                    ? null
+                    : () => unawaited(viewModel.turnOnNotifications()),
+              ),
+            ListTile(
+              leading: const _Badge(Icons.description_outlined, enabled: false),
+              title: Text(l10n.settingsDocumentReminders),
+              subtitle: Text(l10n.comingSoon),
+              enabled: false,
+            ),
+            ListTile(
+              leading: const _Badge(Icons.autorenew, enabled: false),
+              title: Text(l10n.settingsSubscriptionReminders),
+              subtitle: Text(l10n.comingSoon),
+              enabled: false,
+            ),
+          ],
         ),
         _Section(l10n.settingsSectionSubscriptions),
-        ListTile(
-          leading: const Icon(Icons.payments_outlined),
-          title: Text(l10n.settingsCurrency),
-          subtitle: Text(
-            state.currency == null
-                ? l10n.settingsCurrencyDevice(state.deviceCurrency)
-                : l10n.settingsCurrencyHint,
-          ),
-          trailing: Text(state.effectiveCurrency),
-          onTap: () => unawaited(pickCurrency()),
+        _Group(
+          children: [
+            ListTile(
+              leading: const _Badge(Icons.payments_outlined),
+              title: Text(l10n.settingsCurrency),
+              subtitle: Text(
+                state.currency == null
+                    ? l10n.settingsCurrencyDevice(state.deviceCurrency)
+                    : l10n.settingsCurrencyHint,
+              ),
+              trailing: Text(state.effectiveCurrency),
+              onTap: () => unawaited(pickCurrency()),
+            ),
+          ],
         ),
         _Section(l10n.settingsSectionBackup),
-        ListTile(
-          leading: const Icon(Icons.cloud_upload_outlined),
-          title: Text(
-            Theme.of(context).platform == TargetPlatform.iOS
-                ? l10n.settingsBackupICloud
-                : l10n.settingsBackupGoogleDrive,
-          ),
-          subtitle: Text(l10n.comingSoon),
-          enabled: false,
-        ),
-        ListTile(
-          leading: const Icon(Icons.file_download_outlined),
-          title: Text(l10n.settingsExport),
-          subtitle: Text(l10n.comingSoon),
-          enabled: false,
+        _Group(
+          children: [
+            ListTile(
+              leading: const _Badge(Icons.cloud_upload_outlined, enabled: false),
+              title: Text(
+                Theme.of(context).platform == TargetPlatform.iOS
+                    ? l10n.settingsBackupICloud
+                    : l10n.settingsBackupGoogleDrive,
+              ),
+              subtitle: Text(l10n.comingSoon),
+              enabled: false,
+            ),
+            ListTile(
+              leading: const _Badge(Icons.file_download_outlined, enabled: false),
+              title: Text(l10n.settingsExport),
+              subtitle: Text(l10n.comingSoon),
+              enabled: false,
+            ),
+          ],
         ),
         _Section(l10n.settingsSectionPrivacyPlan),
-        ListTile(
-          leading: const Icon(Icons.lock_outline),
-          title: Text(l10n.settingsAppLock),
-          subtitle: Text(l10n.comingSoon),
-          enabled: false,
-        ),
-        ListTile(
-          leading: const Icon(Icons.family_restroom),
-          title: Text(l10n.settingsFamily),
-          subtitle: Text(l10n.comingSoon),
-          enabled: false,
-        ),
-        ListTile(
-          leading: const Icon(Icons.workspace_premium_outlined),
-          title: Text(l10n.settingsPlan),
-          subtitle: Text(l10n.comingSoon),
-          enabled: false,
+        _Group(
+          children: [
+            ListTile(
+              leading: const _Badge(Icons.lock_outline, enabled: false),
+              title: Text(l10n.settingsAppLock),
+              subtitle: Text(l10n.comingSoon),
+              enabled: false,
+            ),
+            ListTile(
+              leading: const _Badge(Icons.family_restroom, enabled: false),
+              title: Text(l10n.settingsFamily),
+              subtitle: Text(l10n.comingSoon),
+              enabled: false,
+            ),
+            ListTile(
+              leading: const _Badge(Icons.workspace_premium_outlined, enabled: false),
+              title: Text(l10n.settingsPlan),
+              subtitle: Text(l10n.comingSoon),
+              enabled: false,
+            ),
+          ],
         ),
         _Section(l10n.settingsSectionAbout),
-        ListTile(
-          leading: const Icon(Icons.info_outline),
-          title: Text(l10n.settingsVersion),
-          trailing: Text(state.appVersion ?? '…'),
-        ),
-        ListTile(
-          leading: const Icon(Icons.shield_outlined),
-          title: Text(l10n.settingsPrivacy),
-          subtitle: Text(l10n.settingsPrivacyBody),
+        _Group(
+          children: [
+            ListTile(
+              leading: const _Badge(Icons.info_outline),
+              title: Text(l10n.settingsVersion),
+              trailing: Text(state.appVersion ?? '…'),
+            ),
+            ListTile(
+              leading: const _Badge(Icons.shield_outlined),
+              title: Text(l10n.settingsPrivacy),
+              subtitle: Text(l10n.settingsPrivacyBody),
+            ),
+          ],
         ),
       ],
     );
@@ -158,17 +244,49 @@ class _Section extends StatelessWidget {
   final String title;
 
   @override
+  Widget build(BuildContext context) => SectionHeader(
+    title,
+    padding: const EdgeInsets.fromLTRB(AppSpace.xs, AppSpace.xl, AppSpace.xs, AppSpace.sm),
+  );
+}
+
+/// Rows of one section on a white rounded card, with thin lines between them.
+class _Group extends StatelessWidget {
+  const new({required this.children});
+
+  final List<Widget> children;
+
+  @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
-      child: Semantics(
-        header: true,
-        child: Text(
-          title,
-          style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary),
-        ),
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const Divider(indent: 68),
+            children[i],
+          ],
+        ],
       ),
+    );
+  }
+}
+
+/// A row's icon on a tinted square: teal when the row works, grey while it's coming soon.
+class _Badge extends StatelessWidget {
+  const new(this.icon, {this.enabled = true});
+
+  final IconData icon;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return IconBadge(
+      icon: icon,
+      size: 36,
+      foreground: enabled ? colors.primary : colors.outline,
+      background: enabled ? colors.primaryContainer : colors.surfaceContainer,
     );
   }
 }

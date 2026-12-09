@@ -5,10 +5,13 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_routes.dart';
+import 'package:renewly/core/theme/app_colors.dart';
+import 'package:renewly/core/theme/app_theme.dart';
 import 'package:renewly/features/items/presentation/widgets/item_category_ui.dart';
 import 'package:renewly/features/search/domain/search.dart';
 import 'package:renewly/features/search/presentation/view_models/search_view_model.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
+import 'package:renewly/shared/widgets/icon_badge.dart';
 
 /// Search (`s-search`): documents and subscriptions, searched on the device.
 class SearchView extends ConsumerWidget {
@@ -29,8 +32,9 @@ class SearchView extends ConsumerWidget {
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
             hintText: l10n.searchHint,
-            border: InputBorder.none,
             prefixIcon: const Icon(Icons.search),
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(vertical: 12),
           ),
           onChanged: (text) =>
               viewModel.search(text, categoryLabel: (category) => category.label(l10n)),
@@ -41,7 +45,7 @@ class SearchView extends ConsumerWidget {
         children: [
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.page, vertical: AppSpace.sm),
             child: Row(
               children: [
                 for (final (filter, label) in [
@@ -55,6 +59,7 @@ class SearchView extends ConsumerWidget {
                     child: ChoiceChip(
                       label: Text(label),
                       selected: current.filter == filter,
+                      showCheckmark: false,
                       onSelected: (_) => viewModel.setFilter(filter),
                     ),
                   ),
@@ -76,13 +81,15 @@ class SearchView extends ConsumerWidget {
                 ),
               ),
               AsyncData(:final value) => ListView(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                padding: const EdgeInsets.fromLTRB(AppSpace.page, 0, AppSpace.page, AppSpace.xl),
                 children: [
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Text(
                       l10n.searchResults(value.hits.length),
-                      style: theme.textTheme.labelLarge,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                   for (final hit in value.hits) _HitRow(hit: hit),
@@ -112,22 +119,34 @@ class _HitRow extends StatelessWidget {
     final format = DateFormat.yMMMd(Localizations.localeOf(context).toString());
     final isDocument = hit.kind == SearchHitKind.document;
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        onTap: () => unawaited(
-          context.push(
-            isDocument ? AppRoutes.documentDetail(hit.id) : AppRoutes.subscriptionDetail(hit.id),
+    final tones = AppTones.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.sm),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: 6),
+          onTap: () => unawaited(
+            context.push(
+              isDocument ? AppRoutes.documentDetail(hit.id) : AppRoutes.subscriptionDetail(hit.id),
+            ),
           ),
+          leading: IconBadge(
+            icon: category?.icon ?? Icons.autorenew,
+            foreground: isDocument ? tones.document : tones.subscription,
+            background: isDocument ? tones.documentSoft : tones.subscriptionSoft,
+          ),
+          title: Text(hit.title),
+          subtitle: Text(category?.label(l10n) ?? l10n.searchSubscription),
+          trailing: hit.expired
+              ? Text(
+                  l10n.searchExpired,
+                  style: TextStyle(color: colors.error, fontWeight: FontWeight.w700),
+                )
+              : date == null
+              ? null
+              : Text(format.format(date)),
         ),
-        leading: Icon(category?.icon ?? Icons.autorenew),
-        title: Text(hit.title),
-        subtitle: Text(category?.label(l10n) ?? l10n.searchSubscription),
-        trailing: hit.expired
-            ? Text(l10n.searchExpired, style: TextStyle(color: colors.error))
-            : date == null
-            ? null
-            : Text(format.format(date)),
       ),
     );
   }

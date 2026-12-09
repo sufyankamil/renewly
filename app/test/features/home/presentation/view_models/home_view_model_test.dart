@@ -5,22 +5,31 @@ import 'package:renewly/core/services/clock.dart';
 import 'package:renewly/features/home/data/drift_due_item_repository.dart';
 import 'package:renewly/features/home/domain/due_item.dart';
 import 'package:renewly/features/home/domain/due_item_repository.dart';
+import 'package:renewly/features/home/presentation/view_models/home_state.dart';
 import 'package:renewly/features/home/presentation/view_models/home_view_model.dart';
+import 'package:renewly/features/reminders/data/notification_access.dart';
+import 'package:renewly/features/reminders/domain/notification_permission.dart';
 
 import '../../../../helpers/due_items.dart';
+import '../../../../helpers/notifications.dart';
 
 class _MockDueItemRepository extends Mock implements DueItemRepository;
 
 void main() {
   late _MockDueItemRepository repository;
+  late FakeNotificationPermission permission;
 
-  setUp(() => repository = _MockDueItemRepository());
+  setUp(() {
+    repository = _MockDueItemRepository();
+    permission = FakeNotificationPermission();
+  });
 
   ProviderContainer createContainer({bool retry = true}) {
     return ProviderContainer.test(
         overrides: [
           dueItemRepositoryProvider.overrideWithValue(repository),
           todayProvider.overrideWithValue(testToday),
+          notificationPermissionProvider.overrideWithValue(permission),
         ],
         // Riverpod 3 retries failing providers by default; turn that off to observe errors.
         retry: retry ? null : (_, _) => null,
@@ -61,10 +70,96 @@ void main() {
     expect(state.isEmpty, isFalse);
   });
 
+  test('the filter shows only documents or only subscriptions, and keeps the total', () async {
+    stubItems([
+      dueItem('Passport', inDays: 142),
+      dueItem('Netflix', inDays: 3, kind: DueItemKind.subscription),
+      dueItem('Car insurance', inDays: -2),
+    ]);
+    final container = createContainer();
+    await container.read(homeViewModelProvider.future);
+
+    container.read(homeViewModelProvider.notifier).selectFilter(HomeFilter.subscriptions);
+    var state = await container.read(homeViewModelProvider.future);
+    expect(state.filter, HomeFilter.subscriptions);
+    expect([...state.overdue, ...state.thisWeek, ...state.later].map((i) => i.title), ['Netflix']);
+    expect(state.totalCount, 3);
+    expect(state.hasNothing, isFalse);
+
+    container.read(homeViewModelProvider.notifier).selectFilter(HomeFilter.documents);
+    state = await container.read(homeViewModelProvider.future);
+    expect(state.overdue.map((i) => i.title), ['Car insurance']);
+    expect(state.later.map((i) => i.title), ['Passport']);
+    expect(state.thisWeek, isEmpty);
+  });
+
+  test('summary: what needs attention and what comes next', () async {
+    stubItems([
+      dueItem('Passport', inDays: 142),
+      dueItem('Gym', inDays: 5, kind: DueItemKind.subscription),
+      dueItem('Car insurance', inDays: -2),
+    ]);
+    final container = createContainer();
+
+    final state = await container.read(homeViewModelProvider.future);
+
+    expect(state.needsAttention, 2);
+    expect(state.next?.title, 'Gym');
+  });
+
+  test('day part follows the hour', () {
+    expect(HomeViewModel.dayPartAt(6), DayPart.morning);
+    expect(HomeViewModel.dayPartAt(11), DayPart.morning);
+    expect(HomeViewModel.dayPartAt(12), DayPart.afternoon);
+    expect(HomeViewModel.dayPartAt(17), DayPart.afternoon);
+    expect(HomeViewModel.dayPartAt(18), DayPart.evening);
+    expect(HomeViewModel.dayPartAt(23), DayPart.evening);
+  });
+
   test('surfaces repository errors as AsyncError', () async {
     when(() => repository.watchDueItems()).thenAnswer((_) => Stream.error(StateError('db')));
     final container = createContainer(retry: false);
 
     await expectLater(container.read(homeViewModelProvider.future), throwsStateError);
+  });
+
+  group('notifications off', () {
+    Future<bool> notificationsOff(ProviderContainer container) async {
+      await container.read(notificationAccessProvider.future);
+      return (await container.read(homeViewModelProvider.future)).notificationsOff;
+    }
+
+    test('when denied and there is something to be reminded about', () async {
+      permission.access = NotificationAccess.denied;
+      stubItems([dueItem('Netflix', inDays: 3)]);
+
+      expect(await notificationsOff(createContainer()), isTrue);
+    });
+
+    test('not when there is nothing to be reminded about', () async {
+      permission.access = NotificationAccess.denied;
+      stubItems([]);
+
+      expect(await notificationsOff(createContainer()), isFalse);
+    });
+
+    test('not before the user has been asked, nor once allowed', () async {
+      stubItems([dueItem('Netflix', inDays: 3)]);
+      for (final access in [NotificationAccess.notAsked, NotificationAccess.granted]) {
+        permission.access = access;
+        expect(await notificationsOff(createContainer()), isFalse, reason: '$access');
+      }
+    });
+
+    test('turnOnNotifications opens the system settings after a no', () async {
+      permission.access = NotificationAccess.denied;
+      stubItems([dueItem('Netflix', inDays: 3)]);
+      final container = createContainer();
+      await notificationsOff(container);
+
+      await container.read(homeViewModelProvider.notifier).turnOnNotifications();
+
+      expect(permission.settingsOpened, 1);
+    });
   });
 }

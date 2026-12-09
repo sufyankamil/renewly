@@ -1,11 +1,15 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_routes.dart';
+import 'package:renewly/features/auth/domain/auth_repository.dart';
+import 'package:renewly/features/auth/presentation/views/auth_view.dart';
 import 'package:renewly/features/home/presentation/views/home_view.dart';
 import 'package:renewly/features/items/presentation/views/item_detail_view.dart';
 import 'package:renewly/features/items/presentation/views/item_edit_view.dart';
 import 'package:renewly/features/items/presentation/views/item_form_view.dart';
 import 'package:renewly/features/items/presentation/views/vault_view.dart';
+import 'package:renewly/features/onboarding/data/preferences_onboarding_repository.dart';
+import 'package:renewly/features/onboarding/presentation/views/onboarding_view.dart';
 import 'package:renewly/features/search/presentation/views/search_view.dart';
 import 'package:renewly/features/settings/presentation/views/settings_view.dart';
 import 'package:renewly/features/subscriptions/presentation/views/subscription_detail_view.dart';
@@ -33,6 +37,15 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
     navigatorKey: rootKey,
     initialLocation: initialLocation,
     routes: [
+      GoRoute(path: AppRoutes.onboarding, builder: (context, state) => const OnboardingView()),
+      GoRoute(
+        path: AppRoutes.signUp,
+        builder: (context, state) => const AuthView(mode: AuthMode.signUp),
+      ),
+      GoRoute(
+        path: AppRoutes.logIn,
+        builder: (context, state) => const AuthView(mode: AuthMode.logIn),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(navigationShell: shell),
         branches: [
@@ -125,7 +138,11 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
 
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
-  final router = createAppRouter();
+  // Decided once at launch: onboarding until "Get started", Home after that.
+  final onboarded = ref.read(onboardingRepositoryProvider).isComplete;
+  final router = createAppRouter(
+    initialLocation: onboarded ? AppRoutes.home : AppRoutes.onboarding,
+  );
   ref.onDispose(router.dispose);
   return router;
 }

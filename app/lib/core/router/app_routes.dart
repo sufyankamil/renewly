@@ -3,6 +3,15 @@ abstract final class AppRoutes {
   /// Home timeline (`s-home`).
   static const home = '/';
 
+  /// Onboarding (`s-onboard`), shown on first launch only, outside the tabs.
+  static const onboarding = '/welcome';
+
+  /// Create an account (`s-auth`), outside the tabs.
+  static const signUp = '/account';
+
+  /// Log in (`s-auth` with the title switched), outside the tabs.
+  static const logIn = '/account/login';
+
   /// Subscriptions tab (`s-subs`).
   static const subscriptions = '/subscriptions';
 

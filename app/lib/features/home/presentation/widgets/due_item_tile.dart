@@ -1,10 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/services/clock.dart';
+import 'package:renewly/core/theme/app_colors.dart';
+import 'package:renewly/core/theme/app_theme.dart';
 import 'package:renewly/core/utils/due_date.dart';
 import 'package:renewly/features/home/domain/due_item.dart';
-import 'package:renewly/l10n/gen/app_localizations.dart';
+import 'package:renewly/shared/widgets/countdown_pill.dart';
+import 'package:renewly/shared/widgets/icon_badge.dart';
 
+/// A row on the Home timeline: tinted kind badge, title, subtitle and a countdown pill.
 class DueItemTile extends ConsumerWidget {
   const new({required this.item, super.key, this.onTap});
 
@@ -15,24 +19,25 @@ class DueItemTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
+    final tones = AppTones.of(context);
     final days = daysBetween(ref.watch(todayProvider), item.dueOn);
-    final overdue = days < 0;
+    final document = item.kind == DueItemKind.document;
 
     return Card(
-      margin: const EdgeInsets.only(bottom: 8),
+      clipBehavior: Clip.antiAlias,
       child: ListTile(
         onTap: onTap,
-        leading: Icon(
-          item.kind == DueItemKind.document ? Icons.description_outlined : Icons.autorenew,
+        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: 6),
+        leading: IconBadge(
+          icon: document ? Icons.description_outlined : Icons.autorenew,
+          foreground: document ? tones.document : tones.subscription,
+          background: document ? tones.documentSoft : tones.subscriptionSoft,
         ),
-        title: Text(item.title),
-        subtitle: item.subtitle == null ? null : Text(item.subtitle!),
-        trailing: Text(
-          overdue ? l10n.overdueByDays(-days) : l10n.dueInDays(days),
-          style: TextStyle(color: overdue ? colors.error : null),
-        ),
+        title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: item.subtitle == null
+            ? null
+            : Text(item.subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis),
+        trailing: CountdownPill(days: days),
       ),
     );
   }
