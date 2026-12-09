@@ -5,6 +5,8 @@ import 'package:renewly/core/database/app_database.dart';
 import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/core/services/app_info.dart';
 import 'package:renewly/core/services/locale_currency.dart';
+import 'package:renewly/features/auth/data/unavailable_auth_repository.dart';
+import 'package:renewly/features/auth/domain/auth_repository.dart';
 import 'package:renewly/features/auth/presentation/views/auth_view.dart';
 import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/data/drift_settings_repository.dart';
@@ -65,6 +67,30 @@ void main() {
 
     expect(find.byType(AuthView), findsOneWidget);
     expect(find.text('Create your account'), findsOneWidget);
+  });
+
+  testWidgets('signed in, the account row shows the email and logs out after asking', (
+    tester,
+  ) async {
+    final auth = _FakeAuthRepository();
+    await pumpRouterApp(
+      tester,
+      location: AppRoutes.settings,
+      overrides: [
+        deviceCurrencyProvider.overrideWithValue('AED'),
+        appVersionProvider.overrideWithValue(const AsyncData('1.0.0 (1)')),
+        authRepositoryProvider.overrideWithValue(auth),
+      ],
+    );
+
+    expect(find.text('me@mail.org'), findsOneWidget);
+    await tester.tap(find.text('me@mail.org'));
+    await tester.pumpAndSettle();
+    expect(find.text('Log out?'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Log out'));
+    await tester.pumpAndSettle();
+    expect(auth.loggedOut, isTrue);
   });
 
   testWidgets('About shows the version and that documents stay on the device', (tester) async {
@@ -158,4 +184,14 @@ void main() {
     expect(permission.requests, 1);
     expect(find.text('On'), findsOneWidget);
   });
+}
+
+class _FakeAuthRepository extends UnavailableAuthRepository {
+  bool loggedOut = false;
+
+  @override
+  Stream<AuthUser?> watchUser() => Stream.value(const AuthUser(id: 'u1', email: 'me@mail.org'));
+
+  @override
+  Future<void> logOut() async => loggedOut = true;
 }

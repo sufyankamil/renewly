@@ -470,6 +470,78 @@ abstract class AppLocalizations {
   /// **'Accounts are coming soon. Everything keeps working on this device meanwhile.'**
   String get authComingSoon;
 
+  /// Snack bar when Apple or Google sign-in isn't available yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon. Use your email for now.'**
+  String get authSocialComingSoon;
+
+  /// Snack bar after sign up when the email must be confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created. Confirm your email from the message we sent, then log in.'**
+  String get authCheckEmail;
+
+  /// Snack bar when log in fails with wrong details.
+  ///
+  /// In en, this message translates to:
+  /// **'That email and password don\'t match.'**
+  String get authWrongCredentials;
+
+  /// Snack bar when signing up with an email that has an account.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s already an account with this email. Log in instead.'**
+  String get authEmailInUse;
+
+  /// Snack bar when logging in before confirming the email.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email first, using the link we sent you.'**
+  String get authNotConfirmed;
+
+  /// Snack bar when the server can't be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach Renewly. Check your connection and try again.'**
+  String get authOffline;
+
+  /// Subtitle of the account row on s-settings when signed in.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in. Tap to log out.'**
+  String get settingsAccountSignedIn;
+
+  /// Account row title when the account has no email.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account'**
+  String get settingsAccountNoEmail;
+
+  /// Title of the log out dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out?'**
+  String get settingsLogOutTitle;
+
+  /// Body of the log out dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything stays on this device. Log in again any time.'**
+  String get settingsLogOutBody;
+
+  /// Confirm button in the log out dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get settingsLogOut;
+
+  /// Snack bar when log out fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t log out. Try again.'**
+  String get settingsLogOutFailed;
+
   /// No description provided for @authFailed.
   ///
   /// In en, this message translates to:
@@ -560,7 +632,7 @@ abstract class AppLocalizations {
   /// **'Couldn\'t save that change. Try again.'**
   String get settingsSaveFailed;
 
-  /// Account row on s-settings (disabled until accounts exist).
+  /// Account row on s-settings when signed out; opens Create account.
   ///
   /// In en, this message translates to:
   /// **'Using Renewly without an account'**

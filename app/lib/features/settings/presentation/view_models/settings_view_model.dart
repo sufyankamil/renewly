@@ -1,6 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:renewly/core/services/app_info.dart';
 import 'package:renewly/core/services/locale_currency.dart';
+import 'package:renewly/features/auth/data/unavailable_auth_repository.dart';
+import 'package:renewly/features/auth/domain/auth_repository.dart';
 import 'package:renewly/features/reminders/data/notification_access.dart';
 import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/data/drift_settings_repository.dart';
@@ -28,6 +30,9 @@ abstract class SettingsState with _$SettingsState {
     /// Whether reminders can reach the user, or null while it loads (or if the platform
     /// can't tell).
     NotificationAccess? notifications,
+
+    /// The signed-in account, or null when signed out.
+    AuthUser? account,
   }) = _SettingsState;
 
   const new _();
@@ -49,6 +54,7 @@ class SettingsViewModel extends _$SettingsViewModel {
     final deviceCurrency = ref.watch(deviceCurrencyProvider);
     final appVersion = ref.watch(appVersionProvider).value;
     final notifications = ref.watch(notificationAccessProvider).value;
+    final account = ref.watch(currentUserProvider).value;
     return ref
         .watch(settingsRepositoryProvider)
         .watch()
@@ -59,6 +65,7 @@ class SettingsViewModel extends _$SettingsViewModel {
             deviceCurrency: deviceCurrency,
             appVersion: appVersion,
             notifications: notifications,
+            account: account,
           ),
         );
   }
@@ -74,6 +81,9 @@ class SettingsViewModel extends _$SettingsViewModel {
 
   /// Asks for notifications the first time, or opens the system settings after that.
   Future<void> turnOnNotifications() => ref.read(notificationAccessProvider.notifier).turnOn();
+
+  /// Signs out. Items stay on the device. Returns false if it failed.
+  Future<bool> logOut() => _guard(() => ref.read(authRepositoryProvider).logOut());
 
   static Future<bool> _guard(Future<void> Function() write) async {
     try {

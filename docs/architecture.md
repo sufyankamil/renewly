@@ -69,9 +69,15 @@ sequenceDiagram
 - Bottom sheets and dialogs open on the root navigator too, so the tab bar doesn't cut them short.
 - **Onboarding** (`/welcome`, `s-onboard`) sits outside the tabs. `appRouterProvider` picks the start page once at launch: onboarding until the user taps "Get started", Home after that. The flag is a device preference (below), so a new phone shows onboarding again.
 
-### Accounts (UI only for now)
+### Accounts (Supabase Auth)
 
-`features/auth/` has the `s-auth` screen (`/account` for Create account, `/account/login` for Log in), its `AuthViewModel` and an `AuthRepository` interface. Until Supabase Auth is set up, `UnavailableAuthRepository` answers every call with `AuthUnavailableException` and the screen says accounts are coming soon; nothing typed is sent or stored. Signing in also marks onboarding as done.
+`features/auth/` has the `s-auth` screen (`/account` for Create account, `/account/login` for Log in), its `AuthViewModel` and an `AuthRepository` interface.
+
+- `main.dart` calls `initSupabase()` when the build has `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (`--dart-define-from-file=env/dev.json`). The client restores and refreshes the session, so a user stays signed in across launches. `supabaseClientProvider` (`core/network/`) is the only way to reach the client.
+- With a project, `SupabaseAuthRepository` signs up, logs in and logs out with email and password. Supabase errors become domain exceptions (wrong details, email in use, email not confirmed, offline), so no SDK type leaves `data/`. If the project requires email confirmation, sign up says so and switches to Log in.
+- Without a project (tests, or a build without `env/*.json`), `UnavailableAuthRepository` keeps everyone signed out and sign-in says accounts are coming soon. The app works the same offline.
+- `currentUserProvider` streams the signed-in account. Settings shows its email and offers Log out.
+- Apple and Google sign-in say "coming soon" until their client IDs exist. Signing in also marks onboarding as done. Nothing syncs yet; that is the sync issue's job.
 
 ### Device preferences
 

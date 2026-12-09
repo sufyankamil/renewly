@@ -39,22 +39,29 @@ class _AuthViewState extends ConsumerState<AuthView> {
 
   AuthViewModel get _viewModel => ref.read(authViewModelProvider(widget.mode).notifier);
 
-  Future<void> _handle(Future<AuthOutcome> Function() action) async {
+  Future<void> _handle(Future<AuthOutcome> Function() action, {bool social = false}) async {
     if (_busy) return;
     setState(() => _busy = true);
     final outcome = await action();
     if (!mounted) return;
     setState(() => _busy = false);
     final l10n = AppLocalizations.of(context);
-    switch (outcome) {
-      case AuthOutcome.signedIn:
-        context.go(AppRoutes.home);
-      case AuthOutcome.invalid:
-        break;
-      case AuthOutcome.unavailable:
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.authComingSoon)));
-      case AuthOutcome.failed:
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.authFailed)));
+    final message = switch (outcome) {
+      AuthOutcome.signedIn || AuthOutcome.invalid => null,
+      AuthOutcome.checkEmail => l10n.authCheckEmail,
+      AuthOutcome.unavailable => social ? l10n.authSocialComingSoon : l10n.authComingSoon,
+      AuthOutcome.wrongCredentials => l10n.authWrongCredentials,
+      AuthOutcome.emailInUse => l10n.authEmailInUse,
+      AuthOutcome.notConfirmed => l10n.authNotConfirmed,
+      AuthOutcome.offline => l10n.authOffline,
+      AuthOutcome.failed => l10n.authFailed,
+    };
+    if (outcome == AuthOutcome.signedIn) {
+      context.go(AppRoutes.home);
+    } else if (message != null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -103,8 +110,12 @@ class _AuthViewState extends ConsumerState<AuthView> {
                   ),
                   onPressed: _busy
                       ? null
-                      : () =>
-                            unawaited(_handle(() => _viewModel.continueWith(SocialProvider.apple))),
+                      : () => unawaited(
+                          _handle(
+                            () => _viewModel.continueWith(SocialProvider.apple),
+                            social: true,
+                          ),
+                        ),
                   icon: const Icon(Icons.apple),
                   label: Text(l10n.authContinueApple),
                 ),
@@ -114,8 +125,9 @@ class _AuthViewState extends ConsumerState<AuthView> {
                 style: OutlinedButton.styleFrom(backgroundColor: theme.colorScheme.surface),
                 onPressed: _busy
                     ? null
-                    : () =>
-                          unawaited(_handle(() => _viewModel.continueWith(SocialProvider.google))),
+                    : () => unawaited(
+                        _handle(() => _viewModel.continueWith(SocialProvider.google), social: true),
+                      ),
                 icon: const _GoogleMark(),
                 label: Text(l10n.authContinueGoogle),
               ),

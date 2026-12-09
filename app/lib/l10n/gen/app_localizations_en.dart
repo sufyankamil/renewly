@@ -257,6 +257,43 @@ class AppLocalizationsEn extends AppLocalizations {
       'Accounts are coming soon. Everything keeps working on this device meanwhile.';
 
   @override
+  String get authSocialComingSoon => 'Coming soon. Use your email for now.';
+
+  @override
+  String get authCheckEmail =>
+      'Account created. Confirm your email from the message we sent, then log in.';
+
+  @override
+  String get authWrongCredentials => 'That email and password don\'t match.';
+
+  @override
+  String get authEmailInUse => 'There\'s already an account with this email. Log in instead.';
+
+  @override
+  String get authNotConfirmed => 'Confirm your email first, using the link we sent you.';
+
+  @override
+  String get authOffline => 'Can\'t reach Renewly. Check your connection and try again.';
+
+  @override
+  String get settingsAccountSignedIn => 'Signed in. Tap to log out.';
+
+  @override
+  String get settingsAccountNoEmail => 'Your account';
+
+  @override
+  String get settingsLogOutTitle => 'Log out?';
+
+  @override
+  String get settingsLogOutBody => 'Everything stays on this device. Log in again any time.';
+
+  @override
+  String get settingsLogOut => 'Log out';
+
+  @override
+  String get settingsLogOutFailed => 'Couldn\'t log out. Try again.';
+
+  @override
   String get authFailed => 'Couldn\'t sign you in. Check your connection and try again.';
 
   @override

@@ -58,6 +58,29 @@ class _Settings extends ConsumerWidget {
       showSaveFailed(await viewModel.setReminderTime(ReminderTime(picked.hour, picked.minute)));
     }
 
+    Future<void> logOut() async {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.settingsLogOutTitle),
+          content: Text(l10n.settingsLogOutBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.settingsLogOut),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || await viewModel.logOut() || !context.mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.settingsLogOutFailed)));
+    }
+
     Future<void> pickCurrency() async {
       final picked = await _CurrencySheet.show(context, state);
       if (picked == null) return;
@@ -70,13 +93,22 @@ class _Settings extends ConsumerWidget {
         const SizedBox(height: AppSpace.sm),
         _Group(
           children: [
-            ListTile(
-              leading: const _Badge(Icons.person_outline),
-              title: Text(l10n.settingsAccount),
-              subtitle: Text(l10n.settingsAccountHint),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => unawaited(context.push(AppRoutes.signUp)),
-            ),
+            if (state.account case final account?)
+              ListTile(
+                leading: const _Badge(Icons.verified_user_outlined),
+                title: Text(account.email ?? l10n.settingsAccountNoEmail),
+                subtitle: Text(l10n.settingsAccountSignedIn),
+                trailing: const Icon(Icons.logout),
+                onTap: () => unawaited(logOut()),
+              )
+            else
+              ListTile(
+                leading: const _Badge(Icons.person_outline),
+                title: Text(l10n.settingsAccount),
+                subtitle: Text(l10n.settingsAccountHint),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => unawaited(context.push(AppRoutes.signUp)),
+              ),
           ],
         ),
         _Section(l10n.settingsSectionReminders),

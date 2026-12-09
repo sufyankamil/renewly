@@ -79,7 +79,7 @@ void main() {
         email: any(named: 'email'),
         password: any(named: 'password'),
       ),
-    ).thenAnswer((_) async {});
+    ).thenAnswer((_) async => SignUpResult.signedIn);
     final c = create();
 
     final outcome = await viewModel(
@@ -103,6 +103,47 @@ void main() {
       await viewModel(create(), AuthMode.logIn).continueWith(SocialProvider.google),
       AuthOutcome.failed,
     );
+    expect(prefs.values[PreferencesOnboardingRepository.key], isNull);
+  });
+
+  test('a new account that must confirm its email moves on to Log in', () async {
+    when(
+      () => repository.signUp(
+        email: any(named: 'email'),
+        password: any(named: 'password'),
+      ),
+    ).thenAnswer((_) async => SignUpResult.confirmEmail);
+    final c = create();
+
+    final outcome = await viewModel(
+      c,
+      AuthMode.signUp,
+    ).submit(email: 'me@mail.org', password: 'long enough');
+
+    expect(outcome, AuthOutcome.checkEmail);
+    expect(c.read(authViewModelProvider(AuthMode.signUp)).mode, AuthMode.logIn);
+  });
+
+  test('turns sign-in errors into outcomes the screen can explain', () async {
+    final cases = <Exception, AuthOutcome>{
+      const InvalidCredentialsException(): AuthOutcome.wrongCredentials,
+      const EmailInUseException(): AuthOutcome.emailInUse,
+      const EmailNotConfirmedException(): AuthOutcome.notConfirmed,
+      const AuthOfflineException(): AuthOutcome.offline,
+    };
+    for (final MapEntry(key: error, value: expected) in cases.entries) {
+      when(
+        () => repository.logIn(
+          email: any(named: 'email'),
+          password: any(named: 'password'),
+        ),
+      ).thenThrow(error);
+      final outcome = await viewModel(
+        create(),
+        AuthMode.logIn,
+      ).submit(email: 'me@mail.org', password: 'whatever');
+      expect(outcome, expected, reason: '$error');
+    }
     expect(prefs.values[PreferencesOnboardingRepository.key], isNull);
   });
 }

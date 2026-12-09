@@ -212,6 +212,54 @@
   "@authComingSoon": {
     "description": "Shown when sign-in isn't available in this build yet."
   },
+  "authSocialComingSoon": "Coming soon. Use your email for now.",
+  "@authSocialComingSoon": {
+    "description": "Snack bar when Apple or Google sign-in isn't available yet."
+  },
+  "authCheckEmail": "Account created. Confirm your email from the message we sent, then log in.",
+  "@authCheckEmail": {
+    "description": "Snack bar after sign up when the email must be confirmed."
+  },
+  "authWrongCredentials": "That email and password don't match.",
+  "@authWrongCredentials": {
+    "description": "Snack bar when log in fails with wrong details."
+  },
+  "authEmailInUse": "There's already an account with this email. Log in instead.",
+  "@authEmailInUse": {
+    "description": "Snack bar when signing up with an email that has an account."
+  },
+  "authNotConfirmed": "Confirm your email first, using the link we sent you.",
+  "@authNotConfirmed": {
+    "description": "Snack bar when logging in before confirming the email."
+  },
+  "authOffline": "Can't reach Renewly. Check your connection and try again.",
+  "@authOffline": {
+    "description": "Snack bar when the server can't be reached."
+  },
+  "settingsAccountSignedIn": "Signed in. Tap to log out.",
+  "@settingsAccountSignedIn": {
+    "description": "Subtitle of the account row on s-settings when signed in."
+  },
+  "settingsAccountNoEmail": "Your account",
+  "@settingsAccountNoEmail": {
+    "description": "Account row title when the account has no email."
+  },
+  "settingsLogOutTitle": "Log out?",
+  "@settingsLogOutTitle": {
+    "description": "Title of the log out dialog."
+  },
+  "settingsLogOutBody": "Everything stays on this device. Log in again any time.",
+  "@settingsLogOutBody": {
+    "description": "Body of the log out dialog."
+  },
+  "settingsLogOut": "Log out",
+  "@settingsLogOut": {
+    "description": "Confirm button in the log out dialog."
+  },
+  "settingsLogOutFailed": "Couldn't log out. Try again.",
+  "@settingsLogOutFailed": {
+    "description": "Snack bar when log out fails."
+  },
   "authFailed": "Couldn't sign you in. Check your connection and try again.",
   "notificationsOffTitle": "Reminders are off",
   "@notificationsOffTitle": {
@@ -279,7 +327,7 @@
   },
   "settingsAccount": "Using Renewly without an account",
   "@settingsAccount": {
-    "description": "Account row on s-settings (disabled until accounts exist)."
+    "description": "Account row on s-settings when signed out; opens Create account."
   },
   "settingsAccountHint": "Sign up to back up, sync and use AI scanning.",
   "@settingsAccountHint": {

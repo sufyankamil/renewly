@@ -4,17 +4,61 @@ enum AuthMode { signUp, logIn }
 /// Sign-in providers offered above the email form.
 enum SocialProvider { apple, google }
 
-/// Creates accounts and signs in. Implemented with Supabase Auth once it is set up.
+/// The signed-in account. Only what the app shows; no tokens.
+class AuthUser {
+  const new({required this.id, required this.email});
+
+  final String id;
+
+  /// Null for accounts without an email (for example some Apple sign-ins).
+  final String? email;
+}
+
+/// What creating an account led to.
+enum SignUpResult {
+  /// The account exists and the user is signed in.
+  signedIn,
+
+  /// The account was created, but the email address must be confirmed before logging in.
+  confirmEmail,
+}
+
+/// Creates accounts, signs in and out, and reports who is signed in.
 abstract interface class AuthRepository {
-  Future<void> signUp({required String email, required String password});
+  /// The signed-in account, or null. Emits the current value first.
+  Stream<AuthUser?> watchUser();
+
+  Future<SignUpResult> signUp({required String email, required String password});
 
   Future<void> logIn({required String email, required String password});
 
   Future<void> continueWith(SocialProvider provider);
+
+  Future<void> logOut();
 }
 
-/// Thrown while accounts can't be created on this build yet.
+/// Thrown while this way of signing in isn't available on this build.
 class AuthUnavailableException implements Exception {
+  const new();
+}
+
+/// The email and password don't match an account.
+class InvalidCredentialsException implements Exception {
+  const new();
+}
+
+/// An account with this email already exists.
+class EmailInUseException implements Exception {
+  const new();
+}
+
+/// The account exists but its email address hasn't been confirmed yet.
+class EmailNotConfirmedException implements Exception {
+  const new();
+}
+
+/// The server couldn't be reached.
+class AuthOfflineException implements Exception {
   const new();
 }
 

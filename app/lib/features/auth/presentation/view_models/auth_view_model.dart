@@ -28,11 +28,17 @@ class AuthViewModel extends _$AuthViewModel {
     if (emailError != null || passwordError != null) return AuthOutcome.invalid;
 
     final repository = ref.read(authRepositoryProvider);
-    return await _run(
-      () => state.mode == AuthMode.signUp
-          ? repository.signUp(email: email.trim(), password: password)
-          : repository.logIn(email: email.trim(), password: password),
+    if (state.mode == AuthMode.logIn) {
+      return await _run(() => repository.logIn(email: email.trim(), password: password));
+    }
+    var result = SignUpResult.signedIn;
+    final outcome = await _run(
+      () async => result = await repository.signUp(email: email.trim(), password: password),
     );
+    if (outcome != AuthOutcome.signedIn || result == SignUpResult.signedIn) return outcome;
+    // Created, but the email must be confirmed first: the next step is logging in.
+    state = const AuthState(mode: AuthMode.logIn);
+    return AuthOutcome.checkEmail;
   }
 
   /// Continue with Apple or Google.
@@ -42,10 +48,15 @@ class AuthViewModel extends _$AuthViewModel {
   Future<AuthOutcome> _run(Future<void> Function() call) async {
     try {
       await call();
-    } on AuthUnavailableException {
-      return AuthOutcome.unavailable;
-    } on Object {
-      return AuthOutcome.failed;
+    } on Object catch (error) {
+      return switch (error) {
+        AuthUnavailableException() => AuthOutcome.unavailable,
+        InvalidCredentialsException() => AuthOutcome.wrongCredentials,
+        EmailInUseException() => AuthOutcome.emailInUse,
+        EmailNotConfirmedException() => AuthOutcome.notConfirmed,
+        AuthOfflineException() => AuthOutcome.offline,
+        _ => AuthOutcome.failed,
+      };
     }
     // Signed in: onboarding is done too, whichever way the user came in.
     try {

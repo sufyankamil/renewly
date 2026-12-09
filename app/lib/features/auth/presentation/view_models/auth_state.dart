@@ -9,7 +9,34 @@ enum EmailError { invalid }
 enum PasswordError { tooShort }
 
 /// How a submit or provider button ended, for the View to turn into navigation or a message.
-enum AuthOutcome { signedIn, invalid, unavailable, failed }
+enum AuthOutcome {
+  /// Signed in: leave the screen.
+  signedIn,
+
+  /// The form has field errors; they are in the state.
+  invalid,
+
+  /// The account was created; the user must confirm their email, then log in.
+  checkEmail,
+
+  /// This way of signing in isn't available on this build.
+  unavailable,
+
+  /// Wrong email or password.
+  wrongCredentials,
+
+  /// An account with this email already exists.
+  emailInUse,
+
+  /// The email address hasn't been confirmed yet.
+  notConfirmed,
+
+  /// No connection.
+  offline,
+
+  /// Anything else.
+  failed,
+}
 
 /// Everything the sign up / log in screen (`s-auth`) renders.
 @freezed
