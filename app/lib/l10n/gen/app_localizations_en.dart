@@ -152,6 +152,114 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingGetStarted => 'Get started';
 
   @override
+  String get onboardingHaveAccount => 'I already have an account';
+
+  @override
+  String get onboardingSamplePassport => 'Passport';
+
+  @override
+  String get onboardingSampleMusic => 'Music streaming';
+
+  @override
+  String get onboardingSampleInsurance => 'Car insurance';
+
+  @override
+  String get onboardingSampleNotificationTitle => 'Passport expires in 30 days';
+
+  @override
+  String get onboardingSampleNotificationBody => 'Renew it before your next trip.';
+
+  @override
+  String get onboardingSampleNow => 'now';
+
+  @override
+  String get onboardingChipOnDevice => 'Stays on this device';
+
+  @override
+  String get onboardingChipNoAccount => 'No account needed';
+
+  @override
+  String get onboardingChipBackup => 'Back up to your own cloud';
+
+  @override
+  String get authSignUpTitle => 'Create your account';
+
+  @override
+  String get authSignUpSubtitle => 'Back up and sync across your devices.';
+
+  @override
+  String get authLogInTitle => 'Welcome back';
+
+  @override
+  String get authLogInSubtitle => 'Log in to sync your items.';
+
+  @override
+  String get authContinueApple => 'Continue with Apple';
+
+  @override
+  String get authContinueGoogle => 'Continue with Google';
+
+  @override
+  String get authOr => 'or';
+
+  @override
+  String get authEmail => 'Email';
+
+  @override
+  String get authEmailHint => 'name@example.com';
+
+  @override
+  String get authPassword => 'Password';
+
+  @override
+  String get authShowPassword => 'Show password';
+
+  @override
+  String get authHidePassword => 'Hide password';
+
+  @override
+  String get authCreateAccount => 'Create account';
+
+  @override
+  String get authLogIn => 'Log in';
+
+  @override
+  String get authPrivacyNote =>
+      'Your document images stay on this device. Only item details (name, dates, amount) sync.';
+
+  @override
+  String get authHaveAccount => 'Have an account?';
+
+  @override
+  String get authNoAccount => 'New to Renewly?';
+
+  @override
+  String get authSwitchToLogIn => 'Log in';
+
+  @override
+  String get authSwitchToSignUp => 'Create an account';
+
+  @override
+  String get authEmailInvalid => 'Enter a valid email address';
+
+  @override
+  String authPasswordTooShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Use at least $count characters',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get authComingSoon =>
+      'Accounts are coming soon. Everything keeps working on this device meanwhile.';
+
+  @override
+  String get authFailed => 'Couldn\'t sign you in. Check your connection and try again.';
+
+  @override
   String get notificationsOffTitle => 'Reminders are off';
 
   @override

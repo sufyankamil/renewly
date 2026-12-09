@@ -145,7 +145,7 @@
           <li>3 swipeable slides: <em>Track</em> · <em>Get reminded</em> · <em>Private by default</em>.</li>
           <li>"Get started" goes straight to Home, with no account.</li>
           <li>Notification permission is asked after the first item is saved, not here.</li>
-          <li>Built so far (#46): first launch only; "Get started" is remembered on the device. "I already have an account" is left out until sign-in (<code>s-auth</code>) exists.</li>
+          <li>Built so far (#46, #49, #50): first launch only; "Get started" is remembered on the device. Each slide has an illustration made from the app's own pieces (items with countdown pills, a sample reminder, privacy chips) under a "Renewly" header. "I already have an account" opens Log in (<code>s-auth</code>).</li>
         </ul></div>
       </div>
 
@@ -171,6 +171,7 @@
           <li>Supabase Auth: Apple, Google, email + password.</li>
           <li>On sign-up, items already on the device upload automatically.</li>
           <li>Log in is the same screen with the title switched.</li>
+          <li>Built so far (#50): the screen, its two modes and the email / password checks. It opens from onboarding (Log in) and from the Settings account row (Create account). Supabase Auth isn't wired yet, so every sign-in option says accounts are coming soon; the Apple button shows on iOS only.</li>
         </ul></div>
       </div>
 
@@ -526,7 +527,7 @@
         <div class="notes"><ul>
           <li>Android shows "Back up to Google Drive" instead.</li>
           <li>Also (below the fold): Reminder time (default 9:00 AM), Currency, Export data, Delete account, About.</li>
-          <li>Built so far (#40): the last bottom tab, after Vault. Reminder time reschedules every reminder. A Notifications row (#46) under it says On or Off; when Off it asks once, or opens the system settings after a no. Default currency for new subscriptions follows the device's region until the user picks one ("Follow my region" goes back). About shows the app version and that documents stay on the device. Account, backup, document and subscription reminder defaults, export, app lock, family sharing and plan are shown disabled with "Coming soon".</li>
+          <li>Built so far (#40): the last bottom tab, after Vault. The account row opens Create account (#50). Reminder time reschedules every reminder. A Notifications row (#46) under it says On or Off; when Off it asks once, or opens the system settings after a no. Default currency for new subscriptions follows the device's region until the user picks one ("Follow my region" goes back). About shows the app version and that documents stay on the device. Account, backup, document and subscription reminder defaults, export, app lock, family sharing and plan are shown disabled with "Coming soon".</li>
           <li>Plan limits are placeholders until pricing is decided.</li>
         </ul></div>
       </div>

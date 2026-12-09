@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/core/theme/app_colors.dart';
 import 'package:renewly/core/utils/money.dart';
 import 'package:renewly/features/reminders/domain/notification_permission.dart';
@@ -69,11 +71,11 @@ class _Settings extends ConsumerWidget {
         _Group(
           children: [
             ListTile(
-              leading: const _Badge(Icons.person_outline, enabled: false),
+              leading: const _Badge(Icons.person_outline),
               title: Text(l10n.settingsAccount),
-              subtitle: Text('${l10n.settingsAccountHint}\n${l10n.comingSoon}'),
-              isThreeLine: true,
-              enabled: false,
+              subtitle: Text(l10n.settingsAccountHint),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => unawaited(context.push(AppRoutes.signUp)),
             ),
           ],
         ),

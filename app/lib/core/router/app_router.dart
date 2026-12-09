@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_routes.dart';
+import 'package:renewly/features/auth/domain/auth_repository.dart';
+import 'package:renewly/features/auth/presentation/views/auth_view.dart';
 import 'package:renewly/features/home/presentation/views/home_view.dart';
 import 'package:renewly/features/items/presentation/views/item_detail_view.dart';
 import 'package:renewly/features/items/presentation/views/item_edit_view.dart';
@@ -36,6 +38,14 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
     initialLocation: initialLocation,
     routes: [
       GoRoute(path: AppRoutes.onboarding, builder: (context, state) => const OnboardingView()),
+      GoRoute(
+        path: AppRoutes.signUp,
+        builder: (context, state) => const AuthView(mode: AuthMode.signUp),
+      ),
+      GoRoute(
+        path: AppRoutes.logIn,
+        builder: (context, state) => const AuthView(mode: AuthMode.logIn),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(navigationShell: shell),
         branches: [

@@ -137,6 +137,82 @@
   "@onboardingGetStarted": {
     "description": "Button that leaves onboarding and opens Home, with no account."
   },
+  "onboardingHaveAccount": "I already have an account",
+  "@onboardingHaveAccount": {
+    "description": "Onboarding link to log in (s-auth)."
+  },
+  "onboardingSamplePassport": "Passport",
+  "@onboardingSamplePassport": {
+    "description": "Example document in the onboarding illustration."
+  },
+  "onboardingSampleMusic": "Music streaming",
+  "@onboardingSampleMusic": {
+    "description": "Example subscription in the onboarding illustration."
+  },
+  "onboardingSampleInsurance": "Car insurance",
+  "@onboardingSampleInsurance": {
+    "description": "Example document in the onboarding illustration."
+  },
+  "onboardingSampleNotificationTitle": "Passport expires in 30 days",
+  "@onboardingSampleNotificationTitle": {
+    "description": "Example reminder in the onboarding illustration."
+  },
+  "onboardingSampleNotificationBody": "Renew it before your next trip.",
+  "@onboardingSampleNotificationBody": {
+    "description": "Example reminder text in the onboarding illustration."
+  },
+  "onboardingSampleNow": "now",
+  "@onboardingSampleNow": {
+    "description": "Time on the example notification."
+  },
+  "onboardingChipOnDevice": "Stays on this device",
+  "onboardingChipNoAccount": "No account needed",
+  "onboardingChipBackup": "Back up to your own cloud",
+  "@onboardingChipBackup": {
+    "description": "Chips on the Private by default onboarding slide."
+  },
+  "authSignUpTitle": "Create your account",
+  "@authSignUpTitle": {
+    "description": "Sign up screen title (s-auth)."
+  },
+  "authSignUpSubtitle": "Back up and sync across your devices.",
+  "authLogInTitle": "Welcome back",
+  "@authLogInTitle": {
+    "description": "Log in screen title (s-auth)."
+  },
+  "authLogInSubtitle": "Log in to sync your items.",
+  "authContinueApple": "Continue with Apple",
+  "authContinueGoogle": "Continue with Google",
+  "authOr": "or",
+  "@authOr": {
+    "description": "Between the provider buttons and the email form."
+  },
+  "authEmail": "Email",
+  "authEmailHint": "name@example.com",
+  "authPassword": "Password",
+  "authShowPassword": "Show password",
+  "authHidePassword": "Hide password",
+  "authCreateAccount": "Create account",
+  "authLogIn": "Log in",
+  "authPrivacyNote": "Your document images stay on this device. Only item details (name, dates, amount) sync.",
+  "authHaveAccount": "Have an account?",
+  "authNoAccount": "New to Renewly?",
+  "authSwitchToLogIn": "Log in",
+  "authSwitchToSignUp": "Create an account",
+  "authEmailInvalid": "Enter a valid email address",
+  "authPasswordTooShort": "{count, plural, other{Use at least {count} characters}}",
+  "@authPasswordTooShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "authComingSoon": "Accounts are coming soon. Everything keeps working on this device meanwhile.",
+  "@authComingSoon": {
+    "description": "Shown when sign-in isn't available in this build yet."
+  },
+  "authFailed": "Couldn't sign you in. Check your connection and try again.",
   "notificationsOffTitle": "Reminders are off",
   "@notificationsOffTitle": {
     "description": "Home card title when notifications are not allowed."

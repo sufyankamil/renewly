@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_router.dart';
 import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/core/services/device_preferences.dart';
+import 'package:renewly/features/auth/presentation/views/auth_view.dart';
 import 'package:renewly/features/onboarding/data/preferences_onboarding_repository.dart';
 import 'package:renewly/features/onboarding/presentation/views/onboarding_view.dart';
 
@@ -47,6 +48,20 @@ void main() {
     expect(find.byType(OnboardingView), findsNothing);
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(prefs.values[PreferencesOnboardingRepository.key], isTrue);
+  });
+
+  testWidgets('I already have an account opens log in, and back returns', (tester) async {
+    await pumpOnboarding(tester);
+
+    await tester.tap(find.text('I already have an account'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AuthView), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(prefs.values[PreferencesOnboardingRepository.key], isNull);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(OnboardingView), findsOneWidget);
   });
 
   group('the app opens on', () {

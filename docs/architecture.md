@@ -69,6 +69,10 @@ sequenceDiagram
 - Bottom sheets and dialogs open on the root navigator too, so the tab bar doesn't cut them short.
 - **Onboarding** (`/welcome`, `s-onboard`) sits outside the tabs. `appRouterProvider` picks the start page once at launch: onboarding until the user taps "Get started", Home after that. The flag is a device preference (below), so a new phone shows onboarding again.
 
+### Accounts (UI only for now)
+
+`features/auth/` has the `s-auth` screen (`/account` for Create account, `/account/login` for Log in), its `AuthViewModel` and an `AuthRepository` interface. Until Supabase Auth is set up, `UnavailableAuthRepository` answers every call with `AuthUnavailableException` and the screen says accounts are coming soon; nothing typed is sent or stored. Signing in also marks onboarding as done.
+
 ### Device preferences
 
 A few flags belong to one device and never sync: whether onboarding was seen and whether the notification prompt was shown. They live in `shared_preferences` behind `DevicePreferences` (`core/services/`), loaded in `main.dart` before the first frame so reads are synchronous. Item data never goes there: drift stays the source of truth.

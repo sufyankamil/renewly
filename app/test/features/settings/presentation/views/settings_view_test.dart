@@ -5,6 +5,7 @@ import 'package:renewly/core/database/app_database.dart';
 import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/core/services/app_info.dart';
 import 'package:renewly/core/services/locale_currency.dart';
+import 'package:renewly/features/auth/presentation/views/auth_view.dart';
 import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/data/drift_settings_repository.dart';
 import 'package:renewly/features/settings/domain/app_settings.dart';
@@ -48,12 +49,22 @@ void main() {
   testWidgets('rows that are not built yet are disabled and say so', (tester) async {
     await pumpSettings(tester);
 
-    for (final title in ['Using Renewly without an account', 'Documents', 'Export data']) {
+    for (final title in ['Documents', 'Export data']) {
       await tester.scrollUntilVisible(find.text(title), 100);
       final tile = tester.widget<ListTile>(find.widgetWithText(ListTile, title));
       expect(tile.enabled, isFalse, reason: title);
     }
     expect(find.textContaining('Coming soon'), findsWidgets);
+  });
+
+  testWidgets('the account row opens Create account', (tester) async {
+    await pumpSettings(tester);
+
+    await tester.tap(find.text('Using Renewly without an account'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AuthView), findsOneWidget);
+    expect(find.text('Create your account'), findsOneWidget);
   });
 
   testWidgets('About shows the version and that documents stay on the device', (tester) async {
