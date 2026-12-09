@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_router.dart';
 import 'package:renewly/core/theme/app_theme.dart';
+import 'package:renewly/features/reminders/data/notification_access.dart';
 import 'package:renewly/features/reminders/data/reminder_sync.dart';
 import 'package:renewly/features/settings/data/drift_settings_repository.dart';
 import 'package:renewly/features/subscriptions/data/renewal_roll_forward.dart';
@@ -38,6 +39,8 @@ class _RenewlyAppState extends ConsumerState<RenewlyApp> {
   Future<void> _onResume() async {
     await ref.read(renewalRollForwardProvider.notifier).run();
     if (!mounted) return;
+    // Notifications may have been turned on or off in the system settings.
+    unawaited(ref.read(notificationAccessProvider.notifier).refresh());
     await ref.read(reminderSyncProvider.notifier).refresh();
   }
 

@@ -67,6 +67,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String get comingSoon => 'Coming soon';
 
   @override
+  String get onboardingTrackTitle => 'Never miss a renewal again';
+
+  @override
+  String get onboardingTrackBody =>
+      'Passports, insurance, warranties and subscriptions, all in one place.';
+
+  @override
+  String get onboardingRemindTitle => 'Reminded in good time';
+
+  @override
+  String get onboardingRemindBody =>
+      'We remind you before anything expires or renews, so there\'s time to act.';
+
+  @override
+  String get onboardingPrivateTitle => 'Private by default';
+
+  @override
+  String get onboardingPrivateBody => 'No account needed. Your documents stay on this device.';
+
+  @override
+  String get onboardingGetStarted => 'Get started';
+
+  @override
+  String get notificationsOffTitle => 'Reminders are off';
+
+  @override
+  String get notificationsOffMessage =>
+      'Turn on notifications so Renewly can remind you before things expire or renew.';
+
+  @override
+  String get notificationsTurnOn => 'Turn on';
+
+  @override
+  String get settingsNotifications => 'Notifications';
+
+  @override
+  String get settingsNotificationsOn => 'On';
+
+  @override
+  String get settingsNotificationsOff => 'Off';
+
+  @override
+  String get settingsNotificationsOnHint => 'Reminders show as notifications';
+
+  @override
+  String get settingsNotificationsOffHint => 'Tap to turn on in your phone\'s settings';
+
+  @override
+  String get settingsNotificationsNotAskedHint => 'Tap to allow reminders as notifications';
+
+  @override
+  String onboardingSlideLabel(int index, int count) {
+    return 'Slide $index of $count';
+  }
+
+  @override
   String get navSettings => 'Settings';
 
   @override

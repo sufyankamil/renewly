@@ -42,13 +42,13 @@ class HomeView extends ConsumerWidget {
   }
 }
 
-class _Timeline extends StatelessWidget {
+class _Timeline extends ConsumerWidget {
   const new({required this.state});
 
   final HomeState state;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final sections = [
       (l10n.homeSectionOverdue, state.overdue),
@@ -60,6 +60,11 @@ class _Timeline extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
       children: [
+        if (state.notificationsOff)
+          _NotificationsOffCard(
+            onTurnOn: () =>
+                unawaited(ref.read(homeViewModelProvider.notifier).turnOnNotifications()),
+          ),
         for (final (title, items) in sections) ...[
           Padding(
             padding: const EdgeInsets.only(top: 16, bottom: 8),
@@ -78,6 +83,58 @@ class _Timeline extends StatelessWidget {
             ),
         ],
       ],
+    );
+  }
+}
+
+/// Shown when the user said no to notifications, so reminders can't reach them.
+class _NotificationsOffCard extends StatelessWidget {
+  const new({required this.onTurnOn});
+
+  final VoidCallback onTurnOn;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Card(
+      margin: const EdgeInsets.only(top: 8),
+      color: theme.colorScheme.errorContainer,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.notifications_off_outlined, color: theme.colorScheme.onErrorContainer),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    l10n.notificationsOffTitle,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: theme.colorScheme.onErrorContainer,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 4, right: 8),
+              child: Text(
+                l10n.notificationsOffMessage,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onErrorContainer,
+                ),
+              ),
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(onPressed: onTurnOn, child: Text(l10n.notificationsTurnOn)),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

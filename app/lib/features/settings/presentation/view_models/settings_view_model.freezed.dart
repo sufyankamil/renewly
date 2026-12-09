@@ -18,7 +18,9 @@ mixin _$SettingsState {
  ReminderTime get reminderTime;/// The currency picked for new subscriptions, or null to follow the device.
  String? get currency;/// The currency for the device's region, used while [currency] is null.
  String get deviceCurrency;/// The installed version, or null while it loads (or if the platform can't tell).
- String? get appVersion;
+ String? get appVersion;/// Whether reminders can reach the user, or null while it loads (or if the platform
+/// can't tell).
+ NotificationAccess? get notifications;
 /// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +32,20 @@ $SettingsStateCopyWith<SettingsState> get copyWith => _$SettingsStateCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as SettingsState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsState&&(identical(other.reminderTime, _this.reminderTime) || other.reminderTime == _this.reminderTime)&&(identical(other.currency, _this.currency) || other.currency == _this.currency)&&(identical(other.deviceCurrency, _this.deviceCurrency) || other.deviceCurrency == _this.deviceCurrency)&&(identical(other.appVersion, _this.appVersion) || other.appVersion == _this.appVersion));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsState&&(identical(other.reminderTime, _this.reminderTime) || other.reminderTime == _this.reminderTime)&&(identical(other.currency, _this.currency) || other.currency == _this.currency)&&(identical(other.deviceCurrency, _this.deviceCurrency) || other.deviceCurrency == _this.deviceCurrency)&&(identical(other.appVersion, _this.appVersion) || other.appVersion == _this.appVersion)&&(identical(other.notifications, _this.notifications) || other.notifications == _this.notifications));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SettingsState;
-  return Object.hash(runtimeType,_this.reminderTime,_this.currency,_this.deviceCurrency,_this.appVersion);
+  return Object.hash(runtimeType,_this.reminderTime,_this.currency,_this.deviceCurrency,_this.appVersion,_this.notifications);
 }
 
 @override
 String toString() {
   final _this = this as SettingsState;
-  return 'SettingsState(reminderTime: ${_this.reminderTime}, currency: ${_this.currency}, deviceCurrency: ${_this.deviceCurrency}, appVersion: ${_this.appVersion})';
+  return 'SettingsState(reminderTime: ${_this.reminderTime}, currency: ${_this.currency}, deviceCurrency: ${_this.deviceCurrency}, appVersion: ${_this.appVersion}, notifications: ${_this.notifications})';
 }
 
 
@@ -54,7 +56,7 @@ abstract mixin class $SettingsStateCopyWith<$Res>  {
   factory $SettingsStateCopyWith(SettingsState value, $Res Function(SettingsState) _then) = _$SettingsStateCopyWithImpl;
 @useResult
 $Res call({
- ReminderTime reminderTime, String? currency, String deviceCurrency, String? appVersion
+ ReminderTime reminderTime, String? currency, String deviceCurrency, String? appVersion, NotificationAccess? notifications
 });
 
 
@@ -71,13 +73,14 @@ class _$SettingsStateCopyWithImpl<$Res>
 
 /// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? reminderTime = null,Object? currency = freezed,Object? deviceCurrency = null,Object? appVersion = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? reminderTime = null,Object? currency = freezed,Object? deviceCurrency = null,Object? appVersion = freezed,Object? notifications = freezed,}) {
   return _then(SettingsState(
 reminderTime: null == reminderTime ? _self.reminderTime : reminderTime // ignore: cast_nullable_to_non_nullable
 as ReminderTime,currency: freezed == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
 as String?,deviceCurrency: null == deviceCurrency ? _self.deviceCurrency : deviceCurrency // ignore: cast_nullable_to_non_nullable
 as String,appVersion: freezed == appVersion ? _self.appVersion : appVersion // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,notifications: freezed == notifications ? _self.notifications : notifications // ignore: cast_nullable_to_non_nullable
+as NotificationAccess?,
   ));
 }
 /// Create a copy of SettingsState
@@ -171,10 +174,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ReminderTime reminderTime,  String? currency,  String deviceCurrency,  String? appVersion)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ReminderTime reminderTime,  String? currency,  String deviceCurrency,  String? appVersion,  NotificationAccess? notifications)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SettingsState() when $default != null:
-return $default(_that.reminderTime,_that.currency,_that.deviceCurrency,_that.appVersion);case _:
+return $default(_that.reminderTime,_that.currency,_that.deviceCurrency,_that.appVersion,_that.notifications);case _:
   return orElse();
 
 }
@@ -192,10 +195,10 @@ return $default(_that.reminderTime,_that.currency,_that.deviceCurrency,_that.app
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ReminderTime reminderTime,  String? currency,  String deviceCurrency,  String? appVersion)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ReminderTime reminderTime,  String? currency,  String deviceCurrency,  String? appVersion,  NotificationAccess? notifications)  $default,) {final _that = this;
 switch (_that) {
 case _SettingsState():
-return $default(_that.reminderTime,_that.currency,_that.deviceCurrency,_that.appVersion);case _:
+return $default(_that.reminderTime,_that.currency,_that.deviceCurrency,_that.appVersion,_that.notifications);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -212,10 +215,10 @@ return $default(_that.reminderTime,_that.currency,_that.deviceCurrency,_that.app
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ReminderTime reminderTime,  String? currency,  String deviceCurrency,  String? appVersion)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ReminderTime reminderTime,  String? currency,  String deviceCurrency,  String? appVersion,  NotificationAccess? notifications)?  $default,) {final _that = this;
 switch (_that) {
 case _SettingsState() when $default != null:
-return $default(_that.reminderTime,_that.currency,_that.deviceCurrency,_that.appVersion);case _:
+return $default(_that.reminderTime,_that.currency,_that.deviceCurrency,_that.appVersion,_that.notifications);case _:
   return null;
 
 }
@@ -227,7 +230,7 @@ return $default(_that.reminderTime,_that.currency,_that.deviceCurrency,_that.app
 
 
 class _SettingsState extends SettingsState {
-  const _SettingsState({required this.reminderTime, required this.currency, required this.deviceCurrency, this.appVersion}): super._();
+  const _SettingsState({required this.reminderTime, required this.currency, required this.deviceCurrency, this.appVersion, this.notifications}): super._();
   
 
 @override final  ReminderTime reminderTime;
@@ -237,6 +240,9 @@ class _SettingsState extends SettingsState {
 @override final  String deviceCurrency;
 /// The installed version, or null while it loads (or if the platform can't tell).
 @override final  String? appVersion;
+/// Whether reminders can reach the user, or null while it loads (or if the platform
+/// can't tell).
+@override final  NotificationAccess? notifications;
 
 /// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
@@ -248,18 +254,18 @@ _$SettingsStateCopyWith<_SettingsState> get copyWith => __$SettingsStateCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SettingsState&&(identical(other.reminderTime, reminderTime) || other.reminderTime == reminderTime)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.deviceCurrency, deviceCurrency) || other.deviceCurrency == deviceCurrency)&&(identical(other.appVersion, appVersion) || other.appVersion == appVersion));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SettingsState&&(identical(other.reminderTime, reminderTime) || other.reminderTime == reminderTime)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.deviceCurrency, deviceCurrency) || other.deviceCurrency == deviceCurrency)&&(identical(other.appVersion, appVersion) || other.appVersion == appVersion)&&(identical(other.notifications, notifications) || other.notifications == notifications));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,reminderTime,currency,deviceCurrency,appVersion);
+    return Object.hash(runtimeType,reminderTime,currency,deviceCurrency,appVersion,notifications);
 }
 
 @override
 String toString() {
-    return 'SettingsState(reminderTime: $reminderTime, currency: $currency, deviceCurrency: $deviceCurrency, appVersion: $appVersion)';
+    return 'SettingsState(reminderTime: $reminderTime, currency: $currency, deviceCurrency: $deviceCurrency, appVersion: $appVersion, notifications: $notifications)';
 }
 
 
@@ -270,7 +276,7 @@ abstract mixin class _$SettingsStateCopyWith<$Res> implements $SettingsStateCopy
   factory _$SettingsStateCopyWith(_SettingsState value, $Res Function(_SettingsState) _then) = __$SettingsStateCopyWithImpl;
 @override @useResult
 $Res call({
- ReminderTime reminderTime, String? currency, String deviceCurrency, String? appVersion
+ ReminderTime reminderTime, String? currency, String deviceCurrency, String? appVersion, NotificationAccess? notifications
 });
 
 
@@ -287,13 +293,14 @@ class __$SettingsStateCopyWithImpl<$Res>
 
 /// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? reminderTime = null,Object? currency = freezed,Object? deviceCurrency = null,Object? appVersion = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? reminderTime = null,Object? currency = freezed,Object? deviceCurrency = null,Object? appVersion = freezed,Object? notifications = freezed,}) {
   return _then(_SettingsState(
 reminderTime: null == reminderTime ? _self.reminderTime : reminderTime // ignore: cast_nullable_to_non_nullable
 as ReminderTime,currency: freezed == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
 as String?,deviceCurrency: null == deviceCurrency ? _self.deviceCurrency : deviceCurrency // ignore: cast_nullable_to_non_nullable
 as String,appVersion: freezed == appVersion ? _self.appVersion : appVersion // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,notifications: freezed == notifications ? _self.notifications : notifications // ignore: cast_nullable_to_non_nullable
+as NotificationAccess?,
   ));
 }
 

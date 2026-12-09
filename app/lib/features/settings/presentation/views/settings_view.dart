@@ -3,14 +3,15 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/utils/money.dart';
+import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/domain/app_settings.dart';
 import 'package:renewly/features/settings/presentation/view_models/settings_view_model.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
 
 /// Settings tab (`s-settings`).
 ///
-/// Only what works offline is built: reminder time, default currency and About. The other
-/// rows of the wireframe are shown disabled until their issues land.
+/// Only what works offline is built: reminder time, notifications, default currency and
+/// About. The other rows of the wireframe are shown disabled until their issues land.
 class SettingsView extends ConsumerWidget {
   const new({super.key});
 
@@ -76,6 +77,29 @@ class _Settings extends ConsumerWidget {
           trailing: Text(MaterialLocalizations.of(context).formatTimeOfDay(time)),
           onTap: () => unawaited(pickTime()),
         ),
+        if (state.notifications case final access?)
+          ListTile(
+            leading: Icon(
+              access == NotificationAccess.denied
+                  ? Icons.notifications_off_outlined
+                  : Icons.notifications_outlined,
+            ),
+            title: Text(l10n.settingsNotifications),
+            subtitle: Text(switch (access) {
+              NotificationAccess.granted => l10n.settingsNotificationsOnHint,
+              NotificationAccess.denied => l10n.settingsNotificationsOffHint,
+              NotificationAccess.notAsked => l10n.settingsNotificationsNotAskedHint,
+            }),
+            trailing: Text(
+              access == NotificationAccess.granted
+                  ? l10n.settingsNotificationsOn
+                  : l10n.settingsNotificationsOff,
+            ),
+            // Once allowed, only the system settings can turn them off; nothing to do here.
+            onTap: access == NotificationAccess.granted
+                ? null
+                : () => unawaited(viewModel.turnOnNotifications()),
+          ),
         ListTile(
           leading: const Icon(Icons.description_outlined),
           title: Text(l10n.settingsDocumentReminders),

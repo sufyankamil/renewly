@@ -11,6 +11,9 @@ abstract class HomeState with _$HomeState {
     @Default([]) List<DueItem> thisWeek,
     @Default([]) List<DueItem> thisMonth,
     @Default([]) List<DueItem> later,
+
+    /// The user said no to notifications and has something to be reminded about.
+    @Default(false) bool notificationsOff,
   }) = _HomeState;
 
   const new _();

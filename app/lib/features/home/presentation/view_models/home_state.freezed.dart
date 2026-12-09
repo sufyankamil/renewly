@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$HomeState {
 
- List<DueItem> get overdue; List<DueItem> get thisWeek; List<DueItem> get thisMonth; List<DueItem> get later;
+ List<DueItem> get overdue; List<DueItem> get thisWeek; List<DueItem> get thisMonth; List<DueItem> get later;/// The user said no to notifications and has something to be reminded about.
+ bool get notificationsOff;
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +28,20 @@ $HomeStateCopyWith<HomeState> get copyWith => _$HomeStateCopyWithImpl<HomeState>
 @override
 bool operator ==(Object other) {
   final _this = this as HomeState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeState&&const DeepCollectionEquality().equals(other.overdue, _this.overdue)&&const DeepCollectionEquality().equals(other.thisWeek, _this.thisWeek)&&const DeepCollectionEquality().equals(other.thisMonth, _this.thisMonth)&&const DeepCollectionEquality().equals(other.later, _this.later));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeState&&const DeepCollectionEquality().equals(other.overdue, _this.overdue)&&const DeepCollectionEquality().equals(other.thisWeek, _this.thisWeek)&&const DeepCollectionEquality().equals(other.thisMonth, _this.thisMonth)&&const DeepCollectionEquality().equals(other.later, _this.later)&&(identical(other.notificationsOff, _this.notificationsOff) || other.notificationsOff == _this.notificationsOff));
 }
 
 
 @override
 int get hashCode {
   final _this = this as HomeState;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.overdue),const DeepCollectionEquality().hash(_this.thisWeek),const DeepCollectionEquality().hash(_this.thisMonth),const DeepCollectionEquality().hash(_this.later));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.overdue),const DeepCollectionEquality().hash(_this.thisWeek),const DeepCollectionEquality().hash(_this.thisMonth),const DeepCollectionEquality().hash(_this.later),_this.notificationsOff);
 }
 
 @override
 String toString() {
   final _this = this as HomeState;
-  return 'HomeState(overdue: ${_this.overdue}, thisWeek: ${_this.thisWeek}, thisMonth: ${_this.thisMonth}, later: ${_this.later})';
+  return 'HomeState(overdue: ${_this.overdue}, thisWeek: ${_this.thisWeek}, thisMonth: ${_this.thisMonth}, later: ${_this.later}, notificationsOff: ${_this.notificationsOff})';
 }
 
 
@@ -51,7 +52,7 @@ abstract mixin class $HomeStateCopyWith<$Res>  {
   factory $HomeStateCopyWith(HomeState value, $Res Function(HomeState) _then) = _$HomeStateCopyWithImpl;
 @useResult
 $Res call({
- List<DueItem> overdue, List<DueItem> thisWeek, List<DueItem> thisMonth, List<DueItem> later
+ List<DueItem> overdue, List<DueItem> thisWeek, List<DueItem> thisMonth, List<DueItem> later, bool notificationsOff
 });
 
 
@@ -68,13 +69,14 @@ class _$HomeStateCopyWithImpl<$Res>
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? overdue = null,Object? thisWeek = null,Object? thisMonth = null,Object? later = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? overdue = null,Object? thisWeek = null,Object? thisMonth = null,Object? later = null,Object? notificationsOff = null,}) {
   return _then(HomeState(
 overdue: null == overdue ? _self.overdue : overdue // ignore: cast_nullable_to_non_nullable
 as List<DueItem>,thisWeek: null == thisWeek ? _self.thisWeek : thisWeek // ignore: cast_nullable_to_non_nullable
 as List<DueItem>,thisMonth: null == thisMonth ? _self.thisMonth : thisMonth // ignore: cast_nullable_to_non_nullable
 as List<DueItem>,later: null == later ? _self.later : later // ignore: cast_nullable_to_non_nullable
-as List<DueItem>,
+as List<DueItem>,notificationsOff: null == notificationsOff ? _self.notificationsOff : notificationsOff // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -159,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<DueItem> overdue,  List<DueItem> thisWeek,  List<DueItem> thisMonth,  List<DueItem> later)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<DueItem> overdue,  List<DueItem> thisWeek,  List<DueItem> thisMonth,  List<DueItem> later,  bool notificationsOff)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HomeState() when $default != null:
-return $default(_that.overdue,_that.thisWeek,_that.thisMonth,_that.later);case _:
+return $default(_that.overdue,_that.thisWeek,_that.thisMonth,_that.later,_that.notificationsOff);case _:
   return orElse();
 
 }
@@ -180,10 +182,10 @@ return $default(_that.overdue,_that.thisWeek,_that.thisMonth,_that.later);case _
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<DueItem> overdue,  List<DueItem> thisWeek,  List<DueItem> thisMonth,  List<DueItem> later)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<DueItem> overdue,  List<DueItem> thisWeek,  List<DueItem> thisMonth,  List<DueItem> later,  bool notificationsOff)  $default,) {final _that = this;
 switch (_that) {
 case _HomeState():
-return $default(_that.overdue,_that.thisWeek,_that.thisMonth,_that.later);case _:
+return $default(_that.overdue,_that.thisWeek,_that.thisMonth,_that.later,_that.notificationsOff);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +202,10 @@ return $default(_that.overdue,_that.thisWeek,_that.thisMonth,_that.later);case _
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<DueItem> overdue,  List<DueItem> thisWeek,  List<DueItem> thisMonth,  List<DueItem> later)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<DueItem> overdue,  List<DueItem> thisWeek,  List<DueItem> thisMonth,  List<DueItem> later,  bool notificationsOff)?  $default,) {final _that = this;
 switch (_that) {
 case _HomeState() when $default != null:
-return $default(_that.overdue,_that.thisWeek,_that.thisMonth,_that.later);case _:
+return $default(_that.overdue,_that.thisWeek,_that.thisMonth,_that.later,_that.notificationsOff);case _:
   return null;
 
 }
@@ -215,7 +217,7 @@ return $default(_that.overdue,_that.thisWeek,_that.thisMonth,_that.later);case _
 
 
 class _HomeState extends HomeState {
-  const _HomeState({ List<DueItem> overdue = const [],  List<DueItem> thisWeek = const [],  List<DueItem> thisMonth = const [],  List<DueItem> later = const []}): _overdue = overdue,_thisWeek = thisWeek,_thisMonth = thisMonth,_later = later,super._();
+  const _HomeState({ List<DueItem> overdue = const [],  List<DueItem> thisWeek = const [],  List<DueItem> thisMonth = const [],  List<DueItem> later = const [], this.notificationsOff = false}): _overdue = overdue,_thisWeek = thisWeek,_thisMonth = thisMonth,_later = later,super._();
   
 
  final  List<DueItem> _overdue;
@@ -246,6 +248,8 @@ class _HomeState extends HomeState {
   return EqualUnmodifiableListView(_later);
 }
 
+/// The user said no to notifications and has something to be reminded about.
+@override@JsonKey() final  bool notificationsOff;
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
@@ -257,18 +261,18 @@ _$HomeStateCopyWith<_HomeState> get copyWith => __$HomeStateCopyWithImpl<_HomeSt
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeState&&const DeepCollectionEquality().equals(other.overdue, _overdue)&&const DeepCollectionEquality().equals(other.thisWeek, _thisWeek)&&const DeepCollectionEquality().equals(other.thisMonth, _thisMonth)&&const DeepCollectionEquality().equals(other.later, _later));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeState&&const DeepCollectionEquality().equals(other.overdue, _overdue)&&const DeepCollectionEquality().equals(other.thisWeek, _thisWeek)&&const DeepCollectionEquality().equals(other.thisMonth, _thisMonth)&&const DeepCollectionEquality().equals(other.later, _later)&&(identical(other.notificationsOff, notificationsOff) || other.notificationsOff == notificationsOff));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_overdue),const DeepCollectionEquality().hash(_thisWeek),const DeepCollectionEquality().hash(_thisMonth),const DeepCollectionEquality().hash(_later));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_overdue),const DeepCollectionEquality().hash(_thisWeek),const DeepCollectionEquality().hash(_thisMonth),const DeepCollectionEquality().hash(_later),notificationsOff);
 }
 
 @override
 String toString() {
-    return 'HomeState(overdue: $overdue, thisWeek: $thisWeek, thisMonth: $thisMonth, later: $later)';
+    return 'HomeState(overdue: $overdue, thisWeek: $thisWeek, thisMonth: $thisMonth, later: $later, notificationsOff: $notificationsOff)';
 }
 
 
@@ -279,7 +283,7 @@ abstract mixin class _$HomeStateCopyWith<$Res> implements $HomeStateCopyWith<$Re
   factory _$HomeStateCopyWith(_HomeState value, $Res Function(_HomeState) _then) = __$HomeStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<DueItem> overdue, List<DueItem> thisWeek, List<DueItem> thisMonth, List<DueItem> later
+ List<DueItem> overdue, List<DueItem> thisWeek, List<DueItem> thisMonth, List<DueItem> later, bool notificationsOff
 });
 
 
@@ -296,13 +300,14 @@ class __$HomeStateCopyWithImpl<$Res>
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? overdue = null,Object? thisWeek = null,Object? thisMonth = null,Object? later = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? overdue = null,Object? thisWeek = null,Object? thisMonth = null,Object? later = null,Object? notificationsOff = null,}) {
   return _then(_HomeState(
 overdue: null == overdue ? _self._overdue : overdue // ignore: cast_nullable_to_non_nullable
 as List<DueItem>,thisWeek: null == thisWeek ? _self._thisWeek : thisWeek // ignore: cast_nullable_to_non_nullable
 as List<DueItem>,thisMonth: null == thisMonth ? _self._thisMonth : thisMonth // ignore: cast_nullable_to_non_nullable
 as List<DueItem>,later: null == later ? _self._later : later // ignore: cast_nullable_to_non_nullable
-as List<DueItem>,
+as List<DueItem>,notificationsOff: null == notificationsOff ? _self.notificationsOff : notificationsOff // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

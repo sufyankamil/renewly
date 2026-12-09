@@ -6,21 +6,29 @@ import 'package:renewly/features/home/data/drift_due_item_repository.dart';
 import 'package:renewly/features/home/domain/due_item.dart';
 import 'package:renewly/features/home/domain/due_item_repository.dart';
 import 'package:renewly/features/home/presentation/view_models/home_view_model.dart';
+import 'package:renewly/features/reminders/data/notification_access.dart';
+import 'package:renewly/features/reminders/domain/notification_permission.dart';
 
 import '../../../../helpers/due_items.dart';
+import '../../../../helpers/notifications.dart';
 
 class _MockDueItemRepository extends Mock implements DueItemRepository;
 
 void main() {
   late _MockDueItemRepository repository;
+  late FakeNotificationPermission permission;
 
-  setUp(() => repository = _MockDueItemRepository());
+  setUp(() {
+    repository = _MockDueItemRepository();
+    permission = FakeNotificationPermission();
+  });
 
   ProviderContainer createContainer({bool retry = true}) {
     return ProviderContainer.test(
         overrides: [
           dueItemRepositoryProvider.overrideWithValue(repository),
           todayProvider.overrideWithValue(testToday),
+          notificationPermissionProvider.overrideWithValue(permission),
         ],
         // Riverpod 3 retries failing providers by default; turn that off to observe errors.
         retry: retry ? null : (_, _) => null,
@@ -66,5 +74,45 @@ void main() {
     final container = createContainer(retry: false);
 
     await expectLater(container.read(homeViewModelProvider.future), throwsStateError);
+  });
+
+  group('notifications off', () {
+    Future<bool> notificationsOff(ProviderContainer container) async {
+      await container.read(notificationAccessProvider.future);
+      return (await container.read(homeViewModelProvider.future)).notificationsOff;
+    }
+
+    test('when denied and there is something to be reminded about', () async {
+      permission.access = NotificationAccess.denied;
+      stubItems([dueItem('Netflix', inDays: 3)]);
+
+      expect(await notificationsOff(createContainer()), isTrue);
+    });
+
+    test('not when there is nothing to be reminded about', () async {
+      permission.access = NotificationAccess.denied;
+      stubItems([]);
+
+      expect(await notificationsOff(createContainer()), isFalse);
+    });
+
+    test('not before the user has been asked, nor once allowed', () async {
+      stubItems([dueItem('Netflix', inDays: 3)]);
+      for (final access in [NotificationAccess.notAsked, NotificationAccess.granted]) {
+        permission.access = access;
+        expect(await notificationsOff(createContainer()), isFalse, reason: '$access');
+      }
+    });
+
+    test('turnOnNotifications opens the system settings after a no', () async {
+      permission.access = NotificationAccess.denied;
+      stubItems([dueItem('Netflix', inDays: 3)]);
+      final container = createContainer();
+      await notificationsOff(container);
+
+      await container.read(homeViewModelProvider.notifier).turnOnNotifications();
+
+      expect(permission.settingsOpened, 1);
+    });
   });
 }

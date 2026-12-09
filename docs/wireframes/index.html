@@ -145,6 +145,7 @@
           <li>3 swipeable slides: <em>Track</em> · <em>Get reminded</em> · <em>Private by default</em>.</li>
           <li>"Get started" goes straight to Home, with no account.</li>
           <li>Notification permission is asked after the first item is saved, not here.</li>
+          <li>Built so far (#46): first launch only; "Get started" is remembered on the device. "I already have an account" is left out until sign-in (<code>s-auth</code>) exists.</li>
         </ul></div>
       </div>
 
@@ -207,6 +208,7 @@
           <li>Groups: <strong>Overdue · This week · This month · Later</strong>, sorted by date.</li>
           <li>Swipe an item: <em>Mark renewed</em> / <em>Snooze</em>.</li>
           <li>Empty state: "Add your first item" pointing at +.</li>
+          <li>If the user said no to notifications and something is due, a "Reminders are off" card sits at the top with <em>Turn on</em>, which opens the system settings (#46).</li>
         </ul></div>
       </div>
 
@@ -523,7 +525,7 @@
         <div class="notes"><ul>
           <li>Android shows "Back up to Google Drive" instead.</li>
           <li>Also (below the fold): Reminder time (default 9:00 AM), Currency, Export data, Delete account, About.</li>
-          <li>Built so far (#40): the last bottom tab, after Vault. Reminder time reschedules every reminder. Default currency for new subscriptions follows the device's region until the user picks one ("Follow my region" goes back). About shows the app version and that documents stay on the device. Account, backup, document and subscription reminder defaults, export, app lock, family sharing and plan are shown disabled with "Coming soon".</li>
+          <li>Built so far (#40): the last bottom tab, after Vault. Reminder time reschedules every reminder. A Notifications row (#46) under it says On or Off; when Off it asks once, or opens the system settings after a no. Default currency for new subscriptions follows the device's region until the user picks one ("Follow my region" goes back). About shows the app version and that documents stay on the device. Account, backup, document and subscription reminder defaults, export, app lock, family sharing and plan are shown disabled with "Coming soon".</li>
           <li>Plan limits are placeholders until pricing is decided.</li>
         </ul></div>
       </div>

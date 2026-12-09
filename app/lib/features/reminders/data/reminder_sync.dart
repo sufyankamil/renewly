@@ -4,6 +4,7 @@ import 'package:renewly/core/services/clock.dart';
 import 'package:renewly/features/items/data/drift_item_repository.dart';
 import 'package:renewly/features/items/domain/item.dart';
 import 'package:renewly/features/reminders/data/local_notification_scheduler.dart';
+import 'package:renewly/features/reminders/data/notification_access.dart';
 import 'package:renewly/features/reminders/domain/reminder_planner.dart';
 import 'package:renewly/features/reminders/domain/reminder_scheduler.dart';
 import 'package:renewly/features/settings/data/drift_settings_repository.dart';
@@ -16,7 +17,9 @@ part 'reminder_sync.g.dart';
 
 /// The notification scheduler. Override in tests.
 @Riverpod(keepAlive: true)
-ReminderScheduler reminderScheduler(Ref ref) => LocalNotificationScheduler();
+ReminderScheduler reminderScheduler(Ref ref) => LocalNotificationScheduler(
+  askPermission: () => ref.read(notificationAccessProvider.notifier).askIfNeverAsked(),
+);
 
 /// Keeps scheduled reminders in step with the data (AGENTS.md §5).
 ///

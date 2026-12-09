@@ -6,20 +6,30 @@ import 'package:renewly/core/services/clock.dart';
 import 'package:renewly/features/home/data/drift_due_item_repository.dart';
 import 'package:renewly/features/home/domain/due_item.dart';
 import 'package:renewly/features/home/presentation/views/home_view.dart';
+import 'package:renewly/features/reminders/data/notification_access.dart';
+import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/subscriptions/data/drift_subscription_repository.dart';
 import 'package:renewly/features/subscriptions/domain/subscription.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
 
 import '../../../../helpers/database.dart';
 import '../../../../helpers/due_items.dart';
+import '../../../../helpers/notifications.dart';
 
 void main() {
-  Future<void> pumpHome(WidgetTester tester, List<DueItem> items) async {
+  Future<void> pumpHome(
+    WidgetTester tester,
+    List<DueItem> items, {
+    FakeNotificationPermission? permission,
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           dueItemRepositoryProvider.overrideWithValue(FakeDueItemRepository(items)),
           todayProvider.overrideWithValue(testToday),
+          notificationPermissionProvider.overrideWithValue(
+            permission ?? FakeNotificationPermission(),
+          ),
         ],
         child: const MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -86,5 +96,23 @@ void main() {
 
     expect(find.text('Netflix'), findsOneWidget);
     expect(find.text('In 3 days'), findsOneWidget);
+  });
+
+  testWidgets('says reminders are off when notifications were denied, and Turn on opens '
+      'the system settings', (tester) async {
+    final permission = FakeNotificationPermission(NotificationAccess.denied);
+    await pumpHome(tester, [dueItem('Netflix', inDays: 3)], permission: permission);
+
+    expect(find.text('Reminders are off'), findsOneWidget);
+    await tester.tap(find.text('Turn on'));
+    await tester.pumpAndSettle();
+
+    expect(permission.settingsOpened, 1);
+  });
+
+  testWidgets('no card while notifications are allowed', (tester) async {
+    await pumpHome(tester, [dueItem('Netflix', inDays: 3)]);
+
+    expect(find.text('Reminders are off'), findsNothing);
   });
 }

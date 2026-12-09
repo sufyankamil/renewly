@@ -164,6 +164,108 @@ abstract class AppLocalizations {
   /// **'Coming soon'**
   String get comingSoon;
 
+  /// Onboarding slide 1 title (s-onboard).
+  ///
+  /// In en, this message translates to:
+  /// **'Never miss a renewal again'**
+  String get onboardingTrackTitle;
+
+  /// Onboarding slide 1 text.
+  ///
+  /// In en, this message translates to:
+  /// **'Passports, insurance, warranties and subscriptions, all in one place.'**
+  String get onboardingTrackBody;
+
+  /// Onboarding slide 2 title.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminded in good time'**
+  String get onboardingRemindTitle;
+
+  /// Onboarding slide 2 text.
+  ///
+  /// In en, this message translates to:
+  /// **'We remind you before anything expires or renews, so there\'s time to act.'**
+  String get onboardingRemindBody;
+
+  /// Onboarding slide 3 title.
+  ///
+  /// In en, this message translates to:
+  /// **'Private by default'**
+  String get onboardingPrivateTitle;
+
+  /// Onboarding slide 3 text.
+  ///
+  /// In en, this message translates to:
+  /// **'No account needed. Your documents stay on this device.'**
+  String get onboardingPrivateBody;
+
+  /// Button that leaves onboarding and opens Home, with no account.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get onboardingGetStarted;
+
+  /// Home card title when notifications are not allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders are off'**
+  String get notificationsOffTitle;
+
+  /// Home card text when notifications are not allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications so Renewly can remind you before things expire or renew.'**
+  String get notificationsOffMessage;
+
+  /// Button on the Home card that turns notifications on.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get notificationsTurnOn;
+
+  /// Settings row: whether reminders can show as notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get settingsNotifications;
+
+  /// Settings notifications row value when allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get settingsNotificationsOn;
+
+  /// Settings notifications row value when not allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsNotificationsOff;
+
+  /// Settings notifications row hint when allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders show as notifications'**
+  String get settingsNotificationsOnHint;
+
+  /// Settings notifications row hint after the user said no.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to turn on in your phone\'s settings'**
+  String get settingsNotificationsOffHint;
+
+  /// Settings notifications row hint before the user has been asked.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to allow reminders as notifications'**
+  String get settingsNotificationsNotAskedHint;
+
+  /// Screen-reader label for the onboarding page dots.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide {index} of {count}'**
+  String onboardingSlideLabel(int index, int count);
+
   /// Bottom navigation tab (last).
   ///
   /// In en, this message translates to:

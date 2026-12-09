@@ -5,17 +5,24 @@ import 'package:renewly/core/database/app_database.dart';
 import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/core/services/app_info.dart';
 import 'package:renewly/core/services/locale_currency.dart';
+import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/data/drift_settings_repository.dart';
 import 'package:renewly/features/settings/domain/app_settings.dart';
 
 import '../../../../helpers/database.dart';
+import '../../../../helpers/notifications.dart';
 import '../../../../helpers/router_app.dart';
 
 void main() {
-  Future<AppDatabase> pumpSettings(WidgetTester tester, {AppDatabase? database}) => pumpRouterApp(
+  Future<AppDatabase> pumpSettings(
+    WidgetTester tester, {
+    AppDatabase? database,
+    FakeNotificationPermission? permission,
+  }) => pumpRouterApp(
     tester,
     location: AppRoutes.settings,
     database: database,
+    notificationPermission: permission,
     overrides: [
       deviceCurrencyProvider.overrideWithValue('AED'),
       appVersionProvider.overrideWithValue(const AsyncData('1.0.0 (1)')),
@@ -58,6 +65,8 @@ void main() {
   testWidgets('picking a currency saves it, and "Follow my region" clears it', (tester) async {
     final db = await pumpSettings(tester);
 
+    await tester.ensureVisible(find.text('Default currency'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Default currency'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ListTile, 'EUR'));
@@ -105,5 +114,35 @@ void main() {
 
     expect(find.text('6:45 AM'), findsOneWidget);
     expect(find.text('GBP'), findsOneWidget);
+  });
+
+  testWidgets('notifications on: the row says so and does nothing on tap', (tester) async {
+    await pumpSettings(tester);
+
+    final tile = tester.widget<ListTile>(find.widgetWithText(ListTile, 'Notifications'));
+    expect(find.text('On'), findsOneWidget);
+    expect(tile.onTap, isNull);
+  });
+
+  testWidgets('notifications off: tapping the row opens the system settings', (tester) async {
+    final permission = FakeNotificationPermission(NotificationAccess.denied);
+    await pumpSettings(tester, permission: permission);
+
+    expect(find.text('Off'), findsOneWidget);
+    await tester.tap(find.text('Notifications'));
+    await tester.pumpAndSettle();
+
+    expect(permission.settingsOpened, 1);
+  });
+
+  testWidgets('never asked: tapping the row shows the system prompt', (tester) async {
+    final permission = FakeNotificationPermission(NotificationAccess.notAsked);
+    await pumpSettings(tester, permission: permission);
+
+    await tester.tap(find.text('Notifications'));
+    await settleDatabase(tester);
+
+    expect(permission.requests, 1);
+    expect(find.text('On'), findsOneWidget);
   });
 }

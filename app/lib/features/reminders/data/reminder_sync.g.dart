@@ -52,7 +52,7 @@ final class ReminderSchedulerProvider
   }
 }
 
-String _$reminderSchedulerHash() => r'be7571a0b5f5b383c0752ec8bf9d7a94d39bce9c';
+String _$reminderSchedulerHash() => r'046b77873f3b6dad62a979373971d0a4364637a8';
 
 /// Keeps scheduled reminders in step with the data (AGENTS.md §5).
 ///

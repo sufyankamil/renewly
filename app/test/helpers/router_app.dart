@@ -6,18 +6,23 @@ import 'package:renewly/core/database/app_database.dart';
 import 'package:renewly/core/router/app_router.dart';
 import 'package:renewly/core/services/clock.dart';
 import 'package:renewly/core/services/locale_currency.dart';
+import 'package:renewly/features/reminders/data/notification_access.dart';
+import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
 
 import 'database.dart';
 import 'due_items.dart';
+import 'notifications.dart';
 
 /// Pumps the real route table at [location], backed by a fresh in-memory database.
-/// Pass [database] to start with saved data. Returns the database so tests can inspect what
-/// was saved.
+/// Pass [database] to start with saved data, and [notificationPermission] to control what
+/// the notification permission reports (allowed by default). Returns the database so tests
+/// can inspect what was saved.
 Future<AppDatabase> pumpRouterApp(
   WidgetTester tester, {
   String location = '/',
   AppDatabase? database,
+  NotificationPermission? notificationPermission,
   List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
@@ -35,6 +40,9 @@ Future<AppDatabase> pumpRouterApp(
         appDatabaseProvider.overrideWithValue(db),
         todayProvider.overrideWithValue(testToday),
         defaultCurrencyProvider.overrideWithValue('AED'),
+        notificationPermissionProvider.overrideWithValue(
+          notificationPermission ?? FakeNotificationPermission(),
+        ),
         ...overrides,
       ],
       child: MaterialApp.router(

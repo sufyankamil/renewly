@@ -5,21 +5,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:renewly/core/services/app_info.dart';
 import 'package:renewly/core/services/locale_currency.dart';
+import 'package:renewly/features/reminders/data/notification_access.dart';
+import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/data/drift_settings_repository.dart';
 import 'package:renewly/features/settings/domain/app_settings.dart';
 import 'package:renewly/features/settings/domain/settings_repository.dart';
 import 'package:renewly/features/settings/presentation/view_models/settings_view_model.dart';
+
+import '../../../../helpers/notifications.dart';
 
 class _MockSettingsRepository extends Mock implements SettingsRepository;
 
 void main() {
   late _MockSettingsRepository repository;
   late StreamController<AppSettings> settings;
+  late FakeNotificationPermission permission;
 
   setUpAll(() => registerFallbackValue(ReminderTime.standard));
 
   setUp(() {
     repository = _MockSettingsRepository();
+    permission = FakeNotificationPermission();
     settings = StreamController<AppSettings>.broadcast();
     when(() => repository.watch()).thenAnswer((_) => settings.stream);
     when(() => repository.setReminderTime(any())).thenAnswer((_) async {});
@@ -28,14 +34,18 @@ void main() {
 
   tearDown(() => settings.close());
 
-  ProviderContainer create() {
+  // Waits for the notification state, so the ViewModel has settled before settings arrive.
+  Future<ProviderContainer> create() async {
     final container = ProviderContainer.test(
       overrides: [
         settingsRepositoryProvider.overrideWithValue(repository),
         deviceCurrencyProvider.overrideWithValue('AED'),
         appVersionProvider.overrideWithValue(const AsyncData('1.2.3 (4)')),
+        notificationPermissionProvider.overrideWithValue(permission),
       ],
     )..listen(settingsViewModelProvider, (_, _) {});
+    await container.read(notificationAccessProvider.future);
+    await pumpEventQueue();
     return container;
   }
 
@@ -46,7 +56,7 @@ void main() {
   }
 
   test('shows the saved settings, the device currency and the version', () async {
-    final container = create();
+    final container = await create();
 
     final state = await next(
       container,
@@ -60,13 +70,14 @@ void main() {
         currency: 'EUR',
         deviceCurrency: 'AED',
         appVersion: '1.2.3 (4)',
+        notifications: NotificationAccess.granted,
       ),
     );
     expect(state.effectiveCurrency, 'EUR');
   });
 
   test('without a picked currency, new subscriptions use the device one', () async {
-    final state = await next(create(), const AppSettings());
+    final state = await next(await create(), const AppSettings());
 
     expect(state.currency, isNull);
     expect(state.effectiveCurrency, 'AED');
@@ -74,7 +85,7 @@ void main() {
   });
 
   test('changes are saved through the repository', () async {
-    final container = create();
+    final container = await create();
     final viewModel = container.read(settingsViewModelProvider.notifier);
 
     expect(await viewModel.setReminderTime(const ReminderTime(20, 15)), isTrue);
@@ -88,13 +99,13 @@ void main() {
 
   test('a failed save is reported', () async {
     when(() => repository.setCurrency(any())).thenThrow(Exception('disk full'));
-    final viewModel = create().read(settingsViewModelProvider.notifier);
+    final viewModel = (await create()).read(settingsViewModelProvider.notifier);
 
     expect(await viewModel.setCurrency('GBP'), isFalse);
   });
 
   test('a load error is exposed', () async {
-    final container = create();
+    final container = await create();
     settings.addError(Exception('broken'));
     await pumpEventQueue();
 
@@ -117,5 +128,17 @@ void main() {
     settings.add(const AppSettings());
     await pumpEventQueue();
     expect(container.read(defaultCurrencyProvider), 'AED');
+  });
+
+  test('shows whether notifications are on, and turning them on asks the first time', () async {
+    permission.access = NotificationAccess.notAsked;
+    final container = await create();
+    expect((await next(container, const AppSettings())).notifications, NotificationAccess.notAsked);
+
+    await container.read(settingsViewModelProvider.notifier).turnOnNotifications();
+    await pumpEventQueue();
+
+    expect(permission.requests, 1);
+    expect((await next(container, const AppSettings())).notifications, NotificationAccess.granted);
   });
 }

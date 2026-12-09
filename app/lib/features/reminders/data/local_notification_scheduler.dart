@@ -10,13 +10,18 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 /// Schedules reminders as local notifications on iOS and Android.
+///
+/// Notification permission is asked through [askPermission] the first time there is
+/// something to remind about, never at launch.
 class LocalNotificationScheduler implements ReminderScheduler {
-  new([FlutterLocalNotificationsPlugin? plugin])
+  new({required this.askPermission, FlutterLocalNotificationsPlugin? plugin})
     : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+
+  /// Shows the system prompt if it has never been shown on this device.
+  final Future<void> Function() askPermission;
 
   final FlutterLocalNotificationsPlugin _plugin;
   Future<void>? _initialized;
-  bool _askedPermission = false;
 
   static const _channelId = 'reminders';
 
@@ -29,9 +34,10 @@ class LocalNotificationScheduler implements ReminderScheduler {
     await _plugin.cancelAllPendingNotifications();
     if (reminders.isEmpty) return;
 
-    if (!_askedPermission) {
-      _askedPermission = true;
-      await _requestPermission();
+    try {
+      await askPermission();
+    } on Object {
+      // Schedule anyway: if notifications are allowed later, the reminders are already there.
     }
 
     final l10n = _localizations();
@@ -81,15 +87,6 @@ class LocalNotificationScheduler implements ReminderScheduler {
     } on Object {
       // Unknown zone name: keep the previous location (UTC at first).
     }
-  }
-
-  Future<void> _requestPermission() async {
-    await _plugin
-        .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()
-        ?.requestPermissions(alert: true, sound: true, badge: true);
-    await _plugin
-        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
-        ?.requestNotificationsPermission();
   }
 
   static AppLocalizations _localizations() {

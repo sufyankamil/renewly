@@ -1,6 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:renewly/core/services/app_info.dart';
 import 'package:renewly/core/services/locale_currency.dart';
+import 'package:renewly/features/reminders/data/notification_access.dart';
+import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/data/drift_settings_repository.dart';
 import 'package:renewly/features/settings/domain/app_settings.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -22,6 +24,10 @@ abstract class SettingsState with _$SettingsState {
 
     /// The installed version, or null while it loads (or if the platform can't tell).
     String? appVersion,
+
+    /// Whether reminders can reach the user, or null while it loads (or if the platform
+    /// can't tell).
+    NotificationAccess? notifications,
   }) = _SettingsState;
 
   const new _();
@@ -42,6 +48,7 @@ class SettingsViewModel extends _$SettingsViewModel {
   Stream<SettingsState> build() {
     final deviceCurrency = ref.watch(deviceCurrencyProvider);
     final appVersion = ref.watch(appVersionProvider).value;
+    final notifications = ref.watch(notificationAccessProvider).value;
     return ref
         .watch(settingsRepositoryProvider)
         .watch()
@@ -51,6 +58,7 @@ class SettingsViewModel extends _$SettingsViewModel {
             currency: settings.currency,
             deviceCurrency: deviceCurrency,
             appVersion: appVersion,
+            notifications: notifications,
           ),
         );
   }
@@ -63,6 +71,9 @@ class SettingsViewModel extends _$SettingsViewModel {
   /// couldn't be saved.
   Future<bool> setCurrency(String? currency) =>
       _guard(() => ref.read(settingsRepositoryProvider).setCurrency(currency));
+
+  /// Asks for notifications the first time, or opens the system settings after that.
+  Future<void> turnOnNotifications() => ref.read(notificationAccessProvider.notifier).turnOn();
 
   static Future<bool> _guard(Future<void> Function() write) async {
     try {

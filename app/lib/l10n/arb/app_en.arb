@@ -47,6 +47,78 @@
   "@comingSoon": {
     "description": "Subtitle on an add option that isn't available yet."
   },
+  "onboardingTrackTitle": "Never miss a renewal again",
+  "@onboardingTrackTitle": {
+    "description": "Onboarding slide 1 title (s-onboard)."
+  },
+  "onboardingTrackBody": "Passports, insurance, warranties and subscriptions, all in one place.",
+  "@onboardingTrackBody": {
+    "description": "Onboarding slide 1 text."
+  },
+  "onboardingRemindTitle": "Reminded in good time",
+  "@onboardingRemindTitle": {
+    "description": "Onboarding slide 2 title."
+  },
+  "onboardingRemindBody": "We remind you before anything expires or renews, so there's time to act.",
+  "@onboardingRemindBody": {
+    "description": "Onboarding slide 2 text."
+  },
+  "onboardingPrivateTitle": "Private by default",
+  "@onboardingPrivateTitle": {
+    "description": "Onboarding slide 3 title."
+  },
+  "onboardingPrivateBody": "No account needed. Your documents stay on this device.",
+  "@onboardingPrivateBody": {
+    "description": "Onboarding slide 3 text."
+  },
+  "onboardingGetStarted": "Get started",
+  "@onboardingGetStarted": {
+    "description": "Button that leaves onboarding and opens Home, with no account."
+  },
+  "notificationsOffTitle": "Reminders are off",
+  "@notificationsOffTitle": {
+    "description": "Home card title when notifications are not allowed."
+  },
+  "notificationsOffMessage": "Turn on notifications so Renewly can remind you before things expire or renew.",
+  "@notificationsOffMessage": {
+    "description": "Home card text when notifications are not allowed."
+  },
+  "notificationsTurnOn": "Turn on",
+  "@notificationsTurnOn": {
+    "description": "Button on the Home card that turns notifications on."
+  },
+  "settingsNotifications": "Notifications",
+  "@settingsNotifications": {
+    "description": "Settings row: whether reminders can show as notifications."
+  },
+  "settingsNotificationsOn": "On",
+  "@settingsNotificationsOn": {
+    "description": "Settings notifications row value when allowed."
+  },
+  "settingsNotificationsOff": "Off",
+  "@settingsNotificationsOff": {
+    "description": "Settings notifications row value when not allowed."
+  },
+  "settingsNotificationsOnHint": "Reminders show as notifications",
+  "@settingsNotificationsOnHint": {
+    "description": "Settings notifications row hint when allowed."
+  },
+  "settingsNotificationsOffHint": "Tap to turn on in your phone's settings",
+  "@settingsNotificationsOffHint": {
+    "description": "Settings notifications row hint after the user said no."
+  },
+  "settingsNotificationsNotAskedHint": "Tap to allow reminders as notifications",
+  "@settingsNotificationsNotAskedHint": {
+    "description": "Settings notifications row hint before the user has been asked."
+  },
+  "onboardingSlideLabel": "Slide {index} of {count}",
+  "@onboardingSlideLabel": {
+    "description": "Screen-reader label for the onboarding page dots.",
+    "placeholders": {
+      "index": {"type": "int"},
+      "count": {"type": "int"}
+    }
+  },
   "navSettings": "Settings",
   "@navSettings": {
     "description": "Bottom navigation tab (last)."
