@@ -1,7 +1,7 @@
 # Renewly — MVP wireframes
 
 Low-fidelity wireframes for the Renewly MVP ([issue #1](https://github.com/sufyankamil/renewly/issues/1)).
-They define **screens, content and navigation**. Visual design (colours, type, branding) comes later.
+They define **screens, content and navigation**. The visual design (light theme "Fresh & calm", [#49](https://github.com/sufyankamil/renewly/issues/49)) lives in `app/lib/core/theme/`; see [`docs/architecture.md`](../architecture.md#visual-design).
 
 **Open the clickable version:** [`index.html`](index.html). Open it in any browser and click an outlined element to jump to the screen it leads to.
 

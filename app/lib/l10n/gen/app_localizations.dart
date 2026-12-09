@@ -140,6 +140,78 @@ abstract class AppLocalizations {
   /// **'Something went wrong loading your items.'**
   String get homeErrorMessage;
 
+  /// Greeting above the app name on Home, before noon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get homeGreetingMorning;
+
+  /// Greeting on Home, noon to 6 pm.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
+  String get homeGreetingAfternoon;
+
+  /// Greeting on Home, after 6 pm.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get homeGreetingEvening;
+
+  /// Summary card headline: items overdue or due within a week.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 thing needs attention} other{{count} things need attention}}'**
+  String homeSummaryAttention(int count);
+
+  /// Summary card headline when nothing is overdue or due this week.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all caught up'**
+  String get homeSummaryAllClear;
+
+  /// Summary card chip counting overdue items.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 overdue} other{{count} overdue}}'**
+  String homeSummaryOverdue(int count);
+
+  /// Summary card chip counting all saved items.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 tracked} other{{count} tracked}}'**
+  String homeSummaryTracked(int count);
+
+  /// Summary card line naming the next upcoming item.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {title}'**
+  String homeSummaryNext(String title);
+
+  /// No description provided for @homeFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get homeFilterAll;
+
+  /// No description provided for @homeFilterDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get homeFilterDocuments;
+
+  /// Home filter chip labels (All / Documents / Subscriptions).
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get homeFilterSubscriptions;
+
+  /// Shown under the filter chips when the chosen filter has no items.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get homeFilterEmpty;
+
   /// Countdown badge for an upcoming item.
   ///
   /// In en, this message translates to:

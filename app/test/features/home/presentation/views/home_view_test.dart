@@ -27,6 +27,7 @@ void main() {
         overrides: [
           dueItemRepositoryProvider.overrideWithValue(FakeDueItemRepository(items)),
           todayProvider.overrideWithValue(testToday),
+          clockProvider.overrideWithValue(() => DateTime(2026, 12, 9, 8)),
           notificationPermissionProvider.overrideWithValue(
             permission ?? FakeNotificationPermission(),
           ),
@@ -61,6 +62,44 @@ void main() {
     expect(find.text('2 days ago'), findsOneWidget);
     expect(find.text('In 3 days'), findsOneWidget);
     expect(find.text('Nothing to renew yet'), findsNothing);
+  });
+
+  testWidgets('greets and sums up what needs attention', (tester) async {
+    await pumpHome(tester, [
+      dueItem('Car insurance', inDays: -2),
+      dueItem('Netflix', inDays: 3, kind: DueItemKind.subscription),
+      dueItem('Passport', inDays: 142),
+    ]);
+
+    expect(find.text('Good morning'), findsOneWidget);
+    expect(find.text('2 things need attention'), findsOneWidget);
+    expect(find.text('Next: Netflix'), findsOneWidget);
+    expect(find.text('1 overdue'), findsOneWidget);
+    expect(find.text('3 tracked'), findsOneWidget);
+  });
+
+  testWidgets('all caught up when nothing is due soon', (tester) async {
+    await pumpHome(tester, [dueItem('Passport', inDays: 142)]);
+
+    expect(find.text("You're all caught up"), findsOneWidget);
+  });
+
+  testWidgets('filter chips narrow the timeline', (tester) async {
+    await pumpHome(tester, [
+      dueItem('Car insurance', inDays: -2),
+      dueItem('Netflix', inDays: 3, kind: DueItemKind.subscription),
+    ]);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Subscriptions'));
+    await tester.pumpAndSettle();
+    expect(find.text('Netflix'), findsWidgets);
+    expect(find.text('Car insurance'), findsNothing);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Documents'));
+    await tester.pumpAndSettle();
+    expect(find.text('Car insurance'), findsOneWidget);
+    expect(find.text('Overdue'), findsOneWidget);
+    expect(find.text('This week'), findsNothing);
   });
 
   testWidgets('reads the timeline from the drift database', (tester) async {

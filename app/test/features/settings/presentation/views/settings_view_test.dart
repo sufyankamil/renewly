@@ -40,6 +40,7 @@ void main() {
     expect(tabs.selectedIndex, 3);
     expect(find.text('Reminder time'), findsOneWidget);
     expect(find.text('9:00 AM'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Default currency'), 100);
     expect(find.text('Default currency'), findsOneWidget);
     expect(find.textContaining('follows your region (AED)'), findsOneWidget);
   });
@@ -65,7 +66,7 @@ void main() {
   testWidgets('picking a currency saves it, and "Follow my region" clears it', (tester) async {
     final db = await pumpSettings(tester);
 
-    await tester.ensureVisible(find.text('Default currency'));
+    await tester.scrollUntilVisible(find.text('Default currency'), 100);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Default currency'));
     await tester.pumpAndSettle();
@@ -113,6 +114,7 @@ void main() {
     await pumpSettings(tester, database: db);
 
     expect(find.text('6:45 AM'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('GBP'), 100);
     expect(find.text('GBP'), findsOneWidget);
   });
 

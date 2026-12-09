@@ -24,6 +24,68 @@
   "@homeErrorMessage": {
     "description": "Shown when the Home timeline fails to load."
   },
+  "homeGreetingMorning": "Good morning",
+  "@homeGreetingMorning": {
+    "description": "Greeting above the app name on Home, before noon."
+  },
+  "homeGreetingAfternoon": "Good afternoon",
+  "@homeGreetingAfternoon": {
+    "description": "Greeting on Home, noon to 6 pm."
+  },
+  "homeGreetingEvening": "Good evening",
+  "@homeGreetingEvening": {
+    "description": "Greeting on Home, after 6 pm."
+  },
+  "homeSummaryAttention": "{count, plural, =1{1 thing needs attention} other{{count} things need attention}}",
+  "@homeSummaryAttention": {
+    "description": "Summary card headline: items overdue or due within a week.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSummaryAllClear": "You're all caught up",
+  "@homeSummaryAllClear": {
+    "description": "Summary card headline when nothing is overdue or due this week."
+  },
+  "homeSummaryOverdue": "{count, plural, =1{1 overdue} other{{count} overdue}}",
+  "@homeSummaryOverdue": {
+    "description": "Summary card chip counting overdue items.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSummaryTracked": "{count, plural, =1{1 tracked} other{{count} tracked}}",
+  "@homeSummaryTracked": {
+    "description": "Summary card chip counting all saved items.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSummaryNext": "Next: {title}",
+  "@homeSummaryNext": {
+    "description": "Summary card line naming the next upcoming item.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeFilterAll": "All",
+  "homeFilterDocuments": "Documents",
+  "homeFilterSubscriptions": "Subscriptions",
+  "@homeFilterSubscriptions": {
+    "description": "Home filter chip labels (All / Documents / Subscriptions)."
+  },
+  "homeFilterEmpty": "Nothing here yet",
+  "@homeFilterEmpty": {
+    "description": "Shown under the filter chips when the chosen filter has no items."
+  },
   "dueInDays": "{days, plural, =0{Today} =1{Tomorrow} other{In {days} days}}",
   "@dueInDays": {
     "description": "Countdown badge for an upcoming item.",
@@ -115,8 +177,12 @@
   "@onboardingSlideLabel": {
     "description": "Screen-reader label for the onboarding page dots.",
     "placeholders": {
-      "index": {"type": "int"},
-      "count": {"type": "int"}
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
     }
   },
   "navSettings": "Settings",

@@ -5,6 +5,7 @@ import 'package:renewly/core/services/clock.dart';
 import 'package:renewly/features/home/data/drift_due_item_repository.dart';
 import 'package:renewly/features/home/domain/due_item.dart';
 import 'package:renewly/features/home/domain/due_item_repository.dart';
+import 'package:renewly/features/home/presentation/view_models/home_state.dart';
 import 'package:renewly/features/home/presentation/view_models/home_view_model.dart';
 import 'package:renewly/features/reminders/data/notification_access.dart';
 import 'package:renewly/features/reminders/domain/notification_permission.dart';
@@ -67,6 +68,52 @@ void main() {
     expect(titles(state.thisMonth), ['Health card']);
     expect(titles(state.later), ['Passport']);
     expect(state.isEmpty, isFalse);
+  });
+
+  test('the filter shows only documents or only subscriptions, and keeps the total', () async {
+    stubItems([
+      dueItem('Passport', inDays: 142),
+      dueItem('Netflix', inDays: 3, kind: DueItemKind.subscription),
+      dueItem('Car insurance', inDays: -2),
+    ]);
+    final container = createContainer();
+    await container.read(homeViewModelProvider.future);
+
+    container.read(homeViewModelProvider.notifier).selectFilter(HomeFilter.subscriptions);
+    var state = await container.read(homeViewModelProvider.future);
+    expect(state.filter, HomeFilter.subscriptions);
+    expect([...state.overdue, ...state.thisWeek, ...state.later].map((i) => i.title), ['Netflix']);
+    expect(state.totalCount, 3);
+    expect(state.hasNothing, isFalse);
+
+    container.read(homeViewModelProvider.notifier).selectFilter(HomeFilter.documents);
+    state = await container.read(homeViewModelProvider.future);
+    expect(state.overdue.map((i) => i.title), ['Car insurance']);
+    expect(state.later.map((i) => i.title), ['Passport']);
+    expect(state.thisWeek, isEmpty);
+  });
+
+  test('summary: what needs attention and what comes next', () async {
+    stubItems([
+      dueItem('Passport', inDays: 142),
+      dueItem('Gym', inDays: 5, kind: DueItemKind.subscription),
+      dueItem('Car insurance', inDays: -2),
+    ]);
+    final container = createContainer();
+
+    final state = await container.read(homeViewModelProvider.future);
+
+    expect(state.needsAttention, 2);
+    expect(state.next?.title, 'Gym');
+  });
+
+  test('day part follows the hour', () {
+    expect(HomeViewModel.dayPartAt(6), DayPart.morning);
+    expect(HomeViewModel.dayPartAt(11), DayPart.morning);
+    expect(HomeViewModel.dayPartAt(12), DayPart.afternoon);
+    expect(HomeViewModel.dayPartAt(17), DayPart.afternoon);
+    expect(HomeViewModel.dayPartAt(18), DayPart.evening);
+    expect(HomeViewModel.dayPartAt(23), DayPart.evening);
   });
 
   test('surfaces repository errors as AsyncError', () async {

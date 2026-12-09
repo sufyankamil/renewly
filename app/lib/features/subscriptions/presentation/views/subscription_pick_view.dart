@@ -2,10 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_routes.dart';
+import 'package:renewly/core/theme/app_colors.dart';
 import 'package:renewly/features/subscriptions/domain/service_catalog.dart';
 import 'package:renewly/features/subscriptions/presentation/view_models/subscription_pick_view_model.dart';
 import 'package:renewly/features/subscriptions/presentation/widgets/service_avatar.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
+import 'package:renewly/shared/widgets/section_header.dart';
 
 /// Pick a service to subscribe to, or start a custom one (`s-sub-pick`).
 class SubscriptionPickView extends ConsumerWidget {
@@ -24,17 +26,19 @@ class SubscriptionPickView extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: SearchBar(
-                hintText: l10n.subPickSearchHint,
-                leading: const Icon(Icons.search),
+              padding: const EdgeInsets.fromLTRB(AppSpace.page, AppSpace.sm, AppSpace.page, 0),
+              child: TextField(
+                decoration: InputDecoration(
+                  hintText: l10n.subPickSearchHint,
+                  prefixIcon: const Icon(Icons.search),
+                ),
                 onChanged: viewModel.search,
               ),
             ),
             if (state.query.trim().isEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                child: Text(l10n.subPickPopular, style: Theme.of(context).textTheme.labelLarge),
+              SectionHeader(
+                l10n.subPickPopular,
+                padding: const EdgeInsets.fromLTRB(AppSpace.page, AppSpace.lg, AppSpace.page, 0),
               ),
             Expanded(
               child: state.services.isEmpty
@@ -42,16 +46,16 @@ class SubscriptionPickView extends ConsumerWidget {
                   : GridView.extent(
                       maxCrossAxisExtent: 140,
                       childAspectRatio: 0.8,
-                      padding: const EdgeInsets.all(16),
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 12,
+                      padding: const EdgeInsets.all(AppSpace.page),
+                      mainAxisSpacing: AppSpace.md,
+                      crossAxisSpacing: AppSpace.md,
                       children: [
                         for (final service in state.services) _ServiceTile(service: service),
                       ],
                     ),
             ),
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(AppSpace.page, 0, AppSpace.page, AppSpace.lg),
               child: OutlinedButton.icon(
                 onPressed: () => context.push(AppRoutes.subscriptionForm(null)),
                 icon: const Icon(Icons.add),
@@ -72,7 +76,7 @@ class _ServiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card.outlined(
+    return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => context.push(AppRoutes.subscriptionForm(service.key)),
@@ -81,14 +85,15 @@ class _ServiceTile extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              ServiceAvatar(name: service.name, radius: 20),
-              const SizedBox(height: 8),
+              ServiceAvatar(name: service.name, radius: 24),
+              const SizedBox(height: AppSpace.sm),
               Flexible(
                 child: Text(
                   service.name,
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelLarge,
                 ),
               ),
             ],

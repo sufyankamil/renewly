@@ -6,9 +6,13 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/core/services/clock.dart';
+import 'package:renewly/core/theme/app_colors.dart';
+import 'package:renewly/core/theme/app_theme.dart';
 import 'package:renewly/features/items/presentation/view_models/item_detail_view_model.dart';
 import 'package:renewly/features/items/presentation/widgets/item_category_ui.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
+import 'package:renewly/shared/widgets/countdown_pill.dart';
+import 'package:renewly/shared/widgets/icon_badge.dart';
 
 /// One document (`s-doc-detail`): when it expires, where the original is kept and its
 /// reminders.
@@ -68,58 +72,94 @@ class _Details extends StatelessWidget {
     final expired = days != null && days < 0;
     final offsets = [...item.reminderOffsetsDays]..sort((a, b) => b - a);
 
+    final tones = AppTones.of(context);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(AppSpace.page, AppSpace.sm, AppSpace.page, AppSpace.xl),
       children: [
-        Center(
-          child: CircleAvatar(
-            radius: 40,
-            backgroundColor: theme.colorScheme.secondaryContainer,
-            child: Icon(
-              item.category.icon,
-              size: 40,
-              color: theme.colorScheme.onSecondaryContainer,
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpace.xl),
+            child: Column(
+              children: [
+                IconBadge(
+                  icon: item.category.icon,
+                  size: 80,
+                  foreground: tones.document,
+                  background: tones.documentSoft,
+                ),
+                const SizedBox(height: AppSpace.lg),
+                Text(
+                  expires == null
+                      ? l10n.docDetailNoExpiry
+                      : expired
+                      ? l10n.docDetailExpired(date.format(expires))
+                      : l10n.docDetailExpires(date.format(expires)),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleLarge,
+                ),
+                if (days != null) ...[
+                  const SizedBox(height: AppSpace.md),
+                  CountdownPill(days: days),
+                ],
+              ],
             ),
           ),
         ),
-        const SizedBox(height: 16),
-        Text(
-          expires == null
-              ? l10n.docDetailNoExpiry
-              : expired
-              ? l10n.docDetailExpired(date.format(expires))
-              : l10n.docDetailExpires(date.format(expires)),
-          textAlign: TextAlign.center,
-          style: theme.textTheme.titleLarge,
-        ),
-        if (days != null) ...[
-          const SizedBox(height: 8),
-          Center(
-            child: Chip(
-              label: Text(expired ? l10n.overdueByDays(-days) : l10n.dueInDays(days)),
-              labelStyle: TextStyle(color: expired ? theme.colorScheme.onErrorContainer : null),
-              backgroundColor: expired ? theme.colorScheme.errorContainer : null,
+        const SizedBox(height: AppSpace.md),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg, vertical: AppSpace.xs),
+            child: Column(
+              children: [
+                _Row(
+                  icon: Icons.category_outlined,
+                  label: l10n.docDetailCategory,
+                  value: item.category.label(l10n),
+                ),
+                const Divider(),
+                _Row(
+                  icon: Icons.event_outlined,
+                  label: l10n.docFormIssued,
+                  value: item.issuedOn == null ? l10n.docFormNoDate : date.format(item.issuedOn!),
+                ),
+                const Divider(),
+                _Row(
+                  icon: Icons.place_outlined,
+                  label: l10n.docFormOriginal,
+                  value: item.originalLocation ?? l10n.docFormNoDate,
+                ),
+                const Divider(),
+                _Row(
+                  icon: Icons.notifications_outlined,
+                  label: l10n.docDetailReminders,
+                  value: expires == null || offsets.isEmpty
+                      ? l10n.docDetailNone
+                      : l10n.docDetailRemindersValue(offsets.join(', ')),
+                ),
+              ],
             ),
           ),
-        ],
-        const SizedBox(height: 16),
-        _Row(label: l10n.docDetailCategory, value: item.category.label(l10n)),
-        _Row(
-          label: l10n.docFormIssued,
-          value: item.issuedOn == null ? l10n.docFormNoDate : date.format(item.issuedOn!),
-        ),
-        _Row(label: l10n.docFormOriginal, value: item.originalLocation ?? l10n.docFormNoDate),
-        _Row(
-          label: l10n.docDetailReminders,
-          value: expires == null || offsets.isEmpty
-              ? l10n.docDetailNone
-              : l10n.docDetailRemindersValue(offsets.join(', ')),
         ),
         if (item.notes case final notes?) ...[
-          const SizedBox(height: 8),
-          Text(l10n.docFormNotes, style: theme.textTheme.labelLarge),
-          const SizedBox(height: 4),
-          Text(notes),
+          const SizedBox(height: AppSpace.md),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpace.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.docFormNotes,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpace.xs),
+                  Text(notes),
+                ],
+              ),
+            ),
+          ),
         ],
       ],
     );
@@ -127,8 +167,9 @@ class _Details extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const new({required this.label, required this.value});
+  const new({required this.icon, required this.label, required this.value});
 
+  final IconData icon;
   final String label;
   final String value;
 
@@ -136,16 +177,24 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: 14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Icon(icon, size: 20, color: theme.colorScheme.onSurfaceVariant),
+          const SizedBox(width: AppSpace.md),
           Text(
             label,
             style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
-          const SizedBox(width: 16),
-          Expanded(child: Text(value, textAlign: TextAlign.end)),
+          const SizedBox(width: AppSpace.lg),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ),
         ],
       ),
     );
@@ -221,13 +270,12 @@ class _Actions extends ConsumerWidget {
 
     final colors = Theme.of(context).colorScheme;
     return SafeArea(
-      minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      minimum: const EdgeInsets.fromLTRB(AppSpace.page, AppSpace.sm, AppSpace.page, AppSpace.lg),
       child: Row(
         children: [
           Expanded(
             child: FilledButton(
               onPressed: () => unawaited(markRenewed()),
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
               child: Text(l10n.docDetailMarkRenewed),
             ),
           ),
@@ -236,7 +284,7 @@ class _Actions extends ConsumerWidget {
             onPressed: () => unawaited(delete()),
             style: OutlinedButton.styleFrom(
               foregroundColor: colors.error,
-              minimumSize: const Size(48, 48),
+              side: BorderSide(color: AppColors.danger.withValues(alpha: 0.4)),
             ),
             child: Text(l10n.docDetailDelete),
           ),

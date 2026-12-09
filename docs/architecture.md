@@ -73,6 +73,15 @@ sequenceDiagram
 
 A few flags belong to one device and never sync: whether onboarding was seen and whether the notification prompt was shown. They live in `shared_preferences` behind `DevicePreferences` (`core/services/`), loaded in `main.dart` before the first frame so reads are synchronous. Item data never goes there: drift stays the source of truth.
 
+### Visual design
+
+The app uses one light theme, "Fresh & calm" (#49): white cards on a soft grey-green background, a teal brand colour with a mint accent, rounded corners and thin outlines instead of heavy shadows. Dark mode comes in a later update; until then `MaterialApp` is pinned to `ThemeMode.light`.
+
+- `core/theme/app_colors.dart` holds the raw palette, spacing (`AppSpace`) and corner radii (`AppRadius`).
+- `core/theme/app_theme.dart` builds `ThemeData` and the `AppTones` theme extension: countdown tones (overdue red, within a week amber, within a month teal, later grey), document and subscription colours, and the gradient used by summary cards.
+- Screens read colours from `Theme.of(context).colorScheme` or `AppTones.of(context)`, never from `AppColors` directly, so a dark theme only has to supply a second `ColorScheme` and `AppTones`.
+- Shared pieces live in `shared/widgets/`: `CountdownPill`, `IconBadge`, `SectionHeader`, `EmptyState`.
+
 ## 3. Offline-first sync
 
 1. Every write goes to drift first and sets `updated_at = now()` and `sync_state = pending`.

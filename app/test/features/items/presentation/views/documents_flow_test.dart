@@ -89,6 +89,7 @@ void main() {
     expect(find.text('Apr 27, 2017'), findsOneWidget);
     expect(find.text('Bedroom drawer'), findsOneWidget);
     expect(find.text('60, 30, 7 days before'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Renew at the embassy'), 100);
     expect(find.text('Renew at the embassy'), findsOneWidget);
   });
 

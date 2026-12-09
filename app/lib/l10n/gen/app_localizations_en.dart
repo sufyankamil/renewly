@@ -38,6 +38,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeErrorMessage => 'Something went wrong loading your items.';
 
   @override
+  String get homeGreetingMorning => 'Good morning';
+
+  @override
+  String get homeGreetingAfternoon => 'Good afternoon';
+
+  @override
+  String get homeGreetingEvening => 'Good evening';
+
+  @override
+  String homeSummaryAttention(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count things need attention',
+      one: '1 thing needs attention',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeSummaryAllClear => 'You\'re all caught up';
+
+  @override
+  String homeSummaryOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count overdue',
+      one: '1 overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeSummaryTracked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracked',
+      one: '1 tracked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeSummaryNext(String title) {
+    return 'Next: $title';
+  }
+
+  @override
+  String get homeFilterAll => 'All';
+
+  @override
+  String get homeFilterDocuments => 'Documents';
+
+  @override
+  String get homeFilterSubscriptions => 'Subscriptions';
+
+  @override
+  String get homeFilterEmpty => 'Nothing here yet';
+
+  @override
   String dueInDays(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,

@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_routes.dart';
+import 'package:renewly/core/theme/app_colors.dart';
+import 'package:renewly/core/theme/app_theme.dart';
 import 'package:renewly/features/onboarding/presentation/view_models/onboarding_view_model.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
 
@@ -45,7 +47,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+          padding: const EdgeInsets.fromLTRB(AppSpace.xl, AppSpace.lg, AppSpace.xl, AppSpace.xl),
           child: Column(
             children: [
               Expanded(
@@ -70,7 +72,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
                   onPressed: () => unawaited(_getStarted()),
                   child: Text(l10n.onboardingGetStarted),
                 ),
@@ -97,13 +99,35 @@ class _Slide extends StatelessWidget {
       child: Column(
         children: [
           const SizedBox(height: 48),
-          CircleAvatar(
-            radius: 72,
-            backgroundColor: theme.colorScheme.secondaryContainer,
-            child: Icon(icon, size: 72, color: theme.colorScheme.onSecondaryContainer),
+          ExcludeSemantics(
+            child: Container(
+              width: 220,
+              height: 220,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: theme.colorScheme.primaryContainer,
+              ),
+              child: Container(
+                width: 148,
+                height: 148,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: AppTones.of(context).heroGradient,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.teal.withValues(alpha: 0.3),
+                      blurRadius: 30,
+                      offset: const Offset(0, 14),
+                    ),
+                  ],
+                ),
+                child: Icon(icon, size: 68, color: Colors.white),
+              ),
+            ),
           ),
           const SizedBox(height: 40),
-          Text(title, style: theme.textTheme.headlineSmall, textAlign: TextAlign.center),
+          Text(title, style: theme.textTheme.headlineMedium, textAlign: TextAlign.center),
           const SizedBox(height: 12),
           Text(
             body,
@@ -127,7 +151,7 @@ class _Dot extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       margin: const EdgeInsets.symmetric(horizontal: 4),
-      width: active ? 20 : 8,
+      width: active ? 24 : 8,
       height: 8,
       decoration: BoxDecoration(
         color: active ? colors.primary : colors.outlineVariant,

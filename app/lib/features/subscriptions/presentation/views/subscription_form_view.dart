@@ -112,7 +112,7 @@ class _SubscriptionFormViewState extends ConsumerState<SubscriptionFormView> {
       ),
       body: ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
           if (!state.isCatalogService) ...[
             TextField(
@@ -278,7 +278,7 @@ class _SubscriptionFormViewState extends ConsumerState<SubscriptionFormView> {
       // Lifted above the keyboard: the iOS number pad has no Done key to dismiss it.
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: EdgeInsets.fromLTRB(16, 8, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+          padding: EdgeInsets.fromLTRB(20, 8, 20, 16 + MediaQuery.viewInsetsOf(context).bottom),
           child: FilledButton(
             onPressed: state.submission.isLoading ? null : save,
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),

@@ -79,8 +79,12 @@ void main() {
   testWidgets('shows how to cancel and opens the store page outside the app', (tester) async {
     await openNetflix(tester);
 
+    await tester.scrollUntilVisible(
+      find.textContaining('Settings → your name → Subscriptions → Netflix'),
+      100,
+    );
     expect(find.textContaining('Settings → your name → Subscriptions → Netflix'), findsOneWidget);
-    await tester.ensureVisible(find.text('Open cancel page'));
+    await tester.scrollUntilVisible(find.text('Open cancel page'), 100);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open cancel page'));
     await tester.pumpAndSettle();
@@ -92,7 +96,7 @@ void main() {
     links.result = false;
     await openNetflix(tester);
 
-    await tester.ensureVisible(find.text('Open cancel page'));
+    await tester.scrollUntilVisible(find.text('Open cancel page'), 100);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Open cancel page'));
     await tester.pumpAndSettle();
