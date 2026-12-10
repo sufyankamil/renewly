@@ -36,9 +36,57 @@ class SyncEngine {
 
   /// Pushes local changes, then pulls the server's, for the signed-in [userId].
   Future<void> sync(String userId) async {
+    await claimDevice(userId);
     await _push();
     await _pull(userId);
   }
+
+  // ---------------------------------------------------------------------------------------
+  // One account per device (issue #55)
+
+  /// Key of the account whose data is on this device.
+  static const ownerKey = 'sync.owner';
+
+  /// Makes this device's data [userId]'s before syncing.
+  ///
+  /// - Nobody has signed in here yet: what was created without an account becomes theirs and
+  ///   is uploaded (first sign-in).
+  /// - The same account: nothing to do.
+  /// - Another account: its data is removed from this device (it is in that account), and
+  ///   [userId]'s cursors restart, so all of their data comes down.
+  Future<void> claimDevice(String userId) async {
+    final owner = _prefs.getString(ownerKey);
+    if (owner == userId) return;
+    if (owner != null && owner.isNotEmpty) {
+      await clearLocalData();
+      for (final table in _tables) {
+        await _prefs.setString(cursorKey(userId, table), '');
+      }
+    }
+    await _prefs.setString(ownerKey, userId);
+  }
+
+  static const _tables = ['people', 'items', 'subscriptions', 'user_settings'];
+
+  /// Removes every synced table's rows from this device. Children before parents.
+  Future<void> clearLocalData() => _db.transaction(() async {
+    await _db.delete(_db.items).go();
+    await _db.delete(_db.subscriptions).go();
+    await _db.delete(_db.people).go();
+    await _db.delete(_db.userSettings).go();
+  });
+
+  /// How many rows are waiting to be pushed, as it changes.
+  static Stream<int> watchPendingCount(AppDatabase db) => db
+      .customSelect(
+        "SELECT (SELECT count(*) FROM people WHERE sync_state = 'pending')"
+        " + (SELECT count(*) FROM items WHERE sync_state = 'pending')"
+        " + (SELECT count(*) FROM subscriptions WHERE sync_state = 'pending')"
+        " + (SELECT count(*) FROM user_settings WHERE sync_state = 'pending') AS n",
+        readsFrom: {db.people, db.items, db.subscriptions, db.userSettings},
+      )
+      .watchSingle()
+      .map((row) => row.read<int>('n'));
 
   // ---------------------------------------------------------------------------------------
   // Push

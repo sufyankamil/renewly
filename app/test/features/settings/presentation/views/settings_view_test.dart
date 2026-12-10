@@ -83,8 +83,10 @@ void main() {
 
     expect(find.text('me@mail.org'), findsOneWidget);
     await tester.tap(find.widgetWithText(ListTile, 'Log out'));
-    await tester.pumpAndSettle();
+    // It syncs once more and counts unsynced changes (real drift queries) first.
+    await settleDatabase(tester);
     expect(find.text('Log out?'), findsOneWidget);
+    expect(find.textContaining('Everything is backed up'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(FilledButton, 'Log out'));
     await tester.pumpAndSettle();

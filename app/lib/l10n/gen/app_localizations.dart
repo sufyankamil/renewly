@@ -569,8 +569,14 @@ abstract class AppLocalizations {
   /// Body of the log out dialog.
   ///
   /// In en, this message translates to:
-  /// **'Everything stays on this device. Log in again any time.'**
+  /// **'Everything is backed up to your account and stays on this device. If a different account logs in here, this account\'s items are removed from this device.'**
   String get settingsLogOutBody;
+
+  /// Body of the log out dialog when some changes are not synced.
+  ///
+  /// In en, this message translates to:
+  /// **'Some changes haven\'t been backed up yet (no connection). They stay on this device and back up when you log in again. If a different account logs in here first, they are lost.'**
+  String get settingsLogOutUnsynced;
 
   /// Confirm button in the log out dialog.
   ///

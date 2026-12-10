@@ -46,7 +46,7 @@ class SyncController extends _$SyncController {
     _engine = SyncEngine(db, remote, prefs);
 
     Timer? timer;
-    final pending = _pendingCount(db).listen((count) {
+    final pending = SyncEngine.watchPendingCount(db).listen((count) {
       if (count == 0) return;
       timer?.cancel();
       timer = Timer(debounce, () => unawaited(syncNow()));
@@ -94,17 +94,9 @@ class SyncController extends _$SyncController {
     }
   }
 
-  static String _lastSyncedKey(String userId) => 'sync.$userId.lastSyncedAt';
+  /// Whether some changes on this device haven't reached the server yet.
+  Future<bool> hasUnsyncedChanges() async =>
+      await SyncEngine.watchPendingCount(ref.read(appDatabaseProvider)).first > 0;
 
-  /// How many rows are waiting to be pushed, as it changes.
-  static Stream<int> _pendingCount(AppDatabase db) => db
-      .customSelect(
-        "SELECT (SELECT count(*) FROM people WHERE sync_state = 'pending')"
-        " + (SELECT count(*) FROM items WHERE sync_state = 'pending')"
-        " + (SELECT count(*) FROM subscriptions WHERE sync_state = 'pending')"
-        " + (SELECT count(*) FROM user_settings WHERE sync_state = 'pending') AS n",
-        readsFrom: {db.people, db.items, db.subscriptions, db.userSettings},
-      )
-      .watchSingle()
-      .map((row) => row.read<int>('n'));
+  static String _lastSyncedKey(String userId) => 'sync.$userId.lastSyncedAt';
 }

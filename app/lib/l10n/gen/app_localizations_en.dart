@@ -312,7 +312,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLogOutTitle => 'Log out?';
 
   @override
-  String get settingsLogOutBody => 'Everything stays on this device. Log in again any time.';
+  String get settingsLogOutBody =>
+      'Everything is backed up to your account and stays on this device. If a different account logs in here, this account\'s items are removed from this device.';
+
+  @override
+  String get settingsLogOutUnsynced =>
+      'Some changes haven\'t been backed up yet (no connection). They stay on this device and back up when you log in again. If a different account logs in here first, they are lost.';
 
   @override
   String get settingsLogOut => 'Log out';

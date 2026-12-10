@@ -1,10 +1,16 @@
 import 'package:renewly/features/sync/domain/sync_remote.dart';
 
-/// An in-memory Supabase for sync tests: one user's tables, keyed like the real ones, with
+/// An in-memory Supabase for sync tests: each user's tables, keyed like the real ones, with
 /// the server's rules: `server_updated_at` is set on every write, and an update older than
 /// the stored row is skipped (migration `keep_newer_rows`).
 class FakeSyncRemote implements SyncRemote {
-  final Map<String, Map<String, Map<String, Object?>>> tables = {};
+  final _data = <String, Map<String, Map<String, Map<String, Object?>>>>{};
+
+  /// The signed-in user; RLS shows each user only their own rows.
+  String user = 'user-1';
+
+  /// The signed-in user's tables.
+  Map<String, Map<String, Map<String, Object?>>> get tables => _data.putIfAbsent(user, () => {});
 
   /// Called after each upsert, before it returns (to simulate edits during a push).
   Future<void> Function(String table)? afterUpsert;

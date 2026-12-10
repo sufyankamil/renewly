@@ -188,4 +188,61 @@ void main() {
     final cursor = DateTime.parse(remote.tables['items']![itemId]!['server_updated_at']! as String);
     expect(since.last, cursor.subtract(SyncEngine.overlap));
   });
+
+  group('one account per device (#55)', () {
+    test('what was made before the first sign-in goes to that account', () async {
+      await saveItem(phone, 'Passport', DateTime.utc(2026, 12, 10, 9));
+
+      await phoneSync.sync(user);
+
+      expect(remote.tables['items']![itemId]!['title'], 'Passport');
+    });
+
+    test("another account signing in removes the previous account's data", () async {
+      await saveItem(phone, 'Passport (A)', DateTime.utc(2026, 12, 10, 9));
+      await phoneSync.sync(user);
+
+      // B already has a subscription on the server.
+      remote.user = 'user-2';
+      await tablet
+          .into(tablet.subscriptions)
+          .insert(
+            SubscriptionsCompanion.insert(
+              id: '0193f0a0-0000-7000-8000-0000000000b1',
+              name: 'Gym',
+              currency: 'AED',
+              nextRenewalOn: DateTime(2027, 1, 15),
+            ),
+          );
+      await tabletSync.sync('user-2');
+
+      await phoneSync.sync('user-2');
+
+      expect(await phone.select(phone.items).get(), isEmpty);
+      expect((await phone.select(phone.subscriptions).getSingle()).name, 'Gym');
+      expect(remote.tables['items'], isNull, reason: "A's item never reaches B");
+    });
+
+    test('the same account logging back in keeps everything', () async {
+      await saveItem(phone, 'Passport', DateTime.utc(2026, 12, 10, 9));
+      await phoneSync.sync(user);
+
+      await phoneSync.sync(user);
+
+      expect((await item(phone)).title, 'Passport');
+    });
+
+    test('an account that comes back after someone else gets all its data again', () async {
+      await saveItem(phone, 'Passport (A)', DateTime.utc(2026, 12, 10, 9));
+      await phoneSync.sync(user);
+      remote.user = 'user-2';
+      await phoneSync.sync('user-2');
+      expect(await phone.select(phone.items).get(), isEmpty);
+
+      remote.user = user;
+      await phoneSync.sync(user);
+
+      expect((await item(phone)).title, 'Passport (A)');
+    });
+  });
 }

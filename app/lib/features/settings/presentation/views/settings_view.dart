@@ -60,11 +60,13 @@ class _Settings extends ConsumerWidget {
     }
 
     Future<void> logOut() async {
+      final unsynced = await viewModel.prepareLogOut();
+      if (!context.mounted) return;
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
           title: Text(l10n.settingsLogOutTitle),
-          content: Text(l10n.settingsLogOutBody),
+          content: Text(unsynced ? l10n.settingsLogOutUnsynced : l10n.settingsLogOutBody),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
