@@ -9,6 +9,7 @@ import 'package:renewly/core/utils/money.dart';
 import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/domain/app_settings.dart';
 import 'package:renewly/features/settings/presentation/view_models/settings_view_model.dart';
+import 'package:renewly/features/sync/domain/sync_status.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
 import 'package:renewly/shared/widgets/icon_badge.dart';
 import 'package:renewly/shared/widgets/section_header.dart';
@@ -93,15 +94,33 @@ class _Settings extends ConsumerWidget {
         const SizedBox(height: AppSpace.sm),
         _Group(
           children: [
-            if (state.account case final account?)
+            if (state.account case final account?) ...[
               ListTile(
                 leading: const _Badge(Icons.verified_user_outlined),
                 title: Text(account.email ?? l10n.settingsAccountNoEmail),
-                subtitle: Text(l10n.settingsAccountSignedIn),
-                trailing: const Icon(Icons.logout),
+                subtitle: Text(_syncText(context, state.sync)),
+                trailing: state.sync.phase == SyncPhase.syncing
+                    ? const SizedBox.square(
+                        dimension: 48,
+                        child: Center(
+                          child: SizedBox.square(
+                            dimension: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        ),
+                      )
+                    : IconButton(
+                        icon: const Icon(Icons.sync),
+                        tooltip: l10n.settingsSyncNow,
+                        onPressed: () => unawaited(viewModel.syncNow()),
+                      ),
+              ),
+              ListTile(
+                leading: const _Badge(Icons.logout),
+                title: Text(l10n.settingsLogOut),
                 onTap: () => unawaited(logOut()),
-              )
-            else
+              ),
+            ] else
               ListTile(
                 leading: const _Badge(Icons.person_outline),
                 title: Text(l10n.settingsAccount),
@@ -341,5 +360,29 @@ class _CurrencySheet extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// The account row's subtitle: when sync last finished, or why it is waiting.
+String _syncText(BuildContext context, SyncStatus sync) {
+  final l10n = AppLocalizations.of(context);
+  switch (sync.phase) {
+    case SyncPhase.syncing:
+      return l10n.settingsSyncing;
+    case SyncPhase.offline:
+      return l10n.settingsSyncOffline;
+    case SyncPhase.failed:
+      return l10n.settingsSyncFailed;
+    case SyncPhase.signedOut || SyncPhase.upToDate:
+      final last = sync.lastSyncedAt?.toLocal();
+      if (last == null) return l10n.settingsSyncNever;
+      final now = DateTime.now();
+      final today = last.year == now.year && last.month == now.month && last.day == now.day;
+      final material = MaterialLocalizations.of(context);
+      return l10n.settingsSyncedAt(
+        today
+            ? l10n.settingsSyncedTimeToday(material.formatTimeOfDay(TimeOfDay.fromDateTime(last)))
+            : l10n.settingsSyncedDate(material.formatShortMonthDay(last)),
+      );
   }
 }

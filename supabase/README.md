@@ -18,7 +18,7 @@ Only **item details** that sync between a user's devices. Document images, OCR t
 | Column | Set by | Purpose |
 |---|---|---|
 | `id` | device | UUID (v7 preferred), so offline rows sync without remapping |
-| `updated_at` | device | Last-write-wins conflict resolution |
+| `updated_at` | device | Last-write-wins conflict resolution. The `*_keep_newer` triggers skip an update older than the stored row |
 | `server_updated_at` | server trigger | Pull cursor: "give me my rows changed since X" |
 | `deleted_at` | device | Soft delete, so deletions reach other devices |
 

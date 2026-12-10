@@ -506,17 +506,59 @@ abstract class AppLocalizations {
   /// **'Can\'t reach Renewly. Check your connection and try again.'**
   String get authOffline;
 
-  /// Subtitle of the account row on s-settings when signed in.
-  ///
-  /// In en, this message translates to:
-  /// **'Signed in. Tap to log out.'**
-  String get settingsAccountSignedIn;
-
   /// Account row title when the account has no email.
   ///
   /// In en, this message translates to:
   /// **'Your account'**
   String get settingsAccountNoEmail;
+
+  /// Account row subtitle on s-settings while syncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get settingsSyncing;
+
+  /// Account row subtitle after a sync. {time} is a time today ("at 12:41") or a date ("on 9 Dec").
+  ///
+  /// In en, this message translates to:
+  /// **'Synced {time}'**
+  String settingsSyncedAt(String time);
+
+  /// Used in settingsSyncedAt for a sync today.
+  ///
+  /// In en, this message translates to:
+  /// **'at {time}'**
+  String settingsSyncedTimeToday(String time);
+
+  /// Used in settingsSyncedAt for an earlier sync.
+  ///
+  /// In en, this message translates to:
+  /// **'on {date}'**
+  String settingsSyncedDate(String date);
+
+  /// Account row subtitle before the first sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in. Syncing starts shortly.'**
+  String get settingsSyncNever;
+
+  /// Account row subtitle when offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a connection. Changes are kept on this device.'**
+  String get settingsSyncOffline;
+
+  /// Account row subtitle when sync failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sync. Trying again soon.'**
+  String get settingsSyncFailed;
+
+  /// Tooltip of the sync button on the account row.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get settingsSyncNow;
 
   /// Title of the log out dialog.
   ///
