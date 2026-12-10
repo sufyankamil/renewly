@@ -8,6 +8,7 @@ import 'package:renewly/features/reminders/data/notification_access.dart';
 import 'package:renewly/features/reminders/data/reminder_sync.dart';
 import 'package:renewly/features/settings/data/drift_settings_repository.dart';
 import 'package:renewly/features/subscriptions/data/renewal_roll_forward.dart';
+import 'package:renewly/features/sync/data/sync_controller.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
 
 class RenewlyApp extends ConsumerStatefulWidget {
@@ -29,7 +30,9 @@ class _RenewlyAppState extends ConsumerState<RenewlyApp> {
       // Keep the settings loaded, so a screen that reads them once (the subscription form's
       // default currency) gets the saved value rather than the loading fallback. It must be
       // a listener: Riverpod pauses a provider that is only read, and its stream never loads.
-      ..listenManual(appSettingsProvider, (_, _) {});
+      ..listenManual(appSettingsProvider, (_, _) {})
+      // Back up and sync while someone is signed in.
+      ..listenManual(syncControllerProvider, (_, _) {});
     // Renewal dates that passed while the app was closed move to their next cycle.
     unawaited(ref.read(renewalRollForwardProvider.notifier).run());
     // Back in the foreground: the date or time zone may have changed.
@@ -37,6 +40,8 @@ class _RenewlyAppState extends ConsumerState<RenewlyApp> {
   }
 
   Future<void> _onResume() async {
+    // Changes made on another device while this one was in the background.
+    unawaited(ref.read(syncControllerProvider.notifier).syncNow());
     await ref.read(renewalRollForwardProvider.notifier).run();
     if (!mounted) return;
     // Notifications may have been turned on or off in the system settings.

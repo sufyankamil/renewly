@@ -69,9 +69,7 @@ void main() {
     expect(find.text('Create your account'), findsOneWidget);
   });
 
-  testWidgets('signed in, the account row shows the email and logs out after asking', (
-    tester,
-  ) async {
+  testWidgets('signed in, the account row shows the email, and Log out asks first', (tester) async {
     final auth = _FakeAuthRepository();
     await pumpRouterApp(
       tester,
@@ -84,9 +82,11 @@ void main() {
     );
 
     expect(find.text('me@mail.org'), findsOneWidget);
-    await tester.tap(find.text('me@mail.org'));
-    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, 'Log out'));
+    // It syncs once more and counts unsynced changes (real drift queries) first.
+    await settleDatabase(tester);
     expect(find.text('Log out?'), findsOneWidget);
+    expect(find.textContaining('Everything is backed up'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(FilledButton, 'Log out'));
     await tester.pumpAndSettle();

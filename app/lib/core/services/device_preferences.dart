@@ -9,6 +9,10 @@ abstract interface class DevicePreferences {
   bool? getBool(String key);
 
   Future<void> setBool(String key, {required bool value});
+
+  String? getString(String key);
+
+  Future<void> setString(String key, String value);
 }
 
 /// [DevicePreferences] backed by shared_preferences, read once at start-up so lookups are
@@ -29,6 +33,12 @@ class SharedDevicePreferences implements DevicePreferences {
 
   @override
   Future<void> setBool(String key, {required bool value}) => _prefs.setBool(key, value);
+
+  @override
+  String? getString(String key) => _prefs.getString(key);
+
+  @override
+  Future<void> setString(String key, String value) => _prefs.setString(key, value);
 }
 
 /// The device preferences. `main.dart` overrides this with the loaded store; tests override

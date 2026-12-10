@@ -236,21 +236,37 @@
   "@authOffline": {
     "description": "Snack bar when the server can't be reached."
   },
-  "settingsAccountSignedIn": "Signed in. Tap to log out.",
-  "@settingsAccountSignedIn": {
-    "description": "Subtitle of the account row on s-settings when signed in."
-  },
   "settingsAccountNoEmail": "Your account",
   "@settingsAccountNoEmail": {
     "description": "Account row title when the account has no email."
   },
+  "settingsSyncing": "Syncing…",
+  "@settingsSyncing": {"description": "Account row subtitle on s-settings while syncing."},
+  "settingsSyncedAt": "Synced {time}",
+  "@settingsSyncedAt": {"description": "Account row subtitle after a sync. {time} is a time today (\"at 12:41\") or a date (\"on 9 Dec\").", "placeholders": {"time": {"type": "String", "example": "at 12:41"}}},
+  "settingsSyncedTimeToday": "at {time}",
+  "@settingsSyncedTimeToday": {"description": "Used in settingsSyncedAt for a sync today.", "placeholders": {"time": {"type": "String", "example": "12:41"}}},
+  "settingsSyncedDate": "on {date}",
+  "@settingsSyncedDate": {"description": "Used in settingsSyncedAt for an earlier sync.", "placeholders": {"date": {"type": "String", "example": "9 Dec"}}},
+  "settingsSyncNever": "Signed in. Syncing starts shortly.",
+  "@settingsSyncNever": {"description": "Account row subtitle before the first sync."},
+  "settingsSyncOffline": "Waiting for a connection. Changes are kept on this device.",
+  "@settingsSyncOffline": {"description": "Account row subtitle when offline."},
+  "settingsSyncFailed": "Couldn't sync. Trying again soon.",
+  "@settingsSyncFailed": {"description": "Account row subtitle when sync failed."},
+  "settingsSyncNow": "Sync now",
+  "@settingsSyncNow": {"description": "Tooltip of the sync button on the account row."},
   "settingsLogOutTitle": "Log out?",
   "@settingsLogOutTitle": {
     "description": "Title of the log out dialog."
   },
-  "settingsLogOutBody": "Everything stays on this device. Log in again any time.",
+  "settingsLogOutBody": "Everything is backed up to your account and stays on this device. If a different account logs in here, this account's items are removed from this device.",
   "@settingsLogOutBody": {
     "description": "Body of the log out dialog."
+  },
+  "settingsLogOutUnsynced": "Some changes haven't been backed up yet (no connection). They stay on this device and back up when you log in again. If a different account logs in here first, they are lost.",
+  "@settingsLogOutUnsynced": {
+    "description": "Body of the log out dialog when some changes are not synced."
   },
   "settingsLogOut": "Log out",
   "@settingsLogOut": {

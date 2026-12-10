@@ -77,7 +77,7 @@ sequenceDiagram
 - With a project, `SupabaseAuthRepository` signs up, logs in and logs out with email and password. Supabase errors become domain exceptions (wrong details, email in use, email not confirmed, offline), so no SDK type leaves `data/`. If the project requires email confirmation, sign up says so and switches to Log in.
 - Without a project (tests, or a build without `env/*.json`), `UnavailableAuthRepository` keeps everyone signed out and sign-in says accounts are coming soon. The app works the same offline.
 - `currentUserProvider` streams the signed-in account. Settings shows its email and offers Log out.
-- Apple and Google sign-in say "coming soon" until their client IDs exist. Signing in also marks onboarding as done. Nothing syncs yet; that is the sync issue's job.
+- Apple and Google sign-in say "coming soon" until their client IDs exist. Signing in also marks onboarding as done. Signed in, items, subscriptions and settings sync (§3).
 
 ### Device preferences
 
@@ -95,10 +95,12 @@ The app uses one light theme, "Fresh & calm" (#49): white cards on a soft grey-g
 ## 3. Offline-first sync
 
 1. Every write goes to drift first and sets `updated_at = now()` and `sync_state = pending`.
-2. When signed in and online, the **sync service** pushes pending rows to Supabase (upsert by UUID), then pulls rows changed since its last sync cursor.
-3. **Conflicts:** last write wins on `updated_at`. Deletes are soft (`deleted_at`) so they propagate.
-4. **First sign-up:** all existing local rows are marked pending and uploaded, so no data is lost by starting without an account.
-5. Sync failures are retried with backoff and never block the UI.
+2. While signed in, `SyncController` (`features/sync/data/`) runs `SyncEngine`: on sign-in and app start, when the app comes back to the foreground, and 3 seconds after the last local change (it watches the count of pending rows). The Settings account row has "Sync now". Signed out, or in a build without Supabase, nothing runs.
+3. **Push:** pending rows are upserted through `SyncRemote` (Supabase Data API, RLS-scoped), people before items (foreign key), then subscriptions and settings. A row is marked `synced` only if its `updated_at` didn't change during the push; otherwise it stays pending for the next round.
+4. **Pull:** per table, rows with `server_updated_at` at or after the saved cursor (minus a 2-minute overlap, so late-committing transactions aren't missed) are fetched in pages and written to drift as `synced`. A pulled row is skipped if the local one is the same version or has a newer change still pending. Cursors and the last sync time live in `DevicePreferences`, per user.
+5. **Conflicts:** last write wins on `updated_at`, on the device (pull) and on the server (migration `keep_newer_rows`: an update older than the stored row is skipped). Deletes are soft (`deleted_at`) so they propagate.
+6. **One account per device (#55):** the device remembers whose data it holds (`sync.owner`). On the first sign-in, rows created without an account are already pending, so they upload to that account. If a different account signs in later, the previous account's rows are removed from the device (they are in that account) and the new account's cursors restart, so all its data comes down. Logging out first syncs once more; the confirmation says when some changes couldn't be backed up (offline) and would be lost if another account signed in here first.
+7. Failures never block the UI. Offline (`SyncOfflineException`) shows "Waiting for a connection"; other errors show "Couldn't sync". The next trigger retries.
 
 **Local schema** (`app/lib/core/database/`): drift tables mirror the Supabase tables column for column (enums are stored by their Supabase value, such as `app_store`; dates as `YYYY-MM-DD` text). Only `sync_state` is local. To change the schema, bump `schemaVersion`, add a migration step, then run `dart run drift_dev make-migrations` from `app/`. That command exports `drift_schemas/` (committed) and generates migration tests under `test/drift/`. Each local schema change needs a matching Supabase migration.
 

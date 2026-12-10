@@ -276,16 +276,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authOffline => 'Can\'t reach Renewly. Check your connection and try again.';
 
   @override
-  String get settingsAccountSignedIn => 'Signed in. Tap to log out.';
+  String get settingsAccountNoEmail => 'Your account';
 
   @override
-  String get settingsAccountNoEmail => 'Your account';
+  String get settingsSyncing => 'Syncing…';
+
+  @override
+  String settingsSyncedAt(String time) {
+    return 'Synced $time';
+  }
+
+  @override
+  String settingsSyncedTimeToday(String time) {
+    return 'at $time';
+  }
+
+  @override
+  String settingsSyncedDate(String date) {
+    return 'on $date';
+  }
+
+  @override
+  String get settingsSyncNever => 'Signed in. Syncing starts shortly.';
+
+  @override
+  String get settingsSyncOffline => 'Waiting for a connection. Changes are kept on this device.';
+
+  @override
+  String get settingsSyncFailed => 'Couldn\'t sync. Trying again soon.';
+
+  @override
+  String get settingsSyncNow => 'Sync now';
 
   @override
   String get settingsLogOutTitle => 'Log out?';
 
   @override
-  String get settingsLogOutBody => 'Everything stays on this device. Log in again any time.';
+  String get settingsLogOutBody =>
+      'Everything is backed up to your account and stays on this device. If a different account logs in here, this account\'s items are removed from this device.';
+
+  @override
+  String get settingsLogOutUnsynced =>
+      'Some changes haven\'t been backed up yet (no connection). They stay on this device and back up when you log in again. If a different account logs in here first, they are lost.';
 
   @override
   String get settingsLogOut => 'Log out';

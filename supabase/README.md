@@ -18,7 +18,7 @@ Only **item details** that sync between a user's devices. Document images, OCR t
 | Column | Set by | Purpose |
 |---|---|---|
 | `id` | device | UUID (v7 preferred), so offline rows sync without remapping |
-| `updated_at` | device | Last-write-wins conflict resolution |
+| `updated_at` | device | Last-write-wins conflict resolution. The `*_keep_newer` triggers skip an update older than the stored row |
 | `server_updated_at` | server trigger | Pull cursor: "give me my rows changed since X" |
 | `deleted_at` | device | Soft delete, so deletions reach other devices |
 
@@ -27,6 +27,7 @@ Only **item details** that sync between a user's devices. Document images, OCR t
 - RLS is on for every table; each policy is `to authenticated` **and** checks `(select auth.uid()) = user_id`. Updates also check `with check`, so a row can't be handed to another user.
 - `anon` has no grants. `authenticated` is granted explicitly, because new tables aren't exposed to the Data API automatically.
 - Items can only link to the same user's people (composite foreign key).
+- `public.rls_auto_enable()` (hosted projects only, from Supabase's "enable RLS automatically" setting) can't be called through the API: migration `lock_down_rls_auto_enable` revokes `EXECUTE`. Its event trigger keeps working.
 - `payment_label` rejects five or more digits in a row, even when split by spaces, dots, dashes, underscores or slashes, so a card number can't be stored by mistake (same rule as the app's `SubscriptionRules.isSafePaymentLabel`).
 
 ## Working on the schema
