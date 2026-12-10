@@ -260,7 +260,11 @@
   "@settingsLogOutFailed": {
     "description": "Snack bar when log out fails."
   },
-  "authFailed": "Couldn't sign you in. Check your connection and try again.",
+  "authTooManyAttempts": "Too many attempts. Wait a few minutes and try again.",
+  "@authTooManyAttempts": {
+    "description": "Snack bar when the server rate-limits sign-in or sign-up."
+  },
+  "authFailed": "Couldn't sign you in. Please try again.",
   "notificationsOffTitle": "Reminders are off",
   "@notificationsOffTitle": {
     "description": "Home card title when notifications are not allowed."

@@ -45,6 +45,12 @@ class AuthViewModel extends _$AuthViewModel {
   Future<AuthOutcome> continueWith(SocialProvider provider) =>
       _run(() => ref.read(authRepositoryProvider).continueWith(provider));
 
+  /// The server refused the address: show it on the email field, like a typo.
+  AuthOutcome _rejectEmail() {
+    state = state.copyWith(emailError: EmailError.invalid);
+    return AuthOutcome.invalid;
+  }
+
   Future<AuthOutcome> _run(Future<void> Function() call) async {
     try {
       await call();
@@ -54,6 +60,8 @@ class AuthViewModel extends _$AuthViewModel {
         InvalidCredentialsException() => AuthOutcome.wrongCredentials,
         EmailInUseException() => AuthOutcome.emailInUse,
         EmailNotConfirmedException() => AuthOutcome.notConfirmed,
+        InvalidEmailException() => _rejectEmail(),
+        TooManyAttemptsException() => AuthOutcome.tooManyAttempts,
         AuthOfflineException() => AuthOutcome.offline,
         _ => AuthOutcome.failed,
       };

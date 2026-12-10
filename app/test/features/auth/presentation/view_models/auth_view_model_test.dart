@@ -146,4 +146,42 @@ void main() {
     }
     expect(prefs.values[PreferencesOnboardingRepository.key], isNull);
   });
+
+  test(
+    'an address the server refuses shows on the email field, not as a connection error',
+    () async {
+      when(
+        () => repository.signUp(
+          email: any(named: 'email'),
+          password: any(named: 'password'),
+        ),
+      ).thenThrow(const InvalidEmailException());
+      final c = create();
+
+      final outcome = await viewModel(
+        c,
+        AuthMode.signUp,
+      ).submit(email: 'ios@gmail.com', password: 'Test@12345');
+
+      expect(outcome, AuthOutcome.invalid);
+      expect(c.read(authViewModelProvider(AuthMode.signUp)).emailError, EmailError.invalid);
+      expect(prefs.values[PreferencesOnboardingRepository.key], isNull);
+    },
+  );
+
+  test('too many attempts says to wait', () async {
+    when(
+      () => repository.logIn(
+        email: any(named: 'email'),
+        password: any(named: 'password'),
+      ),
+    ).thenThrow(const TooManyAttemptsException());
+
+    final outcome = await viewModel(
+      create(),
+      AuthMode.logIn,
+    ).submit(email: 'me@mail.org', password: 'whatever');
+
+    expect(outcome, AuthOutcome.tooManyAttempts);
+  });
 }
