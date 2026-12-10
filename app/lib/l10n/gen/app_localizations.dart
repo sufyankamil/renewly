@@ -590,10 +590,16 @@ abstract class AppLocalizations {
   /// **'Couldn\'t log out. Try again.'**
   String get settingsLogOutFailed;
 
+  /// Snack bar when the server rate-limits sign-in or sign-up.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a few minutes and try again.'**
+  String get authTooManyAttempts;
+
   /// No description provided for @authFailed.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t sign you in. Check your connection and try again.'**
+  /// **'Couldn\'t sign you in. Please try again.'**
   String get authFailed;
 
   /// Home card title when notifications are not allowed.

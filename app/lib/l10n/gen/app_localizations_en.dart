@@ -326,7 +326,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLogOutFailed => 'Couldn\'t log out. Try again.';
 
   @override
-  String get authFailed => 'Couldn\'t sign you in. Check your connection and try again.';
+  String get authTooManyAttempts => 'Too many attempts. Wait a few minutes and try again.';
+
+  @override
+  String get authFailed => 'Couldn\'t sign you in. Please try again.';
 
   @override
   String get notificationsOffTitle => 'Reminders are off';

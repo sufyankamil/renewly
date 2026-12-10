@@ -57,6 +57,16 @@ class EmailNotConfirmedException implements Exception {
   const new();
 }
 
+/// The server refused the email address (for example one that can't receive mail).
+class InvalidEmailException implements Exception {
+  const new();
+}
+
+/// Too many attempts in a short time; the server asks to wait.
+class TooManyAttemptsException implements Exception {
+  const new();
+}
+
 /// The server couldn't be reached.
 class AuthOfflineException implements Exception {
   const new();

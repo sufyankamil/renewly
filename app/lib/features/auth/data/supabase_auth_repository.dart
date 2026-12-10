@@ -62,5 +62,7 @@ Exception mapAuthError({String? code, String? statusCode}) => switch (code) {
   'invalid_credentials' => const InvalidCredentialsException(),
   'user_already_exists' || 'email_exists' => const EmailInUseException(),
   'email_not_confirmed' => const EmailNotConfirmedException(),
+  'email_address_invalid' => const InvalidEmailException(),
+  'over_email_send_rate_limit' || 'over_request_rate_limit' => const TooManyAttemptsException(),
   _ => Exception('Auth failed (${code ?? statusCode ?? 'unknown'})'),
 };

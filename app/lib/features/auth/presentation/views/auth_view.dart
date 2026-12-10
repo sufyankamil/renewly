@@ -53,6 +53,7 @@ class _AuthViewState extends ConsumerState<AuthView> {
       AuthOutcome.wrongCredentials => l10n.authWrongCredentials,
       AuthOutcome.emailInUse => l10n.authEmailInUse,
       AuthOutcome.notConfirmed => l10n.authNotConfirmed,
+      AuthOutcome.tooManyAttempts => l10n.authTooManyAttempts,
       AuthOutcome.offline => l10n.authOffline,
       AuthOutcome.failed => l10n.authFailed,
     };

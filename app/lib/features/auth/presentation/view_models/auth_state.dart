@@ -31,6 +31,9 @@ enum AuthOutcome {
   /// The email address hasn't been confirmed yet.
   notConfirmed,
 
+  /// Too many attempts; wait a few minutes.
+  tooManyAttempts,
+
   /// No connection.
   offline,
 
