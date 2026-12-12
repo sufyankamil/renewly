@@ -1603,4 +1603,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get familyTryAgain => 'Try again';
+
+  @override
+  String subsPerMonthShort(String amount) {
+    return '$amount / mo';
+  }
+
+  @override
+  String subsMoreCurrencies(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String get subsSpendByCurrency => 'Spend by currency';
+
+  @override
+  String get subsSpendShowAll => 'Show spending in every currency';
+
+  @override
+  String get subsNotConverted =>
+      'Each currency is totalled on its own: Renewly doesn\'t convert between them.';
 }

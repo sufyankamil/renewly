@@ -2689,6 +2689,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get familyTryAgain;
+
+  /// Compact monthly cost on a currency chip in the You spend card.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} / mo'**
+  String subsPerMonthShort(String amount);
+
+  /// Chip in the You spend card when more currencies don't fit.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String subsMoreCurrencies(int count);
+
+  /// Title of the sheet listing totals per currency.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend by currency'**
+  String get subsSpendByCurrency;
+
+  /// Semantic hint on the You spend card: opens the sheet with all currencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Show spending in every currency'**
+  String get subsSpendShowAll;
+
+  /// Note in the Spend by currency sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Each currency is totalled on its own: Renewly doesn\'t convert between them.'**
+  String get subsNotConverted;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -29,21 +29,30 @@ abstract final class SubscriptionOverview {
     cycleDays: subscription.cycleDays,
   );
 
-  /// What the active, paid subscriptions cost, one entry per currency, A to Z by currency.
+  /// What the active, paid subscriptions cost, one entry per currency. [main] (the user's
+  /// default currency) comes first, then the currencies with the most subscriptions, then A
+  /// to Z.
   ///
   /// Amounts in different currencies are never added together: there is no exchange rate
   /// offline. Free trials and cancelled subscriptions cost nothing yet, so they are left out.
-  static List<CurrencyTotal> totals(Iterable<Subscription> subscriptions) {
+  static List<CurrencyTotal> totals(Iterable<Subscription> subscriptions, {String? main}) {
     final monthly = <String, int>{};
     final yearly = <String, int>{};
+    final count = <String, int>{};
     for (final s in subscriptions) {
       if (s.status != SubscriptionStatus.active || s.isTrial) continue;
+      count[s.currency] = (count[s.currency] ?? 0) + 1;
       monthly[s.currency] = (monthly[s.currency] ?? 0) + monthlyMinor(s);
       yearly[s.currency] =
           (yearly[s.currency] ?? 0) +
           Billing.yearlyMinor(s.amountMinor, s.billingCycle, cycleDays: s.cycleDays);
     }
-    final currencies = monthly.keys.toList()..sort();
+    final currencies = monthly.keys.toList()
+      ..sort((a, b) {
+        if (a == main || b == main) return a == main ? -1 : 1;
+        final byCount = count[b]!.compareTo(count[a]!);
+        return byCount != 0 ? byCount : a.compareTo(b);
+      });
     return [
       for (final currency in currencies)
         (currency: currency, monthlyMinor: monthly[currency]!, yearlyMinor: yearly[currency]!),

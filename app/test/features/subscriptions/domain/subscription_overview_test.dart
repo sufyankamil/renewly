@@ -37,7 +37,25 @@ void main() {
   });
 
   group('totals', () {
-    test('one line per currency, A to Z, never mixing currencies', () {
+    test('the main currency first, then by how many, then A to Z', () {
+      final all = [
+        sub('Netflix', 5600),
+        sub('Disney+', 10000, currency: 'INR'),
+        sub('Google One', 15000, currency: 'INR'),
+        sub('YouTube', 50000, currency: 'KWD'),
+        sub('Spotify', 999, currency: 'EUR'),
+      ];
+      List<String> order({String? main}) => [
+        for (final t in SubscriptionOverview.totals(all, main: main)) t.currency,
+      ];
+
+      expect(order(main: 'KWD'), ['KWD', 'INR', 'AED', 'EUR']);
+      expect(order(), ['INR', 'AED', 'EUR', 'KWD']);
+      // A main currency with nothing in it adds no line.
+      expect(order(main: 'USD'), ['INR', 'AED', 'EUR', 'KWD']);
+    });
+
+    test('one line per currency, never mixing currencies', () {
       final totals = SubscriptionOverview.totals([
         sub('Netflix', 5600),
         sub('iCloud', 1200, cycle: BillingCycle.yearly),

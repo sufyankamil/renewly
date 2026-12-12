@@ -66,8 +66,58 @@ String formatAmountMinor(int amountMinor, String currency) {
   return '$major.$minor';
 }
 
-/// Formats minor units for display, with the currency code and thousands separators:
-/// `180000, 'INR'` → `INR 1,800.00`. Input fields use [formatAmountMinor] instead.
+// Display symbols that can't be mistaken for another currency: dollars carry their country,
+// and Gulf currencies use the Latin abbreviations seen on local prices and receipts.
+const _symbols = {
+  'USD': r'US$',
+  'CAD': r'CA$',
+  'AUD': r'A$',
+  'NZD': r'NZ$',
+  'SGD': r'S$',
+  'HKD': r'HK$',
+  'EUR': '€',
+  'GBP': '£',
+  'JPY': '¥',
+  'CNY': 'CN¥',
+  'INR': '₹',
+  'PKR': 'Rs',
+  'LKR': 'Rs',
+  'NPR': 'Rs',
+  'BDT': '৳',
+  'PHP': '₱',
+  'KRW': '₩',
+  'NGN': '₦',
+  'TRY': '₺',
+  'ILS': '₪',
+  'VND': '₫',
+  'THB': '฿',
+  'UAH': '₴',
+  'RUB': '₽',
+  'EGP': 'E£',
+  'AED': 'AED',
+  'SAR': 'SR',
+  'QAR': 'QR',
+  'KWD': 'KD',
+  'BHD': 'BD',
+  'OMR': 'RO',
+  'JOD': 'JD',
+  'CHF': 'CHF',
+  'ZAR': 'R',
+  'BRL': r'R$',
+  'MXN': r'MX$',
+};
+
+/// The symbol shown before amounts in [currency]: `₹` for INR, `KD` for KWD. Currencies
+/// without a well-known symbol show their code.
+String currencySymbol(String currency) {
+  final code = currency.toUpperCase();
+  return _symbols[code] ?? code;
+}
+
+/// Formats minor units for display, with the currency's symbol and thousands separators:
+/// `180000, 'INR'` → `₹1,800.00`, `1234567, 'KWD'` → `KD 1,234.567`. A symbol that ends in a
+/// letter gets a space. Input fields use [formatAmountMinor], and exports the plain amount
+/// with the ISO code.
 String formatMoney(int amountMinor, String currency) {
   final sign = amountMinor < 0 ? '-' : '';
   final plain = formatAmountMinor(amountMinor.abs(), currency);
@@ -79,7 +129,9 @@ String formatMoney(int amountMinor, String currency) {
     if (i > 0 && (whole.length - i) % 3 == 0) grouped.write(',');
     grouped.write(whole[i]);
   }
-  return '$currency $sign$grouped$fraction';
+  final symbol = currencySymbol(currency);
+  final gap = RegExp(r'[A-Za-z]$').hasMatch(symbol) ? ' ' : '';
+  return '$sign$symbol$gap$grouped$fraction';
 }
 
 int _pow10(int exponent) {

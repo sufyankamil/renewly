@@ -1545,5 +1545,15 @@
   "familyProblemFailed": "That didn't work. Try again.",
   "@familyProblemFailed": {"description": "Family error."},
   "familyTryAgain": "Try again",
-  "@familyTryAgain": {"description": "Button: retry loading the invite code."}
+  "@familyTryAgain": {"description": "Button: retry loading the invite code."},
+  "subsPerMonthShort": "{amount} / mo",
+  "@subsPerMonthShort": {"description": "Compact monthly cost on a currency chip in the You spend card.", "placeholders": {"amount": {"type": "String", "example": "KD 50.000"}}},
+  "subsMoreCurrencies": "+{count} more",
+  "@subsMoreCurrencies": {"description": "Chip in the You spend card when more currencies don't fit.", "placeholders": {"count": {"type": "int"}}},
+  "subsSpendByCurrency": "Spend by currency",
+  "@subsSpendByCurrency": {"description": "Title of the sheet listing totals per currency."},
+  "subsSpendShowAll": "Show spending in every currency",
+  "@subsSpendShowAll": {"description": "Semantic hint on the You spend card: opens the sheet with all currencies."},
+  "subsNotConverted": "Each currency is totalled on its own: Renewly doesn't convert between them.",
+  "@subsNotConverted": {"description": "Note in the Spend by currency sheet."}
 }

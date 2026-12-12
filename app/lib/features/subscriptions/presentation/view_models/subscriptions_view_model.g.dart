@@ -39,7 +39,7 @@ final class SubscriptionsViewModelProvider
   SubscriptionsViewModel create() => SubscriptionsViewModel();
 }
 
-String _$subscriptionsViewModelHash() => r'bde3d7757260250b3d8d9a42dfa2dc3b2b7928f2';
+String _$subscriptionsViewModelHash() => r'12a2533122d500659e33366fa5e7f24c830b026c';
 
 /// ViewModel for the Subscriptions tab (`s-subs`). No Flutter UI imports allowed here
 /// (AGENTS.md §4).

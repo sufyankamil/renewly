@@ -17,7 +17,8 @@ mixin _$SubscriptionsState {
 
 /// Active subscriptions, in [sort] order.
  List<SubscriptionListItem> get active;/// Cancelled subscriptions, A to Z.
- List<SubscriptionListItem> get archived;/// What the active, paid subscriptions cost, one entry per currency.
+ List<SubscriptionListItem> get archived;/// What the active, paid subscriptions cost, one entry per currency, the main one first
+/// (the default currency, else the one with the most subscriptions).
  List<CurrencyTotal> get totals;/// True when an active subscription is in a free trial, which [totals] leave out.
  bool get hasTrials; SubscriptionSort get sort;
 /// Create a copy of SubscriptionsState
@@ -241,9 +242,11 @@ class _SubscriptionsState extends SubscriptionsState {
   return EqualUnmodifiableListView(_archived);
 }
 
-/// What the active, paid subscriptions cost, one entry per currency.
+/// What the active, paid subscriptions cost, one entry per currency, the main one first
+/// (the default currency, else the one with the most subscriptions).
  final  List<CurrencyTotal> _totals;
-/// What the active, paid subscriptions cost, one entry per currency.
+/// What the active, paid subscriptions cost, one entry per currency, the main one first
+/// (the default currency, else the one with the most subscriptions).
 @override List<CurrencyTotal> get totals {
   if (_totals is EqualUnmodifiableListView) return _totals;
   // ignore: implicit_dynamic_type
