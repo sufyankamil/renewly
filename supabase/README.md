@@ -4,7 +4,7 @@ Database schema, Row Level Security and tests. Rules: [`../AGENTS.md`](../AGENTS
 
 ## What's stored here
 
-Only **item details** that sync between a user's devices. Document images, OCR text, reminders, card numbers and document numbers are never stored in Supabase. The `extract-fields` Edge Function passes a scan's redacted text to the AI provider when the user asks for it, without storing or logging it ([ADR 0003](../docs/decisions/0003-ai-reading-sends-redacted-text.md)).
+Only **item details** that sync between a user's devices, and the details of items their owner shares with their family ([ADR 0004](../docs/decisions/0004-family-sharing-chosen-items.md)). Document images, OCR text, reminders, card numbers and document numbers are never stored in Supabase. The `extract-fields` Edge Function passes a scan's redacted text to the AI provider when the user asks for it, without storing or logging it ([ADR 0003](../docs/decisions/0003-ai-reading-sends-redacted-text.md)).
 
 | Table | Holds |
 |---|---|
@@ -12,6 +12,9 @@ Only **item details** that sync between a user's devices. Document images, OCR t
 | `items` | Documents, warranties, receipts: title, category, dates, where the original is kept, reminder offsets |
 | `subscriptions` | Recurring payments and trials: amount (integer minor units + ISO currency), cycle, next renewal and billing day (kept across short months), where subscribed, payment label, how to cancel |
 | `user_settings` | Reminder defaults, reminder time, currency for new subscriptions (null follows the device), backup provider |
+| `families` | A household of up to 6 accounts; `reset_at` tells devices to re-pull the others' shared rows |
+| `family_members` | Who is in each family (one family per account), the name the others see, owner or member |
+| `family_invites` | Single-use 8-character codes, one open per family, expiring after 7 days |
 | `extraction_usage` | AI readings per user per UTC day, for the `extract-fields` daily limit (counts only) |
 
 ### Sync columns (every synced table)
@@ -28,6 +31,10 @@ Only **item details** that sync between a user's devices. Document images, OCR t
 - RLS is on for every table; each policy is `to authenticated` **and** checks `(select auth.uid()) = user_id`. Updates also check `with check`, so a row can't be handed to another user.
 - `anon` has no grants. `authenticated` is granted explicitly, because new tables aren't exposed to the Data API automatically.
 - Items can only link to the same user's people (composite foreign key).
+- **Family sharing (#88):** `items` and `subscriptions` have `shared_with_family`. Members of the owner's family can read a shared row (and the person it's for) but never change it: insert, update and delete stay owner-only. The read policies use `user_id in (select public.my_family_member_ids())`, which runs once per query.
+  - The family tables are read-only through the Data API. Changes go through `security definer` functions that check the rules: `create_family`, `create_family_invite` (owner, returns the open code or a new one), `cancel_family_invite`, `preview_family_invite`, `join_family`, `leave_family`, `remove_family_member` (owner). Errors are short codes the app maps to its own text: `already_in_family`, `not_in_family`, `not_owner`, `family_full`, `invite_invalid`, `cannot_remove_self`, `not_a_member`.
+  - Leaving or being removed turns that person's share switches off (moving `updated_at` forward). If the owner leaves, the member who joined earliest becomes owner; the last one out deletes the family. A row saved with the switch on by someone outside a family is stored with it off.
+  - Joining, leaving, or a row stopping being shared moves `families.reset_at`, because members can no longer read a row they need to drop.
 - `public.rls_auto_enable()` (hosted projects only, from Supabase's "enable RLS automatically" setting) can't be called through the API: migration `lock_down_rls_auto_enable` revokes `EXECUTE`. Its event trigger keeps working.
 - `payment_label` rejects five or more digits in a row, even when split by spaces, dots, dashes, underscores or slashes, so a card number can't be stored by mistake (same rule as the app's `SubscriptionRules.isSafePaymentLabel`).
 
