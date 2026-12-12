@@ -67,4 +67,20 @@ void main() {
 
     expect(seen, [ReminderTime.standard, const ReminderTime(6, 0)]);
   });
+
+  test('both kinds of reminders start on and can be turned off one at a time (#73)', () async {
+    expect(await repository.watch().first, const AppSettings());
+
+    await repository.setSubscriptionReminders(on: false);
+    var settings = await repository.watch().first;
+    expect(settings.subscriptionReminders, isFalse);
+    expect(settings.documentReminders, isTrue);
+
+    await repository.setDocumentReminders(on: false);
+    await repository.setSubscriptionReminders(on: true);
+    settings = await repository.watch().first;
+    expect(settings.documentReminders, isFalse);
+    expect(settings.subscriptionReminders, isTrue);
+    expect((await db.select(db.userSettings).getSingle()).syncState, SyncState.pending);
+  });
 }

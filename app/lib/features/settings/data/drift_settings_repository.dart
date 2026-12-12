@@ -26,6 +26,8 @@ class DriftSettingsRepository implements SettingsRepository {
           : AppSettings(
               reminderTime: ReminderTime.tryParse(row.reminderTime) ?? ReminderTime.standard,
               currency: row.currency,
+              documentReminders: row.documentReminders,
+              subscriptionReminders: row.subscriptionReminders,
             ),
     );
   }
@@ -41,6 +43,14 @@ class DriftSettingsRepository implements SettingsRepository {
     }
     return _write(UserSettingsCompanion(currency: Value(currency)));
   }
+
+  @override
+  Future<void> setDocumentReminders({required bool on}) =>
+      _write(UserSettingsCompanion(documentReminders: Value(on)));
+
+  @override
+  Future<void> setSubscriptionReminders({required bool on}) =>
+      _write(UserSettingsCompanion(subscriptionReminders: Value(on)));
 
   // Inserts the row with [changes] (other columns take their defaults), or updates only
   // [changes] when it exists. Every change is marked for sync.

@@ -361,11 +361,19 @@
   "settingsReminderTimeHint": "When reminders arrive on their day",
   "settingsDocumentReminders": "Documents",
   "@settingsDocumentReminders": {
-    "description": "Default reminder offsets for documents (not built yet)."
+    "description": "Switch in Settings: whether documents get reminders."
   },
   "settingsSubscriptionReminders": "Subscriptions",
   "@settingsSubscriptionReminders": {
-    "description": "Default reminder offset for subscriptions (not built yet)."
+    "description": "Switch in Settings: whether subscriptions get reminders."
+  },
+  "settingsDocumentRemindersHint": "Before documents expire",
+  "@settingsDocumentRemindersHint": {
+    "description": "Under the Document reminders switch in Settings."
+  },
+  "settingsSubscriptionRemindersHint": "Before renewals and trial ends",
+  "@settingsSubscriptionRemindersHint": {
+    "description": "Under the Subscription reminders switch in Settings."
   },
   "settingsSectionSubscriptions": "Subscriptions",
   "settingsCurrency": "Default currency",

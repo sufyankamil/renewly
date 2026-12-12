@@ -21,7 +21,7 @@ class AppDatabase extends _$AppDatabase {
   new([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'renewly'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -37,6 +37,11 @@ class AppDatabase extends _$AppDatabase {
         // Settings: a null currency follows the device's region. SQLite can't drop NOT NULL in
         // place, so the one-row table is rebuilt.
         await m.alterTable(TableMigration(schema.userSettings));
+      },
+      from2To3: (m, schema) async {
+        // Issue #73: document and subscription reminders can be turned off. Both start on.
+        await m.addColumn(schema.userSettings, schema.userSettings.documentReminders);
+        await m.addColumn(schema.userSettings, schema.userSettings.subscriptionReminders);
       },
     ),
     beforeOpen: (details) async {

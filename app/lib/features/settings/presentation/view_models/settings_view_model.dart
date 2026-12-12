@@ -33,6 +33,10 @@ abstract class SettingsState with _$SettingsState {
     /// The currency for the device's region, used while [currency] is null.
     required String deviceCurrency,
 
+    /// Whether documents and subscriptions get reminders (#73).
+    @Default(true) bool documentReminders,
+    @Default(true) bool subscriptionReminders,
+
     /// The installed version, or null while it loads (or if the platform can't tell).
     String? appVersion,
 
@@ -78,6 +82,8 @@ class SettingsViewModel extends _$SettingsViewModel {
         .map(
           (settings) => SettingsState(
             reminderTime: settings.reminderTime,
+            documentReminders: settings.documentReminders,
+            subscriptionReminders: settings.subscriptionReminders,
             currency: settings.currency,
             deviceCurrency: deviceCurrency,
             appVersion: appVersion,
@@ -92,6 +98,14 @@ class SettingsViewModel extends _$SettingsViewModel {
   /// Saves the reminder time. Returns false if it couldn't be saved.
   Future<bool> setReminderTime(ReminderTime time) =>
       _guard(() => ref.read(settingsRepositoryProvider).setReminderTime(time));
+
+  /// Turns document expiry reminders on or off. Returns false if it couldn't be saved.
+  Future<bool> setDocumentReminders({required bool on}) =>
+      _guard(() => ref.read(settingsRepositoryProvider).setDocumentReminders(on: on));
+
+  /// Turns subscription reminders on or off. Returns false if it couldn't be saved.
+  Future<bool> setSubscriptionReminders({required bool on}) =>
+      _guard(() => ref.read(settingsRepositoryProvider).setSubscriptionReminders(on: on));
 
   /// Saves the currency for new subscriptions; null follows the device. Returns false if it
   /// couldn't be saved.

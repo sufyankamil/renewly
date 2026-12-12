@@ -163,12 +163,15 @@ void main() {
           UserSettingsCompanion.insert(
             reminderTime: const Value('07:30'),
             currency: const Value('EUR'),
+            subscriptionReminders: const Value(false),
             updatedAt: Value(DateTime.utc(2026, 12, 10, 9)),
             syncState: const Value(SyncState.pending),
           ),
         );
     await phoneSync.sync(user);
     expect(remote.tables['user_settings']!.values.single['reminder_time'], '07:30');
+    expect(remote.tables['user_settings']!.values.single['subscription_reminders'], isFalse);
+    expect(remote.tables['user_settings']!.values.single['document_reminders'], isTrue);
 
     // Postgres returns time as HH:mm:ss.
     remote.tables['user_settings']!.values.single['reminder_time'] = '07:30:00';
@@ -177,6 +180,8 @@ void main() {
     final settings = await tablet.select(tablet.userSettings).getSingle();
     expect(settings.reminderTime, '07:30');
     expect(settings.currency, 'EUR');
+    expect(settings.subscriptionReminders, isFalse);
+    expect(settings.documentReminders, isTrue);
     expect(settings.syncState, SyncState.synced);
   });
 

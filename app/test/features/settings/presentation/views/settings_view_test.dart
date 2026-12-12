@@ -56,7 +56,7 @@ void main() {
   testWidgets('rows that are not built yet are disabled and say so', (tester) async {
     await pumpSettings(tester);
 
-    for (final title in ['Documents', 'Export data']) {
+    for (final title in ['Export data']) {
       await tester.scrollUntilVisible(find.text(title), 100);
       final tile = tester.widget<ListTile>(find.widgetWithText(ListTile, title));
       expect(tile.enabled, isFalse, reason: title);
@@ -124,6 +124,29 @@ void main() {
     await settleDatabase(tester);
 
     expect((await savedSettings(tester, db)).currency, isNull);
+  });
+
+  testWidgets('reminder switches start on and turning one off saves it (#73)', (tester) async {
+    final db = await pumpSettings(tester);
+
+    final subscriptions = find.widgetWithText(SwitchListTile, 'Subscriptions');
+    await tester.scrollUntilVisible(subscriptions, 100);
+    expect(tester.widget<SwitchListTile>(subscriptions).value, isTrue);
+    expect(
+      tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, 'Documents')).value,
+      isTrue,
+    );
+    expect(find.text('Before renewals and trial ends'), findsOneWidget);
+
+    await tester.ensureVisible(subscriptions);
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: subscriptions, matching: find.byType(Switch)));
+    await settleDatabase(tester);
+
+    final saved = await savedSettings(tester, db);
+    expect(saved.subscriptionReminders, isFalse);
+    expect(saved.documentReminders, isTrue);
+    expect(tester.widget<SwitchListTile>(subscriptions).value, isFalse);
   });
 
   testWidgets('picking a reminder time saves it', (tester) async {
@@ -243,7 +266,7 @@ void main() {
       await pumpBackup(tester, signedIn: false);
 
       expect(find.text('Sign in to back up to your own cloud.'), findsOneWidget);
-      final toggle = tester.widget<SwitchListTile>(find.byType(SwitchListTile));
+      final toggle = tester.widget<SwitchListTile>(find.byType(SwitchListTile).last);
       expect(toggle.onChanged, isNull);
       final restore = tester.widget<ListTile>(find.widgetWithText(ListTile, 'Restore from backup'));
       expect(restore.enabled, isFalse);

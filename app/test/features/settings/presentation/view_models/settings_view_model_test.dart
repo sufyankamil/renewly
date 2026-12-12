@@ -31,6 +31,8 @@ void main() {
     when(() => repository.watch()).thenAnswer((_) => settings.stream);
     when(() => repository.setReminderTime(any())).thenAnswer((_) async {});
     when(() => repository.setCurrency(any())).thenAnswer((_) async {});
+    when(() => repository.setDocumentReminders(on: any(named: 'on'))).thenAnswer((_) async {});
+    when(() => repository.setSubscriptionReminders(on: any(named: 'on'))).thenAnswer((_) async {});
   });
 
   tearDown(() => settings.close());
@@ -143,5 +145,26 @@ void main() {
 
     expect(permission.requests, 1);
     expect((await next(container, const AppSettings())).notifications, NotificationAccess.granted);
+  });
+
+  test('shows and saves which kinds of reminders are on (#73)', () async {
+    final container = await create();
+    final state = await next(container, const AppSettings(documentReminders: false));
+    expect(state.documentReminders, isFalse);
+    expect(state.subscriptionReminders, isTrue);
+
+    final viewModel = container.read(settingsViewModelProvider.notifier);
+    expect(await viewModel.setDocumentReminders(on: true), isTrue);
+    expect(await viewModel.setSubscriptionReminders(on: false), isTrue);
+    verify(() => repository.setDocumentReminders(on: true)).called(1);
+    verify(() => repository.setSubscriptionReminders(on: false)).called(1);
+  });
+
+  test('a reminder switch that fails to save is reported', () async {
+    when(() => repository.setSubscriptionReminders(on: any(named: 'on')))
+        .thenThrow(Exception('disk full'));
+    final viewModel = (await create()).read(settingsViewModelProvider.notifier);
+
+    expect(await viewModel.setSubscriptionReminders(on: false), isFalse);
   });
 }

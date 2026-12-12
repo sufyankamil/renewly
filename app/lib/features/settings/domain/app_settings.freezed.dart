@@ -283,7 +283,9 @@ as int,
 mixin _$AppSettings {
 
  ReminderTime get reminderTime;/// ISO 4217 currency new subscriptions start with. Null follows the device's region.
- String? get currency;
+ String? get currency;/// Whether documents get expiry reminders (#73).
+ bool get documentReminders;/// Whether subscriptions get renewal and trial reminders (#73).
+ bool get subscriptionReminders;
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -295,20 +297,20 @@ $AppSettingsCopyWith<AppSettings> get copyWith => _$AppSettingsCopyWithImpl<AppS
 @override
 bool operator ==(Object other) {
   final _this = this as AppSettings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.reminderTime, _this.reminderTime) || other.reminderTime == _this.reminderTime)&&(identical(other.currency, _this.currency) || other.currency == _this.currency));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.reminderTime, _this.reminderTime) || other.reminderTime == _this.reminderTime)&&(identical(other.currency, _this.currency) || other.currency == _this.currency)&&(identical(other.documentReminders, _this.documentReminders) || other.documentReminders == _this.documentReminders)&&(identical(other.subscriptionReminders, _this.subscriptionReminders) || other.subscriptionReminders == _this.subscriptionReminders));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AppSettings;
-  return Object.hash(runtimeType,_this.reminderTime,_this.currency);
+  return Object.hash(runtimeType,_this.reminderTime,_this.currency,_this.documentReminders,_this.subscriptionReminders);
 }
 
 @override
 String toString() {
   final _this = this as AppSettings;
-  return 'AppSettings(reminderTime: ${_this.reminderTime}, currency: ${_this.currency})';
+  return 'AppSettings(reminderTime: ${_this.reminderTime}, currency: ${_this.currency}, documentReminders: ${_this.documentReminders}, subscriptionReminders: ${_this.subscriptionReminders})';
 }
 
 
@@ -319,7 +321,7 @@ abstract mixin class $AppSettingsCopyWith<$Res>  {
   factory $AppSettingsCopyWith(AppSettings value, $Res Function(AppSettings) _then) = _$AppSettingsCopyWithImpl;
 @useResult
 $Res call({
- ReminderTime reminderTime, String? currency
+ ReminderTime reminderTime, String? currency, bool documentReminders, bool subscriptionReminders
 });
 
 
@@ -336,11 +338,13 @@ class _$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? reminderTime = null,Object? currency = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? reminderTime = null,Object? currency = freezed,Object? documentReminders = null,Object? subscriptionReminders = null,}) {
   return _then(AppSettings(
 reminderTime: null == reminderTime ? _self.reminderTime : reminderTime // ignore: cast_nullable_to_non_nullable
 as ReminderTime,currency: freezed == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,documentReminders: null == documentReminders ? _self.documentReminders : documentReminders // ignore: cast_nullable_to_non_nullable
+as bool,subscriptionReminders: null == subscriptionReminders ? _self.subscriptionReminders : subscriptionReminders // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 /// Create a copy of AppSettings
@@ -434,10 +438,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ReminderTime reminderTime,  String? currency)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ReminderTime reminderTime,  String? currency,  bool documentReminders,  bool subscriptionReminders)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.reminderTime,_that.currency);case _:
+return $default(_that.reminderTime,_that.currency,_that.documentReminders,_that.subscriptionReminders);case _:
   return orElse();
 
 }
@@ -455,10 +459,10 @@ return $default(_that.reminderTime,_that.currency);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ReminderTime reminderTime,  String? currency)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ReminderTime reminderTime,  String? currency,  bool documentReminders,  bool subscriptionReminders)  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings():
-return $default(_that.reminderTime,_that.currency);case _:
+return $default(_that.reminderTime,_that.currency,_that.documentReminders,_that.subscriptionReminders);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -475,10 +479,10 @@ return $default(_that.reminderTime,_that.currency);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ReminderTime reminderTime,  String? currency)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ReminderTime reminderTime,  String? currency,  bool documentReminders,  bool subscriptionReminders)?  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.reminderTime,_that.currency);case _:
+return $default(_that.reminderTime,_that.currency,_that.documentReminders,_that.subscriptionReminders);case _:
   return null;
 
 }
@@ -490,12 +494,16 @@ return $default(_that.reminderTime,_that.currency);case _:
 
 
 class _AppSettings implements AppSettings {
-  const _AppSettings({this.reminderTime = ReminderTime.standard, this.currency});
+  const _AppSettings({this.reminderTime = ReminderTime.standard, this.currency, this.documentReminders = true, this.subscriptionReminders = true});
   
 
 @override@JsonKey() final  ReminderTime reminderTime;
 /// ISO 4217 currency new subscriptions start with. Null follows the device's region.
 @override final  String? currency;
+/// Whether documents get expiry reminders (#73).
+@override@JsonKey() final  bool documentReminders;
+/// Whether subscriptions get renewal and trial reminders (#73).
+@override@JsonKey() final  bool subscriptionReminders;
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -507,18 +515,18 @@ _$AppSettingsCopyWith<_AppSettings> get copyWith => __$AppSettingsCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.reminderTime, reminderTime) || other.reminderTime == reminderTime)&&(identical(other.currency, currency) || other.currency == currency));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.reminderTime, reminderTime) || other.reminderTime == reminderTime)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.documentReminders, documentReminders) || other.documentReminders == documentReminders)&&(identical(other.subscriptionReminders, subscriptionReminders) || other.subscriptionReminders == subscriptionReminders));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,reminderTime,currency);
+    return Object.hash(runtimeType,reminderTime,currency,documentReminders,subscriptionReminders);
 }
 
 @override
 String toString() {
-    return 'AppSettings(reminderTime: $reminderTime, currency: $currency)';
+    return 'AppSettings(reminderTime: $reminderTime, currency: $currency, documentReminders: $documentReminders, subscriptionReminders: $subscriptionReminders)';
 }
 
 
@@ -529,7 +537,7 @@ abstract mixin class _$AppSettingsCopyWith<$Res> implements $AppSettingsCopyWith
   factory _$AppSettingsCopyWith(_AppSettings value, $Res Function(_AppSettings) _then) = __$AppSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- ReminderTime reminderTime, String? currency
+ ReminderTime reminderTime, String? currency, bool documentReminders, bool subscriptionReminders
 });
 
 
@@ -546,11 +554,13 @@ class __$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? reminderTime = null,Object? currency = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? reminderTime = null,Object? currency = freezed,Object? documentReminders = null,Object? subscriptionReminders = null,}) {
   return _then(_AppSettings(
 reminderTime: null == reminderTime ? _self.reminderTime : reminderTime // ignore: cast_nullable_to_non_nullable
 as ReminderTime,currency: freezed == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,documentReminders: null == documentReminders ? _self.documentReminders : documentReminders // ignore: cast_nullable_to_non_nullable
+as bool,subscriptionReminders: null == subscriptionReminders ? _self.subscriptionReminders : subscriptionReminders // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
