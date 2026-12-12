@@ -818,6 +818,54 @@ abstract class AppLocalizations {
   /// **'App lock'**
   String get settingsAppLock;
 
+  /// Subtitle of the App lock switch in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for Face ID, fingerprint or your passcode to open Renewly'**
+  String get settingsAppLockHint;
+
+  /// Snackbar when App lock can't be turned on because the device has no biometrics or passcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up Face ID, a fingerprint or a passcode on this phone first.'**
+  String get settingsAppLockUnavailable;
+
+  /// Reason shown in the system Face ID / fingerprint prompt when turning App lock on.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm it\'s you to turn on App lock'**
+  String get appLockTurnOnReason;
+
+  /// Reason shown in the system prompt when turning App lock off.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm it\'s you to turn off App lock'**
+  String get appLockTurnOffReason;
+
+  /// Reason shown in the system prompt on the lock screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Renewly'**
+  String get appLockUnlockReason;
+
+  /// Heading on the lock screen shown while App lock is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Renewly is locked'**
+  String get appLockTitle;
+
+  /// Line under the lock screen heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with Face ID, your fingerprint or your passcode.'**
+  String get appLockMessage;
+
+  /// Button on the lock screen that shows the system prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get appLockUnlock;
+
   /// No description provided for @settingsFamily.
   ///
   /// In en, this message translates to:

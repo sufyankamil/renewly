@@ -6,6 +6,8 @@ import 'package:renewly/core/services/backup_service.dart';
 import 'package:renewly/core/services/clock.dart';
 import 'package:renewly/core/services/file_sharer.dart';
 import 'package:renewly/core/services/locale_currency.dart';
+import 'package:renewly/features/app_lock/data/app_lock_controller.dart';
+import 'package:renewly/features/app_lock/domain/app_lock_policy.dart';
 import 'package:renewly/features/auth/data/unavailable_auth_repository.dart';
 import 'package:renewly/features/auth/domain/auth_repository.dart';
 import 'package:renewly/features/backup/data/backup_controller.dart';
@@ -57,6 +59,9 @@ abstract class SettingsState with _$SettingsState {
 
     /// Backup to the user's own cloud (#65).
     @Default(BackupStatus()) BackupStatus backup,
+
+    /// Whether App lock is on (#76). Kept on this device only.
+    @Default(false) bool appLock,
   }) = _SettingsState;
 
   const new _();
@@ -81,6 +86,7 @@ class SettingsViewModel extends _$SettingsViewModel {
     final account = ref.watch(currentUserProvider).value;
     final sync = ref.watch(syncControllerProvider);
     final backup = ref.watch(backupControllerProvider);
+    final appLock = ref.watch(appLockEnabledProvider);
     return ref
         .watch(settingsRepositoryProvider)
         .watch()
@@ -96,6 +102,7 @@ class SettingsViewModel extends _$SettingsViewModel {
             account: account,
             sync: sync,
             backup: backup,
+            appLock: appLock,
           ),
         );
   }
@@ -164,6 +171,11 @@ class SettingsViewModel extends _$SettingsViewModel {
     final file = await ref.read(dataExporterProvider).export(today: ref.read(todayProvider));
     await ref.read(fileSharerProvider).share(file, mimeType: 'application/zip', origin: origin);
   });
+
+  /// Turns App lock on or off after the system prompt passes (#76). [reason] is the prompt's
+  /// text.
+  Future<AppLockChange> setAppLock({required bool on, required String reason}) =>
+      ref.read(appLockControllerProvider.notifier).setEnabled(on: on, reason: reason);
 
   static Future<BackupOutcome> _backup(Future<BackupManifest> Function() action) async {
     try {

@@ -7,6 +7,7 @@ import 'package:renewly/core/database/app_database.dart';
 import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/core/services/app_info.dart';
 import 'package:renewly/core/services/backup_service.dart';
+import 'package:renewly/core/services/device_auth.dart';
 import 'package:renewly/core/services/file_sharer.dart';
 import 'package:renewly/core/services/locale_currency.dart';
 import 'package:renewly/features/auth/data/unavailable_auth_repository.dart';
@@ -20,6 +21,7 @@ import 'package:renewly/features/settings/domain/app_settings.dart';
 
 import '../../../../helpers/backups.dart';
 import '../../../../helpers/database.dart';
+import '../../../../helpers/device_auth.dart';
 import '../../../../helpers/notifications.dart';
 import '../../../../helpers/router_app.dart';
 
@@ -58,7 +60,7 @@ void main() {
   testWidgets('rows that are not built yet are disabled and say so', (tester) async {
     await pumpSettings(tester);
 
-    for (final title in ['App lock']) {
+    for (final title in ['Family sharing']) {
       await tester.scrollUntilVisible(find.text(title), 100);
       final tile = tester.widget<ListTile>(find.widgetWithText(ListTile, title));
       expect(tile.enabled, isFalse, reason: title);
@@ -108,6 +110,37 @@ void main() {
       expect(find.text("Couldn't export your data. Try again."), findsOneWidget);
       expect(sharer.shared, isEmpty);
     });
+  });
+
+  testWidgets('App lock asks first, then turns on; without a device lock it says so (#76)', (
+    tester,
+  ) async {
+    final auth = FakeDeviceAuth(available: false);
+    await pumpRouterApp(
+      tester,
+      location: AppRoutes.settings,
+      overrides: [
+        deviceCurrencyProvider.overrideWithValue('AED'),
+        appVersionProvider.overrideWithValue(const AsyncData('1.0.0 (1)')),
+        deviceAuthProvider.overrideWithValue(auth),
+      ],
+    );
+    final row = find.widgetWithText(SwitchListTile, 'App lock');
+    await tester.scrollUntilVisible(row, 100);
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Set up Face ID'), findsOneWidget);
+    expect(tester.widget<SwitchListTile>(row).value, isFalse);
+
+    auth.available = true;
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+
+    expect(auth.reasons, ["Confirm it's you to turn on App lock"]);
+    expect(tester.widget<SwitchListTile>(row).value, isTrue);
   });
 
   testWidgets('the account row opens Create account', (tester) async {
@@ -312,7 +345,7 @@ void main() {
       await pumpBackup(tester, signedIn: false);
 
       expect(find.text('Sign in to back up to your own cloud.'), findsOneWidget);
-      final toggle = tester.widget<SwitchListTile>(find.byType(SwitchListTile).last);
+      final toggle = tester.widget<SwitchListTile>(backupSwitch());
       expect(toggle.onChanged, isNull);
       final restore = tester.widget<ListTile>(find.widgetWithText(ListTile, 'Restore from backup'));
       expect(restore.enabled, isFalse);
@@ -355,9 +388,9 @@ void main() {
       await finish(tester);
       expect(offset(), before);
 
-      await tester.tap(find.byType(SwitchListTile));
+      await tester.tap(backupSwitch());
       await tester.pump();
-      expect(find.byType(SwitchListTile), findsOneWidget);
+      expect(backupSwitch(), findsOneWidget);
       await finish(tester);
       expect(offset(), before);
     });
@@ -413,3 +446,7 @@ class _FakeExporter extends Fake implements DataExporter {
     return File('renewly-export.zip');
   }
 }
+
+/// The daily backup switch ("Back up to iCloud Drive" or "Back up to Google Drive").
+Finder backupSwitch() =>
+    find.ancestor(of: find.textContaining('Back up to '), matching: find.byType(SwitchListTile));

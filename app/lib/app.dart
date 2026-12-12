@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_router.dart';
 import 'package:renewly/core/theme/app_theme.dart';
+import 'package:renewly/features/app_lock/data/app_lock_controller.dart';
+import 'package:renewly/features/app_lock/presentation/views/app_lock_gate.dart';
 import 'package:renewly/features/backup/data/backup_controller.dart';
 import 'package:renewly/features/items/data/scan_cleanup.dart';
 import 'package:renewly/features/reminders/data/notification_access.dart';
@@ -46,7 +48,17 @@ class _RenewlyAppState extends ConsumerState<RenewlyApp> {
     // Scan images of documents that no longer exist (deleted elsewhere, unsaved scans).
     unawaited(ref.read(scanCleanupProvider.notifier).run());
     // Back in the foreground: the date or time zone may have changed.
-    _lifecycle = AppLifecycleListener(onResume: () => unawaited(_onResume()));
+    // App lock (#76): covers the screen when the app leaves the foreground, and locks it
+    // again after a while away.
+    final appLock = ref.read(appLockControllerProvider.notifier);
+    _lifecycle = AppLifecycleListener(
+      onInactive: appLock.obscured,
+      onHide: appLock.left,
+      onResume: () {
+        appLock.returned();
+        unawaited(_onResume());
+      },
+    );
   }
 
   Future<void> _onResume() async {
@@ -76,6 +88,7 @@ class _RenewlyAppState extends ConsumerState<RenewlyApp> {
       routerConfig: ref.watch(appRouterProvider),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, child) => AppLockGate(child: child ?? const SizedBox.shrink()),
     );
   }
 }

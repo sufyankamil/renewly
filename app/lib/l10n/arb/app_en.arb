@@ -404,6 +404,38 @@
   },
   "settingsSectionPrivacyPlan": "Privacy & plan",
   "settingsAppLock": "App lock",
+  "settingsAppLockHint": "Ask for Face ID, fingerprint or your passcode to open Renewly",
+  "@settingsAppLockHint": {
+    "description": "Subtitle of the App lock switch in Settings."
+  },
+  "settingsAppLockUnavailable": "Set up Face ID, a fingerprint or a passcode on this phone first.",
+  "@settingsAppLockUnavailable": {
+    "description": "Snackbar when App lock can't be turned on because the device has no biometrics or passcode."
+  },
+  "appLockTurnOnReason": "Confirm it's you to turn on App lock",
+  "@appLockTurnOnReason": {
+    "description": "Reason shown in the system Face ID / fingerprint prompt when turning App lock on."
+  },
+  "appLockTurnOffReason": "Confirm it's you to turn off App lock",
+  "@appLockTurnOffReason": {
+    "description": "Reason shown in the system prompt when turning App lock off."
+  },
+  "appLockUnlockReason": "Unlock Renewly",
+  "@appLockUnlockReason": {
+    "description": "Reason shown in the system prompt on the lock screen."
+  },
+  "appLockTitle": "Renewly is locked",
+  "@appLockTitle": {
+    "description": "Heading on the lock screen shown while App lock is on."
+  },
+  "appLockMessage": "Unlock with Face ID, your fingerprint or your passcode.",
+  "@appLockMessage": {
+    "description": "Line under the lock screen heading."
+  },
+  "appLockUnlock": "Unlock",
+  "@appLockUnlock": {
+    "description": "Button on the lock screen that shows the system prompt."
+  },
   "settingsFamily": "Family sharing",
   "settingsPlan": "Plan",
   "settingsSectionAbout": "About",
