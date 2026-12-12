@@ -1,11 +1,17 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:renewly/core/services/app_info.dart';
+import 'package:renewly/core/services/clock.dart';
 import 'package:renewly/core/services/device_preferences.dart';
+import 'package:renewly/core/services/file_sharer.dart';
 import 'package:renewly/core/services/locale_currency.dart';
+import 'package:renewly/features/export/data/data_exporter.dart';
 import 'package:renewly/features/reminders/data/notification_access.dart';
 import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/data/drift_settings_repository.dart';
@@ -16,6 +22,10 @@ import 'package:renewly/features/settings/presentation/view_models/settings_view
 import '../../../../helpers/notifications.dart';
 
 class _MockSettingsRepository extends Mock implements SettingsRepository;
+
+class _MockExporter extends Mock implements DataExporter;
+
+class _MockSharer extends Mock implements FileSharer;
 
 void main() {
   late _MockSettingsRepository repository;
@@ -38,9 +48,10 @@ void main() {
   tearDown(() => settings.close());
 
   // Waits for the notification state, so the ViewModel has settled before settings arrive.
-  Future<ProviderContainer> create() async {
+  Future<ProviderContainer> create({List<Override> extra = const []}) async {
     final container = ProviderContainer.test(
       overrides: [
+        ...extra,
         devicePreferencesProvider.overrideWithValue(InMemoryDevicePreferences()),
         settingsRepositoryProvider.overrideWithValue(repository),
         deviceCurrencyProvider.overrideWithValue('AED'),
@@ -166,5 +177,65 @@ void main() {
     final viewModel = (await create()).read(settingsViewModelProvider.notifier);
 
     expect(await viewModel.setSubscriptionReminders(on: false), isFalse);
+  });
+
+  group('export (#74)', () {
+    late _MockExporter exporter;
+    late _MockSharer sharer;
+    final zip = File('renewly-export-2026-12-12.zip');
+
+    setUpAll(() => registerFallbackValue(File('')));
+
+    setUp(() {
+      exporter = _MockExporter();
+      sharer = _MockSharer();
+      when(
+        () => sharer.share(
+          any(),
+          mimeType: any(named: 'mimeType'),
+          origin: any(named: 'origin'),
+        ),
+      ).thenAnswer((_) async {});
+    });
+
+    Future<ProviderContainer> withExport() => create(
+      extra: [
+        dataExporterProvider.overrideWithValue(exporter),
+        fileSharerProvider.overrideWithValue(sharer),
+        todayProvider.overrideWithValue(DateTime(2026, 12, 12)),
+      ],
+    );
+
+    test("writes today's export and shares the zip from where it was tapped", () async {
+      when(() => exporter.export(today: DateTime(2026, 12, 12))).thenAnswer((_) async => zip);
+      const origin = Rect.fromLTWH(0, 400, 390, 56);
+
+      expect(
+        await (await withExport())
+            .read(settingsViewModelProvider.notifier)
+            .exportData(origin: origin),
+        isTrue,
+      );
+
+      verify(() => sharer.share(zip, mimeType: 'application/zip', origin: origin)).called(1);
+    });
+
+    test('a failed export is reported and shares nothing', () async {
+      when(() => exporter.export(today: any(named: 'today')))
+          .thenThrow(const FileSystemException('disk full'));
+
+      expect(
+        await (await withExport()).read(settingsViewModelProvider.notifier).exportData(),
+        isFalse,
+      );
+
+      verifyNever(
+        () => sharer.share(
+          any(),
+          mimeType: any(named: 'mimeType'),
+          origin: any(named: 'origin'),
+        ),
+      );
+    });
   });
 }

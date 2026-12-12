@@ -431,6 +431,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsExport => 'Export data';
 
   @override
+  String get settingsExportHint => 'Documents and subscriptions as spreadsheets (CSV)';
+
+  @override
+  String get settingsExportFailed => 'Couldn\'t export your data. Try again.';
+
+  @override
   String get settingsSectionPrivacyPlan => 'Privacy & plan';
 
   @override
