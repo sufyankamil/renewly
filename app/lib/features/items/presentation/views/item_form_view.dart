@@ -97,8 +97,17 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
       if (_title.text != title) _title.text = title;
     });
 
-    /// Marks a field the scan filled in, or highlights one it couldn't.
+    /// Marks a field the scan or AI filled in, or highlights one neither could.
     InputDecoration fromScan(InputDecoration decoration, ScanField field) {
+      if (state.fromAi.contains(field)) {
+        return decoration.copyWith(
+          helper: _ScanHint(
+            icon: Icons.auto_awesome,
+            text: l10n.docFormFromAi,
+            color: theme.colorScheme.primary,
+          ),
+        );
+      }
       if (state.fromScan.contains(field)) {
         return decoration.copyWith(
           helper: _ScanHint(
@@ -179,7 +188,17 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
           if (state.hasScan) ...[
             _ScanStrip(pages: state.pages),
             const SizedBox(height: AppSpace.md),
-            _ScanBanner(reading: state.reading, readSomething: state.fromScan.isNotEmpty),
+            _ScanBanner(
+              reading: state.reading,
+              readSomething: state.fromScan.isNotEmpty || state.fromAi.isNotEmpty,
+            ),
+            if (state.ai != AiStatus.off) ...[
+              const SizedBox(height: AppSpace.md),
+              _AiPanel(
+                status: state.ai,
+                onAsk: () => viewModel.readWithAi(nameFor: (kind) => kind.label(l10n)),
+              ),
+            ],
             const SizedBox(height: AppSpace.xl),
           ],
           DropdownButtonFormField<ItemCategory>(
@@ -408,7 +427,64 @@ class _ScanBanner extends StatelessWidget {
   }
 }
 
-/// A small line under a field: "From your scan" or "Not found on the scan".
+/// AI reading of the scan (issue #64, ADR 0003): what it sends and to whom, the button to ask
+/// for it, and how it went. Only shown to a signed-in user whose scan had text.
+class _AiPanel extends StatelessWidget {
+  const new({required this.status, required this.onAsk});
+
+  final AiStatus status;
+  final VoidCallback onAsk;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final message = switch (status) {
+      AiStatus.off || AiStatus.ready => null,
+      AiStatus.reading => l10n.docFormAiReading,
+      AiStatus.filled => l10n.docFormAiFilled,
+      AiStatus.nothingNew => l10n.docFormAiNothing,
+      AiStatus.limited => l10n.docFormAiLimited,
+      AiStatus.offline => l10n.docFormAiOffline,
+      AiStatus.failed => l10n.docFormAiFailed,
+    };
+    return Semantics(
+      liveRegion: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (message != null)
+            Row(
+              children: [
+                if (status == AiStatus.reading) ...[
+                  const SizedBox.square(
+                    dimension: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  const SizedBox(width: AppSpace.sm),
+                ],
+                Expanded(child: Text(message, style: theme.textTheme.bodyMedium)),
+              ],
+            ),
+          if (status.canAsk) ...[
+            if (message != null) const SizedBox(height: AppSpace.sm),
+            OutlinedButton.icon(
+              onPressed: onAsk,
+              icon: const Icon(Icons.auto_awesome, size: 18),
+              label: Text(l10n.docFormAiAction),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+            ),
+            const SizedBox(height: AppSpace.xs),
+            Text(l10n.docFormAiNote, style: muted),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A small line under a field: "From your scan", "Filled in by AI" or "Not found on the scan".
 class _ScanHint extends StatelessWidget {
   const new({required this.icon, required this.text, required this.color});
 

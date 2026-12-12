@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:renewly/core/services/document_scanner.dart';
 import 'package:renewly/core/services/ocr_service.dart';
+import 'package:renewly/features/items/domain/extraction.dart';
 import 'package:renewly/features/items/domain/scan_store.dart';
 
 /// Returns [pages] (null: the user cancelled) or throws [error], without a camera.
@@ -64,5 +67,27 @@ class FakeOcrService implements OcrService {
     final failure = error;
     if (failure != null) throw failure;
     return text;
+  }
+}
+
+/// Answers AI reading with [reading], or throws [problem], without a server. Records what it
+/// was sent.
+class FakeExtractionService implements ExtractionService {
+  new({this.reading = const AiReading(), this.problem});
+
+  AiReading reading;
+  ExtractionProblem? problem;
+  final sent = <String>[];
+
+  /// When set, extract waits for it, so a test can change the form meanwhile.
+  Completer<void>? gate;
+
+  @override
+  Future<AiReading> extract(String redactedText) async {
+    sent.add(redactedText);
+    await gate?.future;
+    final failure = problem;
+    if (failure != null) throw ExtractionException(failure);
+    return reading;
   }
 }

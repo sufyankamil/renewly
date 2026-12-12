@@ -25,6 +25,36 @@ enum ScanOutcome {
 /// Form fields a scan can fill in (issue #62).
 enum ScanField { type, name, issued, expires }
 
+/// Where AI reading of the scan stands (issue #64). It runs only when the user asks.
+enum AiStatus {
+  /// Not offered: no scan text, signed out, or no AI service in this build.
+  off,
+
+  /// Offered: the user can ask for it.
+  ready,
+
+  /// Waiting for the answer. The form stays editable.
+  reading,
+
+  /// Filled in at least one field.
+  filled,
+
+  /// Answered, but found nothing more to fill in.
+  nothingNew,
+
+  /// Today's readings are used up. Not offered again until tomorrow.
+  limited,
+
+  /// No connection. Can be tried again.
+  offline,
+
+  /// Failed. Can be tried again.
+  failed;
+
+  /// Whether the user can ask for a reading now.
+  bool get canAsk => this == ready || this == offline || this == failed;
+}
+
 /// Reminder chips offered on the form, in days before the expiry date.
 const itemReminderChoices = [90, 60, 30, 14, 7, 1];
 
@@ -60,6 +90,12 @@ abstract class ItemFormState with _$ItemFormState {
 
     /// Fields the scan couldn't fill in, still empty: highlighted for the user to add.
     @Default(<ScanField>{}) Set<ScanField> notFound,
+
+    /// AI reading of the scan's text, offered after the scan is read on the device.
+    @Default(AiStatus.off) AiStatus ai,
+
+    /// Fields filled in by AI reading and not changed since: marked "AI" for the user to check.
+    @Default(<ScanField>{}) Set<ScanField> fromAi,
 
     /// Errors stay hidden until the first save attempt.
     @Default(false) bool showErrors,

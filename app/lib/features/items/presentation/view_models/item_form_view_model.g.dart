@@ -66,7 +66,7 @@ final class ItemFormViewModelProvider extends $NotifierProvider<ItemFormViewMode
   }
 }
 
-String _$itemFormViewModelHash() => r'cf07c1a91c2ab2bfca70a9574209ed1ef693d5cc';
+String _$itemFormViewModelHash() => r'38e855c796b7caccd09c35f19878e22638379995';
 
 /// ViewModel for the document form (`s-review`): a new document added by hand, a new one
 /// from [scanSource] (`s-scan`), or an edit of [original]. No Flutter UI imports allowed here
