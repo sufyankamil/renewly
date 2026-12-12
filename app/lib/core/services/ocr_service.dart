@@ -1,4 +1,4 @@
-import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
+import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'ocr_service.g.dart';
@@ -11,30 +11,26 @@ abstract interface class OcrService {
   Future<String> readText(List<String> imagePaths);
 }
 
-/// Google ML Kit text recognition (Latin script), running offline on iOS and Android.
-class MlKitOcrService implements OcrService {
+/// The platform's own text recognition: Apple Vision on iOS, Google ML Kit (Latin model,
+/// bundled) on Android. Both run offline. See `ios/Runner/AppDelegate.swift` and
+/// `android/.../MainActivity.kt`.
+class PlatformOcrService implements OcrService {
   const new();
+
+  static const _channel = MethodChannel('renewly/ocr');
 
   @override
   Future<String> readText(List<String> imagePaths) async {
-    final recognizer = TextRecognizer();
+    if (imagePaths.isEmpty) return '';
     try {
-      final pages = <String>[];
-      for (final path in imagePaths) {
-        try {
-          final result = await recognizer.processImage(InputImage.fromFilePath(path));
-          if (result.text.trim().isNotEmpty) pages.add(result.text.trim());
-        } on Object {
-          // An unreadable page still leaves the others.
-        }
-      }
-      return pages.join('\n\n');
-    } finally {
-      await recognizer.close();
+      return await _channel.invokeMethod<String>('readText', {'paths': imagePaths}) ?? '';
+    } on Object {
+      // Not available (tests, desktop) or failed: the form is left to fill in.
+      return '';
     }
   }
 }
 
 /// Text recognition. Override in tests.
 @Riverpod(keepAlive: true)
-OcrService ocrService(Ref ref) => const MlKitOcrService();
+OcrService ocrService(Ref ref) => const PlatformOcrService();

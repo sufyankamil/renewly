@@ -54,4 +54,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // On-device text recognition for scans (#62). The Latin model ships inside the app.
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 }

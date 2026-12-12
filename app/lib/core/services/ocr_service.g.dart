@@ -48,4 +48,4 @@ final class OcrServiceProvider extends $FunctionalProvider<OcrService, OcrServic
   }
 }
 
-String _$ocrServiceHash() => r'85dcc84d9846f8b71442a07292c275b3302900e8';
+String _$ocrServiceHash() => r'2db00072f258def5bcbd583e5a0f97cc0e308e31';
