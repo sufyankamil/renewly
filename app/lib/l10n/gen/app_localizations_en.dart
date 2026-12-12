@@ -1161,4 +1161,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchNothingExpiredHint => 'Everything you keep in Renewly is still valid.';
+
+  @override
+  String get searchPromptTitle => 'Search Renewly';
 }

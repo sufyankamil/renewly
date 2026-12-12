@@ -1957,6 +1957,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Everything you keep in Renewly is still valid.'**
   String get searchNothingExpiredHint;
+
+  /// Search screen before anything is typed. Above searchPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Renewly'**
+  String get searchPromptTitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

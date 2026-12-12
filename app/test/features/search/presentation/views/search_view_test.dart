@@ -27,6 +27,16 @@ void main() {
     await settleDatabase(tester);
   }
 
+  testWidgets('before anything is typed it invites a search', (tester) async {
+    await pumpSearch(tester);
+
+    expect(find.text('Search Renewly'), findsOneWidget);
+    expect(
+      find.text('Search everything you keep in Renewly. It all stays on this phone.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('no match says what was searched and what to try', (tester) async {
     await pumpSearch(tester);
 

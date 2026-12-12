@@ -1209,5 +1209,9 @@
   "searchNothingExpiredHint": "Everything you keep in Renewly is still valid.",
   "@searchNothingExpiredHint": {
     "description": "Under searchNothingExpired."
+  },
+  "searchPromptTitle": "Search Renewly",
+  "@searchPromptTitle": {
+    "description": "Search screen before anything is typed. Above searchPrompt."
   }
 }

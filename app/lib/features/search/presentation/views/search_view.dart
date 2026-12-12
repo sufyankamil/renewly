@@ -70,17 +70,11 @@ class SearchView extends ConsumerWidget {
           ),
           Expanded(
             child: switch (state) {
-              AsyncData(:final value) when value.isIdle => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Text(
-                    l10n.searchPrompt,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
+              AsyncData(:final value) when value.isIdle => EmptyState(
+                icon: Icons.manage_search,
+                title: l10n.searchPromptTitle,
+                message: l10n.searchPrompt,
+                compact: true,
               ),
               AsyncData(:final value) when value.hits.isEmpty => _NoResults(
                 state: value,
