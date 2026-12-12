@@ -15,6 +15,13 @@ flutter run --dart-define-from-file=env/dev.json
 
 Without `--dart-define-from-file` the app runs offline only, and sign-in says accounts are coming soon. Local builds use the production project, so test with your own account ([ADR 0002](../docs/decisions/0002-single-supabase-project.md)).
 
+## Backup setup (#65)
+
+Backup to the user's own cloud needs setup outside the repo ([architecture §6](../docs/architecture.md#6-backup-no-server-storage-cost)):
+
+- **iOS (iCloud Drive):** in the Apple Developer portal, give the App ID `com.sufyankamil.renewly` the iCloud capability with the container `iCloud.com.sufyankamil.renewly` (or let Xcode do it with automatic signing). This needs a paid team: a free personal team can't sign apps with `Runner.entitlements`. Test on a device signed in to iCloud with iCloud Drive on; the simulator works only when signed in to an Apple ID.
+- **Android (Google Drive):** in a Google Cloud project, enable the Google Drive API, set up the OAuth consent screen with the `drive.appdata` scope, and create an *Android* OAuth client for `com.sufyankamil.renewly` with the SHA-1 of each signing key (`./gradlew signingReport` in `android/`). No client ID goes in the app.
+
 ## Check before pushing
 
 ```bash

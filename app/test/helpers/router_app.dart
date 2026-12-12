@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/database/app_database.dart';
 import 'package:renewly/core/router/app_router.dart';
 import 'package:renewly/core/services/clock.dart';
+import 'package:renewly/core/services/device_preferences.dart';
 import 'package:renewly/core/services/locale_currency.dart';
 import 'package:renewly/features/reminders/data/notification_access.dart';
 import 'package:renewly/features/reminders/domain/notification_permission.dart';
@@ -23,6 +24,7 @@ Future<AppDatabase> pumpRouterApp(
   String location = '/',
   AppDatabase? database,
   NotificationPermission? notificationPermission,
+  DevicePreferences? preferences,
   List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
@@ -40,6 +42,7 @@ Future<AppDatabase> pumpRouterApp(
         appDatabaseProvider.overrideWithValue(db),
         todayProvider.overrideWithValue(testToday),
         defaultCurrencyProvider.overrideWithValue('AED'),
+        devicePreferencesProvider.overrideWithValue(preferences ?? InMemoryDevicePreferences()),
         notificationPermissionProvider.overrideWithValue(
           notificationPermission ?? FakeNotificationPermission(),
         ),

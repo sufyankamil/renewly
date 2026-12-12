@@ -1,6 +1,13 @@
 package com.sufyankamil.renewly
 
+import android.content.Intent
+import android.content.IntentSender
 import android.net.Uri
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.AuthorizationResult
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.api.Scope
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
@@ -13,6 +20,9 @@ import java.util.concurrent.Executors
 
 class MainActivity : FlutterActivity() {
     private val ocrExecutor = Executors.newSingleThreadExecutor()
+
+    /** The Drive token request waiting for the consent screen to close. */
+    private var pendingDriveToken: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -28,6 +38,62 @@ class MainActivity : FlutterActivity() {
                     runOnUiThread { result.success(text) }
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "renewly/google_drive")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "accessToken") driveToken(result) else result.notImplemented()
+            }
+    }
+
+    /**
+     * A Google Drive token limited to the app's hidden folder (`drive.appdata`, #65). The
+     * first time, Google shows its consent screen; after that the token comes back directly.
+     */
+    private fun driveToken(result: MethodChannel.Result) {
+        if (pendingDriveToken != null) {
+            result.error("busy", null, null)
+            return
+        }
+        val request = AuthorizationRequest.builder()
+            .setRequestedScopes(listOf(Scope(DRIVE_APPDATA)))
+            .build()
+        Identity.getAuthorizationClient(this).authorize(request)
+            .addOnSuccessListener { authorization ->
+                val intent = authorization.pendingIntent
+                if (authorization.hasResolution() && intent != null) {
+                    pendingDriveToken = result
+                    try {
+                        startIntentSenderForResult(
+                            intent.intentSender, DRIVE_CONSENT, null, 0, 0, 0, null,
+                        )
+                    } catch (_: IntentSender.SendIntentException) {
+                        pendingDriveToken = null
+                        result.error("failed", null, null)
+                    }
+                } else {
+                    reply(result, authorization)
+                }
+            }
+            .addOnFailureListener { result.error("failed", null, null) }
+    }
+
+    @Deprecated("Needed for startIntentSenderForResult")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode != DRIVE_CONSENT) {
+            super.onActivityResult(requestCode, resultCode, data)
+            return
+        }
+        val result = pendingDriveToken ?: return
+        pendingDriveToken = null
+        try {
+            reply(result, Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(data))
+        } catch (_: ApiException) {
+            result.error("denied", null, null)
+        }
+    }
+
+    private fun reply(result: MethodChannel.Result, authorization: AuthorizationResult) {
+        val token = authorization.accessToken
+        if (token.isNullOrEmpty()) result.error("denied", null, null) else result.success(token)
     }
 
     /** Reads every page with ML Kit, on the device. Unreadable pages are skipped; the text is never logged. */
@@ -45,6 +111,11 @@ class MainActivity : FlutterActivity() {
         } finally {
             recognizer.close()
         }
+    }
+
+    private companion object {
+        const val DRIVE_APPDATA = "https://www.googleapis.com/auth/drive.appdata"
+        const val DRIVE_CONSENT = 4207
     }
 
     override fun onDestroy() {

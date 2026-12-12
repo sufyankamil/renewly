@@ -1217,4 +1217,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kindTenancyContract => 'Tenancy contract';
+
+  @override
+  String settingsBackupLast(String time) {
+    return 'Last backup $time';
+  }
+
+  @override
+  String get settingsBackupNever => 'Once a day while you use the app. Not backed up yet.';
+
+  @override
+  String get settingsBackingUp => 'Backing up…';
+
+  @override
+  String get settingsRestoring => 'Restoring…';
+
+  @override
+  String get settingsBackupSignIn => 'Sign in to back up to your own cloud.';
+
+  @override
+  String get settingsBackupUnsupported => 'Not available on this device.';
+
+  @override
+  String get settingsBackupNow => 'Back up now';
+
+  @override
+  String get settingsRestore => 'Restore from backup';
+
+  @override
+  String settingsBackupDone(String items, String subscriptions) {
+    return 'Backed up $items documents and $subscriptions subscriptions.';
+  }
+
+  @override
+  String get settingsRestoreTitle => 'Restore your backup?';
+
+  @override
+  String settingsRestoreBody(String date) {
+    return 'Your backup from $date replaces the documents, subscriptions, settings and scans on this phone. Anything you synced since then comes back with the next sync.';
+  }
+
+  @override
+  String get settingsRestoreAction => 'Restore';
+
+  @override
+  String settingsRestoreDone(String items, String subscriptions) {
+    return 'Restored $items documents and $subscriptions subscriptions.';
+  }
+
+  @override
+  String get backupNoBackup => 'There\'s no backup to restore yet.';
+
+  @override
+  String get backupNotSignedIn => 'Sign in to back up.';
+
+  @override
+  String get backupICloudUnavailable =>
+      'Turn on iCloud Drive for Renewly in the Settings app, then try again.';
+
+  @override
+  String get backupDriveUnavailable => 'Google Drive isn\'t available on this phone.';
+
+  @override
+  String get backupNotAuthorized =>
+      'Renewly needs your permission to use its own folder in your Google Drive.';
+
+  @override
+  String get backupOffline => 'No connection. Try again when you\'re online.';
+
+  @override
+  String get backupUnreadable => 'This backup can\'t be read.';
+
+  @override
+  String get backupTooNew =>
+      'This backup is from a newer version of Renewly. Update the app to restore it.';
+
+  @override
+  String get backupFailed => 'Couldn\'t finish. Please try again.';
 }

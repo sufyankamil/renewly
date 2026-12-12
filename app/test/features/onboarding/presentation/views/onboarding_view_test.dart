@@ -17,11 +17,8 @@ void main() {
 
   setUp(() => prefs = InMemoryDevicePreferences());
 
-  Future<void> pumpOnboarding(WidgetTester tester) => pumpRouterApp(
-    tester,
-    location: AppRoutes.onboarding,
-    overrides: [devicePreferencesProvider.overrideWithValue(prefs)],
-  );
+  Future<void> pumpOnboarding(WidgetTester tester) =>
+      pumpRouterApp(tester, location: AppRoutes.onboarding, preferences: prefs);
 
   testWidgets('shows the first slide, and swiping moves through the three', (tester) async {
     await pumpOnboarding(tester);

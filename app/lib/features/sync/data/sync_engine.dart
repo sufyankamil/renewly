@@ -67,11 +67,17 @@ class SyncEngine {
       } on Object {
         // Leftover files must not stop the sync. The scan cleanup on app start retries.
       }
-      for (final table in _tables) {
-        await _prefs.setString(cursorKey(userId, table), '');
-      }
+      await restartPull(_prefs, userId);
     }
     await _prefs.setString(ownerKey, userId);
+  }
+
+  /// Makes the next sync pull all of [userId]'s rows again, not only the changed ones: after
+  /// another account's data left, or after a restore replaced this device's rows (#65).
+  static Future<void> restartPull(DevicePreferences prefs, String userId) async {
+    for (final table in _tables) {
+      await prefs.setString(cursorKey(userId, table), '');
+    }
   }
 
   static const _tables = ['people', 'items', 'subscriptions', 'user_settings'];
