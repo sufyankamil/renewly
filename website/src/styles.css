@@ -520,13 +520,6 @@ details p {
   font-size: 1rem;
 }
 
-.site-footer a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-weight: 600;
-}
-
 /* ---------- Phone mockups (drawn from docs/wireframes) ---------- */
 
 .phone {
