@@ -159,3 +159,12 @@ Stream<Family?> currentFamily(Ref ref) {
   if (user == null) return Stream.value(null);
   return ref.watch(familyRepositoryProvider).watch(user.id);
 }
+
+/// The user's family as it is now, null while loading or when not in one. Listeners are told
+/// only when the family itself changes, not when it merely finishes loading.
+@riverpod
+Family? familyNow(Ref ref) => ref.watch(currentFamilyProvider).value;
+
+/// Whether the signed-in user is in a family: the share switches show only then.
+@riverpod
+bool inFamily(Ref ref) => ref.watch(familyNowProvider) != null;

@@ -18,12 +18,13 @@ class DriftDueItemRepository implements DueItemRepository {
   static const _dates = DateOnlyConverter();
 
   static const _sql = '''
-    SELECT id, title, 'document' AS kind, expires_on AS due_on
+    SELECT id, title, 'document' AS kind, expires_on AS due_on, owner_id IS NOT NULL AS shared
       FROM items
      WHERE deleted_at IS NULL AND status = 'active' AND expires_on IS NOT NULL
     UNION ALL
     SELECT id, name, 'subscription',
-           COALESCE(CASE WHEN is_trial = 1 THEN trial_ends_on END, next_renewal_on)
+           COALESCE(CASE WHEN is_trial = 1 THEN trial_ends_on END, next_renewal_on),
+           owner_id IS NOT NULL
       FROM subscriptions
      WHERE deleted_at IS NULL AND status = 'active'
   ''';
@@ -43,6 +44,7 @@ class DriftDueItemRepository implements DueItemRepository {
                     ? DueItemKind.document
                     : DueItemKind.subscription,
                 dueOn: _dates.fromSql(row.read<String>('due_on')),
+                shared: row.read<bool>('shared'),
               ),
           ],
         );

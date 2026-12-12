@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:renewly/core/services/clock.dart';
 import 'package:renewly/core/utils/due_date.dart';
+import 'package:renewly/features/family/data/supabase_family_repository.dart';
 import 'package:renewly/features/items/data/drift_item_repository.dart';
 import 'package:renewly/features/items/data/local_scan_store.dart';
 import 'package:renewly/features/items/domain/item.dart';
@@ -22,7 +23,18 @@ abstract class ItemDetailState with _$ItemDetailState {
     /// Scanned page images on this device, in order. Empty for a document added by hand, or
     /// one scanned on another device.
     @Default([]) List<String> pages,
+
+    /// Whether the user is in a family: the owner then sees the Share with family switch.
+    @Default(false) bool inFamily,
+
+    /// For a document another member shared: their name, or '' while it isn't known.
+    String? sharedBy,
   }) = _ItemDetailState;
+
+  const new _();
+
+  /// Another member's document: read-only here (ADR 0004).
+  bool get isShared => item.ownerId != null;
 }
 
 /// ViewModel for the document detail screen (`s-doc-detail`). Emits null when the document
@@ -33,6 +45,7 @@ class ItemDetailViewModel extends _$ItemDetailViewModel {
   Stream<ItemDetailState?> build(String id) async* {
     final today = ref.watch(todayProvider);
     final repository = ref.watch(itemRepositoryProvider);
+    final family = ref.watch(familyNowProvider);
     // Pages only change when the document is added or deleted, so they're read once.
     final pages = await _pages();
     yield* repository.watch(id).map((item) {
@@ -42,6 +55,11 @@ class ItemDetailViewModel extends _$ItemDetailViewModel {
         item: item,
         daysLeft: expires == null ? null : daysBetween(today, expires),
         pages: pages,
+        inFamily: family != null,
+        sharedBy: switch (item.ownerId) {
+          null => null,
+          final owner => family?.nameOf(owner) ?? '',
+        },
       );
     });
   }
@@ -71,6 +89,18 @@ class ItemDetailViewModel extends _$ItemDetailViewModel {
               issuedOn: issued != null && issued.isAfter(expiresOn) ? null : issued,
             ),
           );
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+
+  /// Turns Share with family on or off. Returns true when saved.
+  Future<bool> setSharedWithFamily({required bool on}) async {
+    final item = state.value?.item;
+    if (item == null) return false;
+    try {
+      await ref.read(itemRepositoryProvider).save(item.copyWith(sharedWithFamily: on));
       return true;
     } on Object {
       return false;

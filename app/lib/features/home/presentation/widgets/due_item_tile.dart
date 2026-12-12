@@ -4,6 +4,7 @@ import 'package:renewly/core/services/clock.dart';
 import 'package:renewly/core/theme/app_colors.dart';
 import 'package:renewly/core/theme/app_theme.dart';
 import 'package:renewly/core/utils/due_date.dart';
+import 'package:renewly/features/family/presentation/widgets/family_widgets.dart';
 import 'package:renewly/features/home/domain/due_item.dart';
 import 'package:renewly/shared/widgets/countdown_pill.dart';
 import 'package:renewly/shared/widgets/icon_badge.dart';
@@ -33,7 +34,7 @@ class DueItemTile extends ConsumerWidget {
           foreground: document ? tones.document : tones.subscription,
           background: document ? tones.documentSoft : tones.subscriptionSoft,
         ),
-        title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: SharedTitle(item.title, shared: item.shared),
         subtitle: item.subtitle == null
             ? null
             : Text(item.subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis),

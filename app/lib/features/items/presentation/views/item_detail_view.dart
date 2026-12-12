@@ -8,6 +8,7 @@ import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/core/services/clock.dart';
 import 'package:renewly/core/theme/app_colors.dart';
 import 'package:renewly/core/theme/app_theme.dart';
+import 'package:renewly/features/family/presentation/widgets/family_widgets.dart';
 import 'package:renewly/features/items/presentation/view_models/item_detail_view_model.dart';
 import 'package:renewly/features/items/presentation/widgets/item_category_ui.dart';
 import 'package:renewly/features/items/presentation/widgets/scan_page_image.dart';
@@ -31,7 +32,7 @@ class ItemDetailView extends ConsumerWidget {
       appBar: AppBar(
         title: Text(state.value?.item.title ?? ''),
         actions: [
-          if (state.value != null)
+          if (state.value case final detail? when !detail.isShared)
             TextButton(
               onPressed: () => unawaited(context.push(AppRoutes.editDocument(id))),
               child: Text(l10n.docDetailEdit),
@@ -50,24 +51,29 @@ class ItemDetailView extends ConsumerWidget {
         _ => const Center(child: CircularProgressIndicator()),
       },
       bottomNavigationBar: switch (state) {
-        AsyncData(value: final detail?) => _Actions(id: id, detail: detail),
+        AsyncData(value: final detail?) when !detail.isShared => _Actions(id: id, detail: detail),
         _ => null,
       },
     );
   }
 }
 
-class _Details extends StatelessWidget {
+class _Details extends ConsumerWidget {
   const new({required this.detail});
 
   final ItemDetailState detail;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final date = DateFormat.yMMMd(Localizations.localeOf(context).toString());
     final item = detail.item;
+    final owner = switch (detail.sharedBy) {
+      null => null,
+      '' => l10n.sharedSomeone,
+      final name => name,
+    };
     final expires = item.expiresOn;
     final days = detail.daysLeft;
     final expired = days != null && days < 0;
@@ -77,6 +83,10 @@ class _Details extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(AppSpace.page, AppSpace.sm, AppSpace.page, AppSpace.xl),
       children: [
+        if (owner != null) ...[
+          SharedByBanner(name: owner, scanElsewhere: true),
+          const SizedBox(height: AppSpace.md),
+        ],
         Card(
           child: Padding(
             padding: const EdgeInsets.all(AppSpace.xl),
@@ -144,6 +154,27 @@ class _Details extends StatelessWidget {
             ),
           ),
         ),
+        if (detail.inFamily && !detail.isShared) ...[
+          const SizedBox(height: AppSpace.md),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
+              child: ShareWithFamilyTile(
+                value: item.sharedWithFamily,
+                hint: l10n.shareDocumentHint,
+                onChanged: (on) async {
+                  final saved = await ref
+                      .read(itemDetailViewModelProvider(item.id).notifier)
+                      .setSharedWithFamily(on: on);
+                  if (!saved && context.mounted) {
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(l10n.shareSaveFailed)));
+                  }
+                },
+              ),
+            ),
+          ),
+        ],
         if (item.notes case final notes?) ...[
           const SizedBox(height: AppSpace.md),
           Card(

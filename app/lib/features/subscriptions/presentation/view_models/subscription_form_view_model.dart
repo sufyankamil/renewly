@@ -2,6 +2,7 @@ import 'package:renewly/core/services/clock.dart';
 import 'package:renewly/core/services/locale_currency.dart';
 import 'package:renewly/core/utils/ids.dart';
 import 'package:renewly/core/utils/money.dart';
+import 'package:renewly/features/family/data/supabase_family_repository.dart';
 import 'package:renewly/features/subscriptions/data/drift_subscription_repository.dart';
 import 'package:renewly/features/subscriptions/domain/billing.dart';
 import 'package:renewly/features/subscriptions/domain/service_catalog.dart';
@@ -20,7 +21,10 @@ part 'subscription_form_view_model.g.dart';
 class SubscriptionFormViewModel extends _$SubscriptionFormViewModel {
   @override
   SubscriptionFormState build(String? serviceKey, {Subscription? original}) {
-    if (original != null) return _fromSaved(original);
+    // Read once, then followed: watching would rebuild the form and lose what was typed.
+    final inFamily = ref.read(inFamilyProvider);
+    ref.listen(inFamilyProvider, (_, now) => state = state.copyWith(inFamily: now));
+    if (original != null) return _fromSaved(original).copyWith(inFamily: inFamily);
     final service = ServiceCatalog.byKey(serviceKey);
     final today = ref.watch(todayProvider);
     return SubscriptionFormState(
@@ -31,6 +35,7 @@ class SubscriptionFormViewModel extends _$SubscriptionFormViewModel {
       // Read once: a settings change must not reset what the user is typing.
       currency: ref.read(defaultCurrencyProvider),
       nextRenewalOn: Billing.next(today, BillingCycle.monthly),
+      inFamily: inFamily,
     );
   }
 
@@ -64,6 +69,8 @@ class SubscriptionFormViewModel extends _$SubscriptionFormViewModel {
 
   void setReminderOffset(int days) => state = state.copyWith(reminderOffsetDays: days);
 
+  void setSharedWithFamily({required bool on}) => state = state.copyWith(sharedWithFamily: on);
+
   /// Validates and saves. Returns the subscription's id once saved (a new id for a new
   /// subscription, the same id for an edit), or null when nothing was saved.
   Future<String?> save() async {
@@ -93,6 +100,7 @@ class SubscriptionFormViewModel extends _$SubscriptionFormViewModel {
       cancelSteps: original?.cancelSteps,
       status: original?.status ?? SubscriptionStatus.active,
       startedOn: original == null ? ref.read(todayProvider) : original.startedOn,
+      sharedWithFamily: form.sharedWithFamily,
     );
 
     state = state.copyWith(submission: const AsyncLoading());
@@ -122,6 +130,7 @@ class SubscriptionFormViewModel extends _$SubscriptionFormViewModel {
     trialEndsOn: saved.trialEndsOn,
     reminderOffsetDays: saved.reminderOffsetDays,
     cancelUrl: saved.cancelUrl,
+    sharedWithFamily: saved.sharedWithFamily,
   );
 
   // The day of the picked renewal date. An edit that keeps the saved date keeps the saved

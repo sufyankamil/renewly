@@ -155,6 +155,14 @@ class _Settings extends ConsumerWidget {
               onChanged: (on) async =>
                   showSaveFailed(await viewModel.setSubscriptionReminders(on: on)),
             ),
+            if (state.family != null)
+              SwitchListTile(
+                secondary: const _Badge(Icons.family_restroom),
+                title: Text(l10n.settingsSharedReminders),
+                subtitle: Text(l10n.settingsSharedRemindersHint),
+                value: state.sharedReminders,
+                onChanged: (on) => viewModel.setSharedReminders(on: on),
+              ),
           ],
         ),
         _Section(l10n.settingsSectionSubscriptions),

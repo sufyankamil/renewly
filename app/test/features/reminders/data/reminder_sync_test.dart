@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:renewly/core/services/clock.dart';
+import 'package:renewly/core/services/device_preferences.dart';
 import 'package:renewly/features/items/data/drift_item_repository.dart';
 import 'package:renewly/features/items/domain/item.dart';
 import 'package:renewly/features/items/domain/item_repository.dart';
 import 'package:renewly/features/reminders/data/reminder_sync.dart';
+import 'package:renewly/features/reminders/data/shared_reminders.dart';
 import 'package:renewly/features/reminders/domain/reminder.dart';
 import 'package:renewly/features/reminders/domain/reminder_scheduler.dart';
 import 'package:renewly/features/settings/data/drift_settings_repository.dart';
@@ -15,6 +17,8 @@ import 'package:renewly/features/settings/domain/settings_repository.dart';
 import 'package:renewly/features/subscriptions/data/drift_subscription_repository.dart';
 import 'package:renewly/features/subscriptions/domain/subscription.dart';
 import 'package:renewly/features/subscriptions/domain/subscription_repository.dart';
+
+import '../../../helpers/notifications.dart';
 
 class _FakeScheduler implements ReminderScheduler {
   final batches = <List<Reminder>>[];
@@ -86,6 +90,7 @@ void main() {
         itemRepositoryProvider.overrideWithValue(items),
         settingsRepositoryProvider.overrideWithValue(settings),
         clockProvider.overrideWithValue(() => now),
+        devicePreferencesProvider.overrideWithValue(InMemoryDevicePreferences()),
       ],
     )..read(reminderSyncProvider);
   });
@@ -180,5 +185,19 @@ void main() {
     await emit();
 
     expect(scheduler.batches.map((b) => b.length).toList(), [1, 0, 1]);
+  });
+
+  test('Shared by family off drops reminders for what others share, on this phone (#94)', () async {
+    final shared = netflix.copyWith(id: 'shared', ownerId: 'sara');
+    await emit(subs: [netflix, shared], its: []);
+    expect(scheduler.batches.last.map((r) => r.sourceId), unorderedEquals(['netflix', 'shared']));
+
+    await container.read(sharedRemindersProvider.notifier).set(on: false);
+    await pumpEventQueue();
+    expect(scheduler.batches.last.map((r) => r.sourceId), ['netflix']);
+
+    await container.read(sharedRemindersProvider.notifier).set(on: true);
+    await pumpEventQueue();
+    expect(scheduler.batches.last, hasLength(2));
   });
 }

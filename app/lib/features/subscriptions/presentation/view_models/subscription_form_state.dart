@@ -36,6 +36,12 @@ abstract class SubscriptionFormState with _$SubscriptionFormState {
     @Default(3) int reminderOffsetDays,
     String? cancelUrl,
 
+    /// Share with family (ADR 0004): the family sees it, read-only, and gets its reminders.
+    @Default(false) bool sharedWithFamily,
+
+    /// Whether the user is in a family, so the share switch is shown.
+    @Default(false) bool inFamily,
+
     /// The saved subscription being edited, or null for a new one. Fields the form doesn't
     /// show (id, status, start date, cancel steps) are kept from it on save.
     Subscription? original,

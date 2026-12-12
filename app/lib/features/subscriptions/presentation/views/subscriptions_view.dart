@@ -8,6 +8,7 @@ import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/core/theme/app_colors.dart';
 import 'package:renewly/core/theme/app_theme.dart';
 import 'package:renewly/core/utils/money.dart';
+import 'package:renewly/features/family/presentation/widgets/family_widgets.dart';
 import 'package:renewly/features/subscriptions/domain/subscription.dart';
 import 'package:renewly/features/subscriptions/domain/subscription_overview.dart';
 import 'package:renewly/features/subscriptions/presentation/view_models/subscriptions_view_model.dart';
@@ -327,7 +328,7 @@ class _Row extends StatelessWidget {
           onTap: () => unawaited(context.push(AppRoutes.subscriptionDetail(sub.id))),
           contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: 6),
           leading: ServiceAvatar(name: sub.name, radius: 22),
-          title: Text(sub.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+          title: SharedTitle(sub.name, shared: sub.ownerId != null),
           subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
           trailing: Column(
             mainAxisSize: MainAxisSize.min,

@@ -19,7 +19,9 @@ mixin _$ItemDetailState {
 /// document doesn't expire.
  int? get daysLeft;/// Scanned page images on this device, in order. Empty for a document added by hand, or
 /// one scanned on another device.
- List<String> get pages;
+ List<String> get pages;/// Whether the user is in a family: the owner then sees the Share with family switch.
+ bool get inFamily;/// For a document another member shared: their name, or '' while it isn't known.
+ String? get sharedBy;
 /// Create a copy of ItemDetailState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,20 +33,20 @@ $ItemDetailStateCopyWith<ItemDetailState> get copyWith => _$ItemDetailStateCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as ItemDetailState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ItemDetailState&&(identical(other.item, _this.item) || other.item == _this.item)&&(identical(other.daysLeft, _this.daysLeft) || other.daysLeft == _this.daysLeft)&&const DeepCollectionEquality().equals(other.pages, _this.pages));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ItemDetailState&&(identical(other.item, _this.item) || other.item == _this.item)&&(identical(other.daysLeft, _this.daysLeft) || other.daysLeft == _this.daysLeft)&&const DeepCollectionEquality().equals(other.pages, _this.pages)&&(identical(other.inFamily, _this.inFamily) || other.inFamily == _this.inFamily)&&(identical(other.sharedBy, _this.sharedBy) || other.sharedBy == _this.sharedBy));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ItemDetailState;
-  return Object.hash(runtimeType,_this.item,_this.daysLeft,const DeepCollectionEquality().hash(_this.pages));
+  return Object.hash(runtimeType,_this.item,_this.daysLeft,const DeepCollectionEquality().hash(_this.pages),_this.inFamily,_this.sharedBy);
 }
 
 @override
 String toString() {
   final _this = this as ItemDetailState;
-  return 'ItemDetailState(item: ${_this.item}, daysLeft: ${_this.daysLeft}, pages: ${_this.pages})';
+  return 'ItemDetailState(item: ${_this.item}, daysLeft: ${_this.daysLeft}, pages: ${_this.pages}, inFamily: ${_this.inFamily}, sharedBy: ${_this.sharedBy})';
 }
 
 
@@ -55,7 +57,7 @@ abstract mixin class $ItemDetailStateCopyWith<$Res>  {
   factory $ItemDetailStateCopyWith(ItemDetailState value, $Res Function(ItemDetailState) _then) = _$ItemDetailStateCopyWithImpl;
 @useResult
 $Res call({
- Item item, int? daysLeft, List<String> pages
+ Item item, int? daysLeft, List<String> pages, bool inFamily, String? sharedBy
 });
 
 
@@ -72,12 +74,14 @@ class _$ItemDetailStateCopyWithImpl<$Res>
 
 /// Create a copy of ItemDetailState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? item = null,Object? daysLeft = freezed,Object? pages = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? item = null,Object? daysLeft = freezed,Object? pages = null,Object? inFamily = null,Object? sharedBy = freezed,}) {
   return _then(ItemDetailState(
 item: null == item ? _self.item : item // ignore: cast_nullable_to_non_nullable
 as Item,daysLeft: freezed == daysLeft ? _self.daysLeft : daysLeft // ignore: cast_nullable_to_non_nullable
 as int?,pages: null == pages ? _self.pages : pages // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,inFamily: null == inFamily ? _self.inFamily : inFamily // ignore: cast_nullable_to_non_nullable
+as bool,sharedBy: freezed == sharedBy ? _self.sharedBy : sharedBy // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 /// Create a copy of ItemDetailState
@@ -171,10 +175,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Item item,  int? daysLeft,  List<String> pages)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Item item,  int? daysLeft,  List<String> pages,  bool inFamily,  String? sharedBy)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ItemDetailState() when $default != null:
-return $default(_that.item,_that.daysLeft,_that.pages);case _:
+return $default(_that.item,_that.daysLeft,_that.pages,_that.inFamily,_that.sharedBy);case _:
   return orElse();
 
 }
@@ -192,10 +196,10 @@ return $default(_that.item,_that.daysLeft,_that.pages);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Item item,  int? daysLeft,  List<String> pages)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Item item,  int? daysLeft,  List<String> pages,  bool inFamily,  String? sharedBy)  $default,) {final _that = this;
 switch (_that) {
 case _ItemDetailState():
-return $default(_that.item,_that.daysLeft,_that.pages);case _:
+return $default(_that.item,_that.daysLeft,_that.pages,_that.inFamily,_that.sharedBy);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -212,10 +216,10 @@ return $default(_that.item,_that.daysLeft,_that.pages);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Item item,  int? daysLeft,  List<String> pages)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Item item,  int? daysLeft,  List<String> pages,  bool inFamily,  String? sharedBy)?  $default,) {final _that = this;
 switch (_that) {
 case _ItemDetailState() when $default != null:
-return $default(_that.item,_that.daysLeft,_that.pages);case _:
+return $default(_that.item,_that.daysLeft,_that.pages,_that.inFamily,_that.sharedBy);case _:
   return null;
 
 }
@@ -226,8 +230,8 @@ return $default(_that.item,_that.daysLeft,_that.pages);case _:
 /// @nodoc
 
 
-class _ItemDetailState implements ItemDetailState {
-  const _ItemDetailState({required this.item, this.daysLeft,  List<String> pages = const []}): _pages = pages;
+class _ItemDetailState extends ItemDetailState {
+  const _ItemDetailState({required this.item, this.daysLeft,  List<String> pages = const [], this.inFamily = false, this.sharedBy}): _pages = pages,super._();
   
 
 @override final  Item item;
@@ -245,6 +249,10 @@ class _ItemDetailState implements ItemDetailState {
   return EqualUnmodifiableListView(_pages);
 }
 
+/// Whether the user is in a family: the owner then sees the Share with family switch.
+@override@JsonKey() final  bool inFamily;
+/// For a document another member shared: their name, or '' while it isn't known.
+@override final  String? sharedBy;
 
 /// Create a copy of ItemDetailState
 /// with the given fields replaced by the non-null parameter values.
@@ -256,18 +264,18 @@ _$ItemDetailStateCopyWith<_ItemDetailState> get copyWith => __$ItemDetailStateCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ItemDetailState&&(identical(other.item, item) || other.item == item)&&(identical(other.daysLeft, daysLeft) || other.daysLeft == daysLeft)&&const DeepCollectionEquality().equals(other.pages, _pages));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ItemDetailState&&(identical(other.item, item) || other.item == item)&&(identical(other.daysLeft, daysLeft) || other.daysLeft == daysLeft)&&const DeepCollectionEquality().equals(other.pages, _pages)&&(identical(other.inFamily, inFamily) || other.inFamily == inFamily)&&(identical(other.sharedBy, sharedBy) || other.sharedBy == sharedBy));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,item,daysLeft,const DeepCollectionEquality().hash(_pages));
+    return Object.hash(runtimeType,item,daysLeft,const DeepCollectionEquality().hash(_pages),inFamily,sharedBy);
 }
 
 @override
 String toString() {
-    return 'ItemDetailState(item: $item, daysLeft: $daysLeft, pages: $pages)';
+    return 'ItemDetailState(item: $item, daysLeft: $daysLeft, pages: $pages, inFamily: $inFamily, sharedBy: $sharedBy)';
 }
 
 
@@ -278,7 +286,7 @@ abstract mixin class _$ItemDetailStateCopyWith<$Res> implements $ItemDetailState
   factory _$ItemDetailStateCopyWith(_ItemDetailState value, $Res Function(_ItemDetailState) _then) = __$ItemDetailStateCopyWithImpl;
 @override @useResult
 $Res call({
- Item item, int? daysLeft, List<String> pages
+ Item item, int? daysLeft, List<String> pages, bool inFamily, String? sharedBy
 });
 
 
@@ -295,12 +303,14 @@ class __$ItemDetailStateCopyWithImpl<$Res>
 
 /// Create a copy of ItemDetailState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? item = null,Object? daysLeft = freezed,Object? pages = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? item = null,Object? daysLeft = freezed,Object? pages = null,Object? inFamily = null,Object? sharedBy = freezed,}) {
   return _then(_ItemDetailState(
 item: null == item ? _self.item : item // ignore: cast_nullable_to_non_nullable
 as Item,daysLeft: freezed == daysLeft ? _self.daysLeft : daysLeft // ignore: cast_nullable_to_non_nullable
 as int?,pages: null == pages ? _self._pages : pages // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,inFamily: null == inFamily ? _self.inFamily : inFamily // ignore: cast_nullable_to_non_nullable
+as bool,sharedBy: freezed == sharedBy ? _self.sharedBy : sharedBy // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

@@ -197,7 +197,8 @@ Config is passed with `--dart-define-from-file`. Only the Supabase URL and publi
 - **Access:** members can select a shared row when `shared_with_family and user_id in (select public.my_family_member_ids())` (ADR 0004 called the helper `shares_family_with`; a set is checked once per query instead of once per row). Insert, update and delete stay owner-only. A person referenced by a shared item can be read for its name and kind.
 - **Sync:** pulls accept other members' shared rows and keep them read-only in drift. Joining, leaving, being removed, or an item stopping being shared moves `families.reset_at`; a device that sees a new value (or no family any more) re-pulls the others' rows in full and drops the ones it no longer gets.
 - **App:** edit actions are hidden on rows the user doesn't own. Detail screens say "Shared by Sara" and "Scan on Sara's phone".
-- **Reminders:** planned from every row in drift. A Settings switch, Shared by family, leaves out rows the user doesn't own.
+- **Reminders:** planned from every row in drift. A Settings switch, Shared by family (kept on the device, in `DevicePreferences`), leaves out rows the user doesn't own.
+- **Screens:** the Share with family switch shows on the forms and the owner's detail screens only in a family. Others' rows are marked on lists, open read-only ("Shared by Sara", no edit actions) and aren't counted in You spend.
 - **Backup and export:** only rows the user owns.
 
 ## 9. App lock (#76)

@@ -88,4 +88,13 @@ void main() {
     await pumpEventQueue();
     await items.save(Item(id: 'passport', title: 'Passport', expiresOn: DateTime(2027, 4, 26)));
   });
+
+  test('marks what another family member shares (#94)', () async {
+    await subscriptions.save(netflix());
+    await items.save(Item(id: 'passport', title: 'Passport', expiresOn: DateTime(2027, 4, 26)));
+    await db.customStatement("UPDATE items SET owner_id = 'sara'");
+
+    final due = await dueItems.watchDueItems().first;
+    expect({for (final d in due) d.id: d.shared}, {'netflix': false, 'passport': true});
+  });
 }
