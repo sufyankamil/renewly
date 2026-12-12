@@ -5,18 +5,23 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_routes.dart';
+import 'package:renewly/core/services/document_scanner.dart';
+import 'package:renewly/core/theme/app_colors.dart';
 import 'package:renewly/features/items/domain/item.dart';
 import 'package:renewly/features/items/presentation/view_models/item_form_state.dart';
 import 'package:renewly/features/items/presentation/view_models/item_form_view_model.dart';
 import 'package:renewly/features/items/presentation/widgets/item_category_ui.dart';
+import 'package:renewly/features/items/presentation/widgets/scan_page_image.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
 
-/// Document form (`s-review`, filled in by hand). With [original] it edits that saved
-/// document instead of adding one.
+/// Document form (`s-review`). Filled in by hand, or after a scan when [scanSource] is set: it
+/// opens the scanner (`s-scan`) first and keeps the pages with the new document. With
+/// [original] it edits that saved document instead of adding one.
 class ItemFormView extends ConsumerStatefulWidget {
-  const new({this.original, super.key});
+  const new({this.original, this.scanSource, super.key});
 
   final Item? original;
+  final ScanSource? scanSource;
 
   @override
   ConsumerState<ItemFormView> createState() => _ItemFormViewState();
@@ -29,13 +34,42 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
   late final TextEditingController _original;
   late final TextEditingController _notes;
 
+  ItemFormViewModelProvider get _provider =>
+      itemFormViewModelProvider(original: widget.original, scanSource: widget.scanSource);
+
   @override
   void initState() {
     super.initState();
-    final initial = ref.read(itemFormViewModelProvider(original: widget.original));
+    final initial = ref.read(_provider);
     _title = TextEditingController(text: initial.title);
     _original = TextEditingController(text: initial.originalLocation);
     _notes = TextEditingController(text: initial.notes);
+    if (widget.scanSource != null && widget.original == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_scan()));
+    }
+  }
+
+  /// Opens the scanner over the form. Cancelling it closes the form too: nothing was added.
+  Future<void> _scan() async {
+    final outcome = await ref.read(_provider.notifier).scan();
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    void tell(String message) =>
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    switch (outcome) {
+      case ScanOutcome.scanned:
+        break;
+      case ScanOutcome.cancelled:
+        if (context.canPop()) {
+          context.pop();
+        } else {
+          context.go(AppRoutes.home);
+        }
+      case ScanOutcome.failed:
+        tell(l10n.docFormScanFailed);
+      case ScanOutcome.permissionDenied:
+        tell(l10n.docFormScanPermission);
+    }
   }
 
   @override
@@ -49,7 +83,7 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final provider = itemFormViewModelProvider(original: widget.original);
+    final provider = _provider;
     final state = ref.watch(provider);
     final viewModel = ref.read(provider.notifier);
     final errors = state.visibleErrors;
@@ -93,11 +127,34 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
         : null;
 
     return Scaffold(
-      appBar: AppBar(title: Text(state.isEditing ? l10n.docFormEditTitle : l10n.docFormNewTitle)),
+      appBar: AppBar(
+        title: Text(
+          state.isEditing
+              ? l10n.docFormEditTitle
+              : state.hasScan
+              ? l10n.docFormScanTitle
+              : l10n.docFormNewTitle,
+        ),
+        actions: [
+          if (state.hasScan)
+            TextButton(onPressed: viewModel.skipScan, child: Text(l10n.docFormSkipScan)),
+        ],
+      ),
       body: ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
+          if (state.hasScan) ...[
+            _ScanStrip(pages: state.pages),
+            const SizedBox(height: AppSpace.md),
+            Text(
+              l10n.docFormScanNote,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: AppSpace.xl),
+          ],
           DropdownButtonFormField<ItemCategory>(
             initialValue: state.category,
             isExpanded: true,
@@ -244,6 +301,43 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
             child: state.submission.isLoading
                 ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator())
                 : Text(l10n.save),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Thumbnails of the scanned pages, side by side.
+class _ScanStrip extends StatelessWidget {
+  const new({required this.pages});
+
+  final List<String> pages;
+
+  static const _height = 140.0;
+  static const double _width = _height * 0.75;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final outline = Theme.of(context).colorScheme.outlineVariant;
+    return SizedBox(
+      height: _height,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: pages.length,
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpace.sm),
+        itemBuilder: (context, index) => Semantics(
+          image: true,
+          label: l10n.scanPageLabel(index + 1, pages.length),
+          child: Container(
+            width: _width,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              border: Border.all(color: outline),
+            ),
+            child: ScanPageImage(path: pages[index], decodeWidth: _width),
           ),
         ),
       ),

@@ -467,7 +467,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addSheetManual => 'Add manually';
 
   @override
-  String get addSheetImport => 'Import from photos or files';
+  String get addSheetImport => 'Import from photos';
 
   @override
   String get subPickTitle => 'Add subscription';
@@ -1070,4 +1070,95 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchError => 'Something went wrong while searching.';
+
+  @override
+  String get addSheetScanHint => 'Keeps a photo of it on this phone';
+
+  @override
+  String get addSheetImportHint => 'Use a photo you already took';
+
+  @override
+  String get docFormScanTitle => 'Check details';
+
+  @override
+  String get docFormScanNote =>
+      'Your scan is kept with this document, on this phone only. Fill in the details below.';
+
+  @override
+  String get docFormSkipScan => 'Skip scan';
+
+  @override
+  String get docFormScanFailed =>
+      'Couldn\'t open the scanner. You can fill in the details by hand.';
+
+  @override
+  String get docFormScanPermission =>
+      'Camera access is off. Turn it on in Settings to scan, or fill in the details by hand.';
+
+  @override
+  String docDetailImage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return 'Document image, $_temp0. Opens full screen.';
+  }
+
+  @override
+  String docDetailPageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String scanPageLabel(int number, int count) {
+    return 'Page $number of $count';
+  }
+
+  @override
+  String get scanPagesError => 'Couldn\'t load this scan.';
+
+  @override
+  String get scanPageMissing => 'This page can\'t be shown.';
+
+  @override
+  String searchNoMatch(String query) {
+    return 'No matches for “$query”';
+  }
+
+  @override
+  String get searchNoMatchHint => 'Check the spelling, or try a name, a note or a category.';
+
+  @override
+  String searchNoMatchInFilter(String filter) {
+    return 'Searching “$filter” only. It may be somewhere else.';
+  }
+
+  @override
+  String get searchEverything => 'Search everything';
+
+  @override
+  String get searchNoDocuments => 'No documents yet';
+
+  @override
+  String get searchNoDocumentsHint => 'Documents you add show up here.';
+
+  @override
+  String get searchNoSubscriptions => 'No subscriptions yet';
+
+  @override
+  String get searchNoSubscriptionsHint => 'Subscriptions you add show up here.';
+
+  @override
+  String get searchNothingExpired => 'Nothing has expired';
+
+  @override
+  String get searchNothingExpiredHint => 'Everything you keep in Renewly is still valid.';
 }

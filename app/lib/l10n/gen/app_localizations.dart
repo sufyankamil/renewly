@@ -863,7 +863,7 @@ abstract class AppLocalizations {
   /// No description provided for @addSheetImport.
   ///
   /// In en, this message translates to:
-  /// **'Import from photos or files'**
+  /// **'Import from photos'**
   String get addSheetImport;
 
   /// No description provided for @subPickTitle.
@@ -1825,6 +1825,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong while searching.'**
   String get searchError;
+
+  /// Under "Scan a document or receipt" in the add sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps a photo of it on this phone'**
+  String get addSheetScanHint;
+
+  /// Under "Import from photos" in the add sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a photo you already took'**
+  String get addSheetImportHint;
+
+  /// Title of the document form after a scan.
+  ///
+  /// In en, this message translates to:
+  /// **'Check details'**
+  String get docFormScanTitle;
+
+  /// Above the form after a scan.
+  ///
+  /// In en, this message translates to:
+  /// **'Your scan is kept with this document, on this phone only. Fill in the details below.'**
+  String get docFormScanNote;
+
+  /// App bar action on the form after a scan: drops the scan and keeps the form.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip scan'**
+  String get docFormSkipScan;
+
+  /// Snackbar when the document scanner fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the scanner. You can fill in the details by hand.'**
+  String get docFormScanFailed;
+
+  /// Snackbar when camera access was refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is off. Turn it on in Settings to scan, or fill in the details by hand.'**
+  String get docFormScanPermission;
+
+  /// Screen reader label of the scan on the document detail screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Document image, {count, plural, =1{1 page} other{{count} pages}}. Opens full screen.'**
+  String docDetailImage(int count);
+
+  /// Badge on the scan when it has several pages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page} other{{count} pages}}'**
+  String docDetailPageCount(int count);
+
+  /// Title of the full-screen scan viewer, and label of each page thumbnail.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number} of {count}'**
+  String scanPageLabel(int number, int count);
+
+  /// Full-screen scan viewer: loading failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this scan.'**
+  String get scanPagesError;
+
+  /// Shown in place of a scanned page whose image can't be read.
+  ///
+  /// In en, this message translates to:
+  /// **'This page can\'t be shown.'**
+  String get scanPageMissing;
+
+  /// Search found nothing for what was typed.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches for “{query}”'**
+  String searchNoMatch(String query);
+
+  /// Under searchNoMatch with the All chip selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the spelling, or try a name, a note or a category.'**
+  String get searchNoMatchHint;
+
+  /// Under searchNoMatch when a chip narrows the search.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching “{filter}” only. It may be somewhere else.'**
+  String searchNoMatchInFilter(String filter);
+
+  /// Button that switches search back to the All chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Search everything'**
+  String get searchEverything;
+
+  /// Documents chip with nothing typed and no documents.
+  ///
+  /// In en, this message translates to:
+  /// **'No documents yet'**
+  String get searchNoDocuments;
+
+  /// Under searchNoDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents you add show up here.'**
+  String get searchNoDocumentsHint;
+
+  /// Subscriptions chip with nothing typed and no subscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'No subscriptions yet'**
+  String get searchNoSubscriptions;
+
+  /// Under searchNoSubscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions you add show up here.'**
+  String get searchNoSubscriptionsHint;
+
+  /// Expired chip with nothing typed and nothing expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has expired'**
+  String get searchNothingExpired;
+
+  /// Under searchNothingExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you keep in Renewly is still valid.'**
+  String get searchNothingExpiredHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

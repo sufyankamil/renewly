@@ -7,10 +7,25 @@ part 'item_form_state.freezed.dart';
 /// A problem the document form shows next to a field.
 enum ItemFormError { titleRequired, issuedAfterExpiry }
 
+/// How opening the scanner went.
+enum ScanOutcome {
+  /// Pages were added to the form.
+  scanned,
+
+  /// The user closed the scanner without scanning anything.
+  cancelled,
+
+  /// The scanner couldn't open or failed. The form stays open to fill in by hand.
+  failed,
+
+  /// As [failed], because camera access was refused.
+  permissionDenied,
+}
+
 /// Reminder chips offered on the form, in days before the expiry date.
 const itemReminderChoices = [90, 60, 30, 14, 7, 1];
 
-/// Everything the document form (`s-review`, filled in by hand) renders.
+/// Everything the document form (`s-review`) renders, filled in by hand or after a scan.
 @freezed
 abstract class ItemFormState with _$ItemFormState {
   const factory({
@@ -28,6 +43,12 @@ abstract class ItemFormState with _$ItemFormState {
     /// (id, person, status) are kept from it on save.
     Item? original,
 
+    /// Scanned page images, saved with the new document (`s-scan`). Empty when added by hand.
+    @Default([]) List<String> pages,
+
+    /// True while the scanner is open.
+    @Default(false) bool scanning,
+
     /// Errors stay hidden until the first save attempt.
     @Default(false) bool showErrors,
 
@@ -38,6 +59,8 @@ abstract class ItemFormState with _$ItemFormState {
   const new _();
 
   bool get isEditing => original != null;
+
+  bool get hasScan => pages.isNotEmpty;
 
   Set<ItemFormError> get errors => {
     if (title.trim().isEmpty || title.trim().length > 120) ItemFormError.titleRequired,

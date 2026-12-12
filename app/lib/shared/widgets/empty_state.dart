@@ -9,6 +9,7 @@ class EmptyState extends StatelessWidget {
     required this.message,
     super.key,
     this.action,
+    this.compact = false,
   });
 
   final IconData icon;
@@ -16,19 +17,22 @@ class EmptyState extends StatelessWidget {
   final String message;
   final Widget? action;
 
+  /// A smaller version, for a screen that shares its space with the keyboard (search).
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpace.xxl),
+        padding: EdgeInsets.all(compact ? AppSpace.xl : AppSpace.xxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 120,
-              height: 120,
+              width: compact ? 88 : 120,
+              height: compact ? 88 : 120,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
@@ -38,9 +42,9 @@ class EmptyState extends StatelessWidget {
                 ),
                 border: Border.all(color: colors.outlineVariant),
               ),
-              child: Icon(icon, size: 52, color: colors.primary),
+              child: Icon(icon, size: compact ? 40 : 52, color: colors.primary),
             ),
-            const SizedBox(height: AppSpace.xl),
+            SizedBox(height: compact ? AppSpace.lg : AppSpace.xl),
             Text(title, style: theme.textTheme.titleLarge, textAlign: TextAlign.center),
             const SizedBox(height: AppSpace.sm),
             Text(

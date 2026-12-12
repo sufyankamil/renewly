@@ -11,6 +11,7 @@ import 'package:renewly/features/items/presentation/widgets/item_category_ui.dar
 import 'package:renewly/features/search/domain/search.dart';
 import 'package:renewly/features/search/presentation/view_models/search_view_model.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
+import 'package:renewly/shared/widgets/empty_state.dart';
 import 'package:renewly/shared/widgets/icon_badge.dart';
 
 /// Search (`s-search`): documents and subscriptions, searched on the device.
@@ -24,6 +25,12 @@ class SearchView extends ConsumerWidget {
     final state = ref.watch(searchViewModelProvider);
     final viewModel = ref.read(searchViewModelProvider.notifier);
     final current = state.value ?? const SearchState();
+    String filterLabel(SearchFilter filter) => switch (filter) {
+      SearchFilter.all => l10n.searchAll,
+      SearchFilter.documents => l10n.searchDocuments,
+      SearchFilter.subscriptions => l10n.searchSubscriptions,
+      SearchFilter.expired => l10n.searchExpired,
+    };
 
     return Scaffold(
       appBar: AppBar(
@@ -48,16 +55,11 @@ class SearchView extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.page, vertical: AppSpace.sm),
             child: Row(
               children: [
-                for (final (filter, label) in [
-                  (SearchFilter.all, l10n.searchAll),
-                  (SearchFilter.documents, l10n.searchDocuments),
-                  (SearchFilter.subscriptions, l10n.searchSubscriptions),
-                  (SearchFilter.expired, l10n.searchExpired),
-                ])
+                for (final filter in SearchFilter.values)
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
-                      label: Text(label),
+                      label: Text(filterLabel(filter)),
                       selected: current.filter == filter,
                       showCheckmark: false,
                       onSelected: (_) => viewModel.setFilter(filter),
@@ -80,6 +82,11 @@ class SearchView extends ConsumerWidget {
                   ),
                 ),
               ),
+              AsyncData(:final value) when value.hits.isEmpty => _NoResults(
+                state: value,
+                filterLabel: filterLabel(value.filter),
+                onSearchEverything: () => viewModel.setFilter(SearchFilter.all),
+              ),
               AsyncData(:final value) => ListView(
                 padding: const EdgeInsets.fromLTRB(AppSpace.page, 0, AppSpace.page, AppSpace.xl),
                 children: [
@@ -101,6 +108,53 @@ class SearchView extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Nothing matched: says what was searched and what to try next.
+class _NoResults extends StatelessWidget {
+  const new({required this.state, required this.filterLabel, required this.onSearchEverything});
+
+  final SearchState state;
+  final String filterLabel;
+  final VoidCallback onSearchEverything;
+
+  /// Longer queries are cut short in the title.
+  static const _maxQuery = 40;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final query = state.query.trim();
+    if (query.isEmpty) {
+      // A chip on its own, with nothing typed: nothing of that kind exists.
+      final (icon, title, message) = switch (state.filter) {
+        SearchFilter.expired => (
+          Icons.verified_outlined,
+          l10n.searchNothingExpired,
+          l10n.searchNothingExpiredHint,
+        ),
+        SearchFilter.subscriptions => (
+          Icons.autorenew,
+          l10n.searchNoSubscriptions,
+          l10n.searchNoSubscriptionsHint,
+        ),
+        _ => (Icons.folder_open_outlined, l10n.searchNoDocuments, l10n.searchNoDocumentsHint),
+      };
+      return EmptyState(icon: icon, title: title, message: message, compact: true);
+    }
+
+    final shown = query.length > _maxQuery ? '${query.substring(0, _maxQuery)}…' : query;
+    final narrowed = state.filter != SearchFilter.all;
+    return EmptyState(
+      icon: Icons.search_off,
+      title: l10n.searchNoMatch(shown),
+      message: narrowed ? l10n.searchNoMatchInFilter(filterLabel) : l10n.searchNoMatchHint,
+      compact: true,
+      action: narrowed
+          ? OutlinedButton(onPressed: onSearchEverything, child: Text(l10n.searchEverything))
+          : null,
     );
   }
 }

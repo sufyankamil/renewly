@@ -8,20 +8,23 @@ part of 'item_form_view_model.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// ViewModel for the document form (`s-review`), for a new document added by hand or an edit
-/// of [original]. No Flutter UI imports allowed here (AGENTS.md §4).
+/// ViewModel for the document form (`s-review`): a new document added by hand, a new one
+/// from [scanSource] (`s-scan`), or an edit of [original]. No Flutter UI imports allowed here
+/// (AGENTS.md §4).
 
 @ProviderFor(ItemFormViewModel)
 final itemFormViewModelProvider = ItemFormViewModelFamily._();
 
-/// ViewModel for the document form (`s-review`), for a new document added by hand or an edit
-/// of [original]. No Flutter UI imports allowed here (AGENTS.md §4).
+/// ViewModel for the document form (`s-review`): a new document added by hand, a new one
+/// from [scanSource] (`s-scan`), or an edit of [original]. No Flutter UI imports allowed here
+/// (AGENTS.md §4).
 final class ItemFormViewModelProvider extends $NotifierProvider<ItemFormViewModel, ItemFormState> {
-  /// ViewModel for the document form (`s-review`), for a new document added by hand or an edit
-  /// of [original]. No Flutter UI imports allowed here (AGENTS.md §4).
+  /// ViewModel for the document form (`s-review`): a new document added by hand, a new one
+  /// from [scanSource] (`s-scan`), or an edit of [original]. No Flutter UI imports allowed here
+  /// (AGENTS.md §4).
   ItemFormViewModelProvider._({
     required ItemFormViewModelFamily super.from,
-    required Item? super.argument,
+    required ({Item? original, ScanSource? scanSource}) super.argument,
   }) : super(
          retry: null,
          name: r'itemFormViewModelProvider',
@@ -37,7 +40,7 @@ final class ItemFormViewModelProvider extends $NotifierProvider<ItemFormViewMode
   String toString() {
     return r'itemFormViewModelProvider'
         ''
-        '($argument)';
+        '$argument';
   }
 
   @$internal
@@ -63,10 +66,11 @@ final class ItemFormViewModelProvider extends $NotifierProvider<ItemFormViewMode
   }
 }
 
-String _$itemFormViewModelHash() => r'14b9a6eefa3b7abf225d49c29dc70e68c89af1ee';
+String _$itemFormViewModelHash() => r'c3104357a884d4461908fc4b035d272e26a9d7fe';
 
-/// ViewModel for the document form (`s-review`), for a new document added by hand or an edit
-/// of [original]. No Flutter UI imports allowed here (AGENTS.md §4).
+/// ViewModel for the document form (`s-review`): a new document added by hand, a new one
+/// from [scanSource] (`s-scan`), or an edit of [original]. No Flutter UI imports allowed here
+/// (AGENTS.md §4).
 
 final class ItemFormViewModelFamily extends $Family
     with
@@ -75,7 +79,7 @@ final class ItemFormViewModelFamily extends $Family
           ItemFormState,
           ItemFormState,
           ItemFormState,
-          Item?
+          ({Item? original, ScanSource? scanSource})
         > {
   ItemFormViewModelFamily._()
     : super(
@@ -86,24 +90,30 @@ final class ItemFormViewModelFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// ViewModel for the document form (`s-review`), for a new document added by hand or an edit
-  /// of [original]. No Flutter UI imports allowed here (AGENTS.md §4).
+  /// ViewModel for the document form (`s-review`): a new document added by hand, a new one
+  /// from [scanSource] (`s-scan`), or an edit of [original]. No Flutter UI imports allowed here
+  /// (AGENTS.md §4).
 
-  ItemFormViewModelProvider call({Item? original}) =>
-      ItemFormViewModelProvider._(argument: original, from: this);
+  ItemFormViewModelProvider call({Item? original, ScanSource? scanSource}) =>
+      ItemFormViewModelProvider._(
+        argument: (original: original, scanSource: scanSource),
+        from: this,
+      );
 
   @override
   String toString() => r'itemFormViewModelProvider';
 }
 
-/// ViewModel for the document form (`s-review`), for a new document added by hand or an edit
-/// of [original]. No Flutter UI imports allowed here (AGENTS.md §4).
+/// ViewModel for the document form (`s-review`): a new document added by hand, a new one
+/// from [scanSource] (`s-scan`), or an edit of [original]. No Flutter UI imports allowed here
+/// (AGENTS.md §4).
 
 abstract class _$ItemFormViewModel extends $Notifier<ItemFormState> {
-  late final _$args = ref.$arg as Item?;
-  Item? get original => _$args;
+  late final _$args = ref.$arg as ({Item? original, ScanSource? scanSource});
+  Item? get original => _$args.original;
+  ScanSource? get scanSource => _$args.scanSource;
 
-  ItemFormState build({Item? original});
+  ItemFormState build({Item? original, ScanSource? scanSource});
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
@@ -116,6 +126,9 @@ abstract class _$ItemFormViewModel extends $Notifier<ItemFormState> {
               Object?,
               Object?
             >;
-    return element.handleCreate(ref, () => build(original: _$args));
+    return element.handleCreate(
+      ref,
+      () => build(original: _$args.original, scanSource: _$args.scanSource),
+    );
   }
 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_router.dart';
 import 'package:renewly/core/theme/app_theme.dart';
+import 'package:renewly/features/items/data/scan_cleanup.dart';
 import 'package:renewly/features/reminders/data/notification_access.dart';
 import 'package:renewly/features/reminders/data/reminder_sync.dart';
 import 'package:renewly/features/settings/data/drift_settings_repository.dart';
@@ -35,6 +36,8 @@ class _RenewlyAppState extends ConsumerState<RenewlyApp> {
       ..listenManual(syncControllerProvider, (_, _) {});
     // Renewal dates that passed while the app was closed move to their next cycle.
     unawaited(ref.read(renewalRollForwardProvider.notifier).run());
+    // Scan images of documents that no longer exist (deleted elsewhere, unsaved scans).
+    unawaited(ref.read(scanCleanupProvider.notifier).run());
     // Back in the foreground: the date or time zone may have changed.
     _lifecycle = AppLifecycleListener(onResume: () => unawaited(_onResume()));
   }

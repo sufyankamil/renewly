@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:renewly/core/database/app_database.dart';
@@ -221,6 +223,37 @@ void main() {
       expect(await phone.select(phone.items).get(), isEmpty);
       expect((await phone.select(phone.subscriptions).getSingle()).name, 'Gym');
       expect(remote.tables['items'], isNull, reason: "A's item never reaches B");
+    });
+
+    test("removing the previous account's data lets scans be removed too", () async {
+      var cleared = 0;
+      final sync = SyncEngine(
+        phone,
+        remote,
+        InMemoryDevicePreferences(),
+        onLocalDataCleared: () async => cleared++,
+      );
+      await saveItem(phone, 'Passport (A)', DateTime.utc(2026, 12, 10, 9));
+      await sync.sync(user);
+      await sync.sync(user);
+      expect(cleared, 0, reason: 'the same account keeps its data');
+
+      remote.user = 'user-2';
+      await sync.sync('user-2');
+      expect(cleared, 1);
+    });
+
+    test('a failure removing scans does not stop the sync', () async {
+      final sync = SyncEngine(
+        phone,
+        remote,
+        InMemoryDevicePreferences(),
+        onLocalDataCleared: () async => throw const FileSystemException('busy'),
+      );
+      await sync.sync(user);
+      remote.user = 'user-2';
+
+      await expectLater(sync.sync('user-2'), completes);
     });
 
     test('the same account logging back in keeps everything', () async {

@@ -13,11 +13,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Add to Renewly'), findsOneWidget);
-    // Not built yet: shown but disabled.
-    final scan = tester.widget<ListTile>(
-      find.widgetWithText(ListTile, 'Scan a document or receipt'),
-    );
-    expect(scan.enabled, isFalse);
+    // Every option fits on a small phone without scrolling, and all of them work.
+    for (final option in [
+      'Scan a document or receipt',
+      'Add a subscription',
+      'Add manually',
+      'Import from photos',
+    ]) {
+      final tile = find.widgetWithText(ListTile, option);
+      expect(tester.widget<ListTile>(tile).enabled, isTrue, reason: option);
+      expect(tester.getRect(tile).bottom, lessThanOrEqualTo(800), reason: option);
+    }
 
     await tester.tap(find.text('Add a subscription'));
     await tester.pumpAndSettle();

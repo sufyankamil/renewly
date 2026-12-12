@@ -66,5 +66,7 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Renewly uses the camera to scan your documents and receipts. Scans stay on this iPhone.</string>
 </dict>
 </plist>

@@ -2,10 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/database/app_database.dart';
 import 'package:renewly/core/router/app_routes.dart';
+import 'package:renewly/core/services/document_scanner.dart';
 import 'package:renewly/features/items/data/drift_item_repository.dart';
+import 'package:renewly/features/items/data/local_scan_store.dart';
 import 'package:renewly/features/items/domain/item.dart';
 import 'package:renewly/features/items/presentation/views/item_detail_view.dart';
 import 'package:renewly/features/items/presentation/views/item_form_view.dart';
+import 'package:renewly/features/items/presentation/views/scan_pages_view.dart';
 import 'package:renewly/features/items/presentation/views/vault_view.dart';
 import 'package:renewly/features/search/presentation/views/search_view.dart';
 import 'package:renewly/features/subscriptions/data/drift_subscription_repository.dart';
@@ -14,6 +17,7 @@ import 'package:renewly/features/subscriptions/presentation/views/subscription_d
 import '../../../../helpers/database.dart';
 import '../../../../helpers/items.dart';
 import '../../../../helpers/router_app.dart';
+import '../../../../helpers/scans.dart';
 
 void main() {
   // Today in tests is 6 Dec 2026.
@@ -21,6 +25,8 @@ void main() {
     WidgetTester tester, {
     List<Item> items = const [],
     String location = AppRoutes.home,
+    DocumentScanner? scanner,
+    InMemoryScanStore? scans,
   }) async {
     final db = testDatabase();
     addTearDown(db.close);
@@ -29,7 +35,15 @@ void main() {
         await DriftItemRepository(db).save(item);
       }
     });
-    await pumpRouterApp(tester, database: db, location: location);
+    await pumpRouterApp(
+      tester,
+      database: db,
+      location: location,
+      overrides: [
+        documentScannerProvider.overrideWithValue(scanner ?? FakeDocumentScanner()),
+        scanStoreProvider.overrideWithValue(scans ?? InMemoryScanStore()),
+      ],
+    );
     return db;
   }
 
@@ -212,5 +226,94 @@ void main() {
     await tester.tap(find.text('Netflix'));
     await settleDatabase(tester);
     expect(find.byType(SubscriptionDetailView), findsOneWidget);
+  });
+
+  group('scanning (#61)', () {
+    const captured = ['/cache/DOCUMENT_SCAN_1.jpg', '/cache/DOCUMENT_SCAN_2.jpg'];
+
+    Future<void> openFromAddSheet(WidgetTester tester, String option) async {
+      await tester.tap(find.byTooltip('Add item'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option));
+      await settleDatabase(tester);
+    }
+
+    testWidgets('a scanned document keeps its pages and opens them full screen', (tester) async {
+      final scans = InMemoryScanStore();
+      final db = await pumpWith(
+        tester,
+        scanner: FakeDocumentScanner(pages: captured),
+        scans: scans,
+      );
+
+      await openFromAddSheet(tester, 'Scan a document or receipt');
+
+      expect(find.text('Check details'), findsOneWidget);
+      expect(find.text('Skip scan'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^Page 1 of 2')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^Page 2 of 2')), findsOneWidget);
+
+      await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Passport');
+      await tester.tap(find.text('Save'));
+      await settleDatabase(tester);
+
+      expect(find.byType(ItemDetailView), findsOneWidget);
+      final saved = await tester.runAsync(() => DriftItemRepository(db).watchActive().first);
+      expect(scans.byItem[saved!.single.id], captured);
+      expect(find.text('2 pages'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel(RegExp('Document image, 2 pages')));
+      await settleDatabase(tester);
+
+      expect(find.byType(ScanPagesView), findsOneWidget);
+      expect(find.text('Page 1 of 2'), findsOneWidget);
+    });
+
+    testWidgets('closing the scanner without scanning goes back', (tester) async {
+      await pumpWith(tester, scanner: FakeDocumentScanner());
+
+      await openFromAddSheet(tester, 'Scan a document or receipt');
+
+      expect(find.byType(ItemFormView), findsNothing);
+      expect(find.byTooltip('Add item'), findsOneWidget);
+    });
+
+    testWidgets('a scanner that fails leaves the form to fill in by hand', (tester) async {
+      await pumpWith(tester, scanner: FakeDocumentScanner(error: const ScanFailedException()));
+
+      await openFromAddSheet(tester, 'Scan a document or receipt');
+
+      expect(find.byType(ItemFormView), findsOneWidget);
+      expect(find.text('New document'), findsOneWidget);
+      expect(
+        find.text("Couldn't open the scanner. You can fill in the details by hand."),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('importing uses existing photos, and Skip scan drops them', (tester) async {
+      final scanner = FakeDocumentScanner(pages: captured);
+      final scans = InMemoryScanStore();
+      await pumpWith(tester, scanner: scanner, scans: scans);
+
+      await openFromAddSheet(tester, 'Import from photos');
+      expect(scanner.sources, [ScanSource.photos]);
+      expect(find.text('Check details'), findsOneWidget);
+
+      await tester.tap(find.text('Skip scan'));
+      await settleDatabase(tester);
+
+      expect(find.text('New document'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^Page 1 of 2')), findsNothing);
+      expect(scans.byItem, isEmpty);
+    });
+
+    testWidgets('a document without a scan shows its category icon', (tester) async {
+      await pumpWith(tester, items: [passport]);
+      await tester.tap(find.text('Passport'));
+      await settleDatabase(tester);
+
+      expect(find.bySemanticsLabel(RegExp('Document image')), findsNothing);
+    });
   });
 }
