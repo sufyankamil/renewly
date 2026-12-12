@@ -36,5 +36,11 @@ abstract class AppSettings with _$AppSettings {
 
     /// ISO 4217 currency new subscriptions start with. Null follows the device's region.
     String? currency,
+
+    /// Whether documents get expiry reminders (#73).
+    @Default(true) bool documentReminders,
+
+    /// Whether subscriptions get renewal and trial reminders (#73).
+    @Default(true) bool subscriptionReminders,
   }) = _AppSettings;
 }

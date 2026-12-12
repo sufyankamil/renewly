@@ -398,6 +398,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSubscriptionReminders => 'Subscriptions';
 
   @override
+  String get settingsDocumentRemindersHint => 'Before documents expire';
+
+  @override
+  String get settingsSubscriptionRemindersHint => 'Before renewals and trial ends';
+
+  @override
   String get settingsSectionSubscriptions => 'Subscriptions';
 
   @override

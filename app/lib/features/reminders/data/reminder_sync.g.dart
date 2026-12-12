@@ -56,7 +56,8 @@ String _$reminderSchedulerHash() => r'046b77873f3b6dad62a979373971d0a4364637a8';
 
 /// Keeps scheduled reminders in step with the data (AGENTS.md §5).
 ///
-/// Watches active subscriptions, items and the reminder time in Settings; every change (and app start, and [refresh] on
+/// Watches active subscriptions, items and the reminder settings (time, and which kinds are
+/// on); every change (and app start, and [refresh] on
 /// resume) cancels all reminders and schedules them again from the latest data. The state is
 /// how many reminders were scheduled last time.
 
@@ -65,13 +66,15 @@ final reminderSyncProvider = ReminderSyncProvider._();
 
 /// Keeps scheduled reminders in step with the data (AGENTS.md §5).
 ///
-/// Watches active subscriptions, items and the reminder time in Settings; every change (and app start, and [refresh] on
+/// Watches active subscriptions, items and the reminder settings (time, and which kinds are
+/// on); every change (and app start, and [refresh] on
 /// resume) cancels all reminders and schedules them again from the latest data. The state is
 /// how many reminders were scheduled last time.
 final class ReminderSyncProvider extends $NotifierProvider<ReminderSync, int> {
   /// Keeps scheduled reminders in step with the data (AGENTS.md §5).
   ///
-  /// Watches active subscriptions, items and the reminder time in Settings; every change (and app start, and [refresh] on
+  /// Watches active subscriptions, items and the reminder settings (time, and which kinds are
+  /// on); every change (and app start, and [refresh] on
   /// resume) cancels all reminders and schedules them again from the latest data. The state is
   /// how many reminders were scheduled last time.
   ReminderSyncProvider._()
@@ -98,11 +101,12 @@ final class ReminderSyncProvider extends $NotifierProvider<ReminderSync, int> {
   }
 }
 
-String _$reminderSyncHash() => r'9696d7fc5fc90879e24e922bb21889543ee975dd';
+String _$reminderSyncHash() => r'e47e3ebb6e24e2cde29e035b1491c4680a69cfcc';
 
 /// Keeps scheduled reminders in step with the data (AGENTS.md §5).
 ///
-/// Watches active subscriptions, items and the reminder time in Settings; every change (and app start, and [refresh] on
+/// Watches active subscriptions, items and the reminder settings (time, and which kinds are
+/// on); every change (and app start, and [refresh] on
 /// resume) cancels all reminders and schedules them again from the latest data. The state is
 /// how many reminders were scheduled last time.
 

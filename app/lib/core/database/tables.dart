@@ -129,6 +129,12 @@ class UserSettings extends Table {
 
   TextColumn get backupProvider => text().withDefault(const Constant('none'))();
 
+  /// Whether documents get expiry reminders (#73). Since schema v3.
+  BoolColumn get documentReminders => boolean().withDefault(const Constant(true))();
+
+  /// Whether subscriptions get renewal and trial reminders (#73). Since schema v3.
+  BoolColumn get subscriptionReminders => boolean().withDefault(const Constant(true))();
+
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   TextColumn get syncState => text()

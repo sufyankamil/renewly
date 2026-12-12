@@ -170,17 +170,20 @@ class _Settings extends ConsumerWidget {
                     ? null
                     : () => unawaited(viewModel.turnOnNotifications()),
               ),
-            ListTile(
-              leading: const _Badge(Icons.description_outlined, enabled: false),
+            SwitchListTile(
+              secondary: const _Badge(Icons.description_outlined),
               title: Text(l10n.settingsDocumentReminders),
-              subtitle: Text(l10n.comingSoon),
-              enabled: false,
+              subtitle: Text(l10n.settingsDocumentRemindersHint),
+              value: state.documentReminders,
+              onChanged: (on) async => showSaveFailed(await viewModel.setDocumentReminders(on: on)),
             ),
-            ListTile(
-              leading: const _Badge(Icons.autorenew, enabled: false),
+            SwitchListTile(
+              secondary: const _Badge(Icons.autorenew),
               title: Text(l10n.settingsSubscriptionReminders),
-              subtitle: Text(l10n.comingSoon),
-              enabled: false,
+              subtitle: Text(l10n.settingsSubscriptionRemindersHint),
+              value: state.subscriptionReminders,
+              onChanged: (on) async =>
+                  showSaveFailed(await viewModel.setSubscriptionReminders(on: on)),
             ),
           ],
         ),

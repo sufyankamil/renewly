@@ -2391,6 +2391,36 @@ class $UserSettingsTable extends UserSettings with TableInfo<$UserSettingsTable,
     requiredDuringInsert: false,
     defaultValue: const Constant('none'),
   );
+  static const VerificationMeta _documentRemindersMeta = const VerificationMeta(
+    'documentReminders',
+  );
+  @override
+  late final GeneratedColumn<bool> documentReminders = GeneratedColumn<bool>(
+    'document_reminders',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("document_reminders" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _subscriptionRemindersMeta = const VerificationMeta(
+    'subscriptionReminders',
+  );
+  @override
+  late final GeneratedColumn<bool> subscriptionReminders = GeneratedColumn<bool>(
+    'subscription_reminders',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("subscription_reminders" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
@@ -2419,6 +2449,8 @@ class $UserSettingsTable extends UserSettings with TableInfo<$UserSettingsTable,
     reminderTime,
     currency,
     backupProvider,
+    documentReminders,
+    subscriptionReminders,
     updatedAt,
     syncState,
   ];
@@ -2464,6 +2496,24 @@ class $UserSettingsTable extends UserSettings with TableInfo<$UserSettingsTable,
         backupProvider.isAcceptableOrUnknown(data['backup_provider']!, _backupProviderMeta),
       );
     }
+    if (data.containsKey('document_reminders')) {
+      context.handle(
+        _documentRemindersMeta,
+        documentReminders.isAcceptableOrUnknown(
+          data['document_reminders']!,
+          _documentRemindersMeta,
+        ),
+      );
+    }
+    if (data.containsKey('subscription_reminders')) {
+      context.handle(
+        _subscriptionRemindersMeta,
+        subscriptionReminders.isAcceptableOrUnknown(
+          data['subscription_reminders']!,
+          _subscriptionRemindersMeta,
+        ),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -2502,6 +2552,14 @@ class $UserSettingsTable extends UserSettings with TableInfo<$UserSettingsTable,
         DriftSqlType.string,
         data['${effectivePrefix}backup_provider'],
       )!,
+      documentReminders: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}document_reminders'],
+      )!,
+      subscriptionReminders: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}subscription_reminders'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -2539,6 +2597,12 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
   /// since schema v2.
   final String? currency;
   final String backupProvider;
+
+  /// Whether documents get expiry reminders (#73). Since schema v3.
+  final bool documentReminders;
+
+  /// Whether subscriptions get renewal and trial reminders (#73). Since schema v3.
+  final bool subscriptionReminders;
   final DateTime updatedAt;
   final SyncState syncState;
   const UserSettingsRow({
@@ -2548,6 +2612,8 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
     required this.reminderTime,
     this.currency,
     required this.backupProvider,
+    required this.documentReminders,
+    required this.subscriptionReminders,
     required this.updatedAt,
     required this.syncState,
   });
@@ -2566,6 +2632,8 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
       map['currency'] = Variable<String>(currency);
     }
     map['backup_provider'] = Variable<String>(backupProvider);
+    map['document_reminders'] = Variable<bool>(documentReminders);
+    map['subscription_reminders'] = Variable<bool>(subscriptionReminders);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     {
       map['sync_state'] = Variable<String>($UserSettingsTable.$convertersyncState.toSql(syncState));
@@ -2581,6 +2649,8 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
       reminderTime: Value(reminderTime),
       currency: currency == null && nullToAbsent ? const Value.absent() : Value(currency),
       backupProvider: Value(backupProvider),
+      documentReminders: Value(documentReminders),
+      subscriptionReminders: Value(subscriptionReminders),
       updatedAt: Value(updatedAt),
       syncState: Value(syncState),
     );
@@ -2595,6 +2665,8 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
       reminderTime: serializer.fromJson<String>(json['reminderTime']),
       currency: serializer.fromJson<String?>(json['currency']),
       backupProvider: serializer.fromJson<String>(json['backupProvider']),
+      documentReminders: serializer.fromJson<bool>(json['documentReminders']),
+      subscriptionReminders: serializer.fromJson<bool>(json['subscriptionReminders']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       syncState: serializer.fromJson<SyncState>(json['syncState']),
     );
@@ -2609,6 +2681,8 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
       'reminderTime': serializer.toJson<String>(reminderTime),
       'currency': serializer.toJson<String?>(currency),
       'backupProvider': serializer.toJson<String>(backupProvider),
+      'documentReminders': serializer.toJson<bool>(documentReminders),
+      'subscriptionReminders': serializer.toJson<bool>(subscriptionReminders),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'syncState': serializer.toJson<SyncState>(syncState),
     };
@@ -2621,6 +2695,8 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
     String? reminderTime,
     Value<String?> currency = const Value.absent(),
     String? backupProvider,
+    bool? documentReminders,
+    bool? subscriptionReminders,
     DateTime? updatedAt,
     SyncState? syncState,
   }) => UserSettingsRow(
@@ -2630,6 +2706,8 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
     reminderTime: reminderTime ?? this.reminderTime,
     currency: currency.present ? currency.value : this.currency,
     backupProvider: backupProvider ?? this.backupProvider,
+    documentReminders: documentReminders ?? this.documentReminders,
+    subscriptionReminders: subscriptionReminders ?? this.subscriptionReminders,
     updatedAt: updatedAt ?? this.updatedAt,
     syncState: syncState ?? this.syncState,
   );
@@ -2645,6 +2723,12 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
       reminderTime: data.reminderTime.present ? data.reminderTime.value : this.reminderTime,
       currency: data.currency.present ? data.currency.value : this.currency,
       backupProvider: data.backupProvider.present ? data.backupProvider.value : this.backupProvider,
+      documentReminders: data.documentReminders.present
+          ? data.documentReminders.value
+          : this.documentReminders,
+      subscriptionReminders: data.subscriptionReminders.present
+          ? data.subscriptionReminders.value
+          : this.subscriptionReminders,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       syncState: data.syncState.present ? data.syncState.value : this.syncState,
     );
@@ -2659,6 +2743,8 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
           ..write('reminderTime: $reminderTime, ')
           ..write('currency: $currency, ')
           ..write('backupProvider: $backupProvider, ')
+          ..write('documentReminders: $documentReminders, ')
+          ..write('subscriptionReminders: $subscriptionReminders, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('syncState: $syncState')
           ..write(')'))
@@ -2673,6 +2759,8 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
     reminderTime,
     currency,
     backupProvider,
+    documentReminders,
+    subscriptionReminders,
     updatedAt,
     syncState,
   );
@@ -2686,6 +2774,8 @@ class UserSettingsRow extends DataClass implements Insertable<UserSettingsRow> {
           other.reminderTime == this.reminderTime &&
           other.currency == this.currency &&
           other.backupProvider == this.backupProvider &&
+          other.documentReminders == this.documentReminders &&
+          other.subscriptionReminders == this.subscriptionReminders &&
           other.updatedAt == this.updatedAt &&
           other.syncState == this.syncState);
 }
@@ -2697,6 +2787,8 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRow> {
   final Value<String> reminderTime;
   final Value<String?> currency;
   final Value<String> backupProvider;
+  final Value<bool> documentReminders;
+  final Value<bool> subscriptionReminders;
   final Value<DateTime> updatedAt;
   final Value<SyncState> syncState;
   const UserSettingsCompanion({
@@ -2706,6 +2798,8 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRow> {
     this.reminderTime = const Value.absent(),
     this.currency = const Value.absent(),
     this.backupProvider = const Value.absent(),
+    this.documentReminders = const Value.absent(),
+    this.subscriptionReminders = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.syncState = const Value.absent(),
   });
@@ -2716,6 +2810,8 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRow> {
     this.reminderTime = const Value.absent(),
     this.currency = const Value.absent(),
     this.backupProvider = const Value.absent(),
+    this.documentReminders = const Value.absent(),
+    this.subscriptionReminders = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.syncState = const Value.absent(),
   });
@@ -2726,6 +2822,8 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRow> {
     Expression<String>? reminderTime,
     Expression<String>? currency,
     Expression<String>? backupProvider,
+    Expression<bool>? documentReminders,
+    Expression<bool>? subscriptionReminders,
     Expression<DateTime>? updatedAt,
     Expression<String>? syncState,
   }) {
@@ -2736,6 +2834,8 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRow> {
       if (reminderTime != null) 'reminder_time': reminderTime,
       if (currency != null) 'currency': currency,
       if (backupProvider != null) 'backup_provider': backupProvider,
+      if (documentReminders != null) 'document_reminders': documentReminders,
+      if (subscriptionReminders != null) 'subscription_reminders': subscriptionReminders,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (syncState != null) 'sync_state': syncState,
     });
@@ -2748,6 +2848,8 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRow> {
     Value<String>? reminderTime,
     Value<String?>? currency,
     Value<String>? backupProvider,
+    Value<bool>? documentReminders,
+    Value<bool>? subscriptionReminders,
     Value<DateTime>? updatedAt,
     Value<SyncState>? syncState,
   }) {
@@ -2758,6 +2860,8 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRow> {
       reminderTime: reminderTime ?? this.reminderTime,
       currency: currency ?? this.currency,
       backupProvider: backupProvider ?? this.backupProvider,
+      documentReminders: documentReminders ?? this.documentReminders,
+      subscriptionReminders: subscriptionReminders ?? this.subscriptionReminders,
       updatedAt: updatedAt ?? this.updatedAt,
       syncState: syncState ?? this.syncState,
     );
@@ -2786,6 +2890,12 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRow> {
     if (backupProvider.present) {
       map['backup_provider'] = Variable<String>(backupProvider.value);
     }
+    if (documentReminders.present) {
+      map['document_reminders'] = Variable<bool>(documentReminders.value);
+    }
+    if (subscriptionReminders.present) {
+      map['subscription_reminders'] = Variable<bool>(subscriptionReminders.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -2806,6 +2916,8 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRow> {
           ..write('reminderTime: $reminderTime, ')
           ..write('currency: $currency, ')
           ..write('backupProvider: $backupProvider, ')
+          ..write('documentReminders: $documentReminders, ')
+          ..write('subscriptionReminders: $subscriptionReminders, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('syncState: $syncState')
           ..write(')'))
@@ -4001,6 +4113,8 @@ typedef $$UserSettingsTableCreateCompanionBuilder = UserSettingsCompanion Functi
   Value<String> reminderTime,
   Value<String?> currency,
   Value<String> backupProvider,
+  Value<bool> documentReminders,
+  Value<bool> subscriptionReminders,
   Value<DateTime> updatedAt,
   Value<SyncState> syncState,
 });
@@ -4011,6 +4125,8 @@ typedef $$UserSettingsTableUpdateCompanionBuilder = UserSettingsCompanion Functi
   Value<String> reminderTime,
   Value<String?> currency,
   Value<String> backupProvider,
+  Value<bool> documentReminders,
+  Value<bool> subscriptionReminders,
   Value<DateTime> updatedAt,
   Value<SyncState> syncState,
 });
@@ -4045,6 +4161,16 @@ class $$UserSettingsTableFilterComposer extends Composer<_$AppDatabase, $UserSet
 
   ColumnFilters<String> get backupProvider =>
       $composableBuilder(column: $table.backupProvider, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get documentReminders => $composableBuilder(
+    column: $table.documentReminders,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get subscriptionReminders => $composableBuilder(
+    column: $table.subscriptionReminders,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
@@ -4087,6 +4213,16 @@ class $$UserSettingsTableOrderingComposer extends Composer<_$AppDatabase, $UserS
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get documentReminders => $composableBuilder(
+    column: $table.documentReminders,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get subscriptionReminders => $composableBuilder(
+    column: $table.subscriptionReminders,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
 
@@ -4118,6 +4254,12 @@ class $$UserSettingsTableAnnotationComposer extends Composer<_$AppDatabase, $Use
 
   GeneratedColumn<String> get backupProvider =>
       $composableBuilder(column: $table.backupProvider, builder: (column) => column);
+
+  GeneratedColumn<bool> get documentReminders =>
+      $composableBuilder(column: $table.documentReminders, builder: (column) => column);
+
+  GeneratedColumn<bool> get subscriptionReminders =>
+      $composableBuilder(column: $table.subscriptionReminders, builder: (column) => column);
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -4158,6 +4300,8 @@ class $$UserSettingsTableTableManager
                 Value<String> reminderTime = const Value.absent(),
                 Value<String?> currency = const Value.absent(),
                 Value<String> backupProvider = const Value.absent(),
+                Value<bool> documentReminders = const Value.absent(),
+                Value<bool> subscriptionReminders = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<SyncState> syncState = const Value.absent(),
               }) => UserSettingsCompanion(
@@ -4167,6 +4311,8 @@ class $$UserSettingsTableTableManager
                 reminderTime: reminderTime,
                 currency: currency,
                 backupProvider: backupProvider,
+                documentReminders: documentReminders,
+                subscriptionReminders: subscriptionReminders,
                 updatedAt: updatedAt,
                 syncState: syncState,
               ),
@@ -4178,6 +4324,8 @@ class $$UserSettingsTableTableManager
                 Value<String> reminderTime = const Value.absent(),
                 Value<String?> currency = const Value.absent(),
                 Value<String> backupProvider = const Value.absent(),
+                Value<bool> documentReminders = const Value.absent(),
+                Value<bool> subscriptionReminders = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<SyncState> syncState = const Value.absent(),
               }) => UserSettingsCompanion.insert(
@@ -4187,6 +4335,8 @@ class $$UserSettingsTableTableManager
                 reminderTime: reminderTime,
                 currency: currency,
                 backupProvider: backupProvider,
+                documentReminders: documentReminders,
+                subscriptionReminders: subscriptionReminders,
                 updatedAt: updatedAt,
                 syncState: syncState,
               ),

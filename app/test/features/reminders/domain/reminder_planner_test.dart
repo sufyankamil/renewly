@@ -32,11 +32,15 @@ void main() {
     List<Item> items = const [],
     DateTime? at,
     int limit = ReminderPlanner.maxPending,
+    bool documents = true,
+    bool subs = true,
   }) => ReminderPlanner.plan(
     subscriptions: subscriptions,
     items: items,
     now: at ?? now,
     limit: limit,
+    includeDocuments: documents,
+    includeSubscriptions: subs,
   );
 
   test('a subscription is reminded its offset before renewal, at 09:00', () {
@@ -143,5 +147,38 @@ void main() {
   test('month and year boundaries use calendar days', () {
     final reminders = plan(subscriptions: [sub('x', renews: DateTime(2027, 1, 2), offset: 7)]);
     expect(reminders.single.fireAt, DateTime(2026, 12, 26, 9));
+  });
+
+  group('turned off in Settings (#73)', () {
+    final netflix = sub('netflix', renews: DateTime(2026, 12, 20));
+    final trial = sub(
+      'trial',
+      renews: DateTime(2027),
+      trial: true,
+      trialEnds: DateTime(2026, 12, 21),
+    );
+    final passport = Item(
+      id: 'passport',
+      title: 'Passport',
+      expiresOn: DateTime(2027, 3),
+      reminderOffsetsDays: const [30],
+    );
+
+    test('subscriptions off leaves renewals and trial ends out, documents stay', () {
+      final reminders = plan(subscriptions: [netflix, trial], items: [passport], subs: false);
+      expect(reminders.map((r) => r.kind), [ReminderKind.expiry]);
+    });
+
+    test('documents off leaves expiries out, subscriptions stay', () {
+      final reminders = plan(subscriptions: [netflix, trial], items: [passport], documents: false);
+      expect(reminders.map((r) => r.kind), [ReminderKind.renewal, ReminderKind.trialEnd]);
+    });
+
+    test('both off schedules nothing', () {
+      expect(
+        plan(subscriptions: [netflix], items: [passport], documents: false, subs: false),
+        isEmpty,
+      );
+    });
   });
 }

@@ -354,6 +354,9 @@ class SyncEngine {
             reminderTime: Value(time.length > 5 ? time.substring(0, 5) : time),
             currency: Value(r['currency'] as String?),
             backupProvider: Value(r['backup_provider']! as String),
+            // Missing until the #73 migration is on the server: keep reminders on.
+            documentReminders: Value(r['document_reminders'] as bool? ?? true),
+            subscriptionReminders: Value(r['subscription_reminders'] as bool? ?? true),
             updatedAt: Value(updatedAt),
             syncState: const Value(SyncState.synced),
           ),
@@ -412,6 +415,8 @@ class SyncEngine {
     'reminder_time': r.reminderTime,
     'currency': r.currency,
     'backup_provider': r.backupProvider,
+    'document_reminders': r.documentReminders,
+    'subscription_reminders': r.subscriptionReminders,
     'updated_at': r.updatedAt.toUtc().toIso8601String(),
   };
 

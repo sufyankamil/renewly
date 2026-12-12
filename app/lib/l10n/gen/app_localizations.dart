@@ -716,17 +716,29 @@ abstract class AppLocalizations {
   /// **'When reminders arrive on their day'**
   String get settingsReminderTimeHint;
 
-  /// Default reminder offsets for documents (not built yet).
+  /// Switch in Settings: whether documents get reminders.
   ///
   /// In en, this message translates to:
   /// **'Documents'**
   String get settingsDocumentReminders;
 
-  /// Default reminder offset for subscriptions (not built yet).
+  /// Switch in Settings: whether subscriptions get reminders.
   ///
   /// In en, this message translates to:
   /// **'Subscriptions'**
   String get settingsSubscriptionReminders;
+
+  /// Under the Document reminders switch in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Before documents expire'**
+  String get settingsDocumentRemindersHint;
+
+  /// Under the Subscription reminders switch in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Before renewals and trial ends'**
+  String get settingsSubscriptionRemindersHint;
 
   /// No description provided for @settingsSectionSubscriptions.
   ///

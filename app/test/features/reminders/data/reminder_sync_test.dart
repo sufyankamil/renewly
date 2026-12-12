@@ -173,4 +173,12 @@ void main() {
 
     expect(scheduler.batches, hasLength(1));
   });
+
+  test('turning subscription reminders off in Settings cancels them (#73)', () async {
+    await emit(subs: [netflix], its: []);
+    await emit(settingsValue: const AppSettings(subscriptionReminders: false));
+    await emit();
+
+    expect(scheduler.batches.map((b) => b.length).toList(), [1, 0, 1]);
+  });
 }
