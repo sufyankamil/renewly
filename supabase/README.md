@@ -4,7 +4,7 @@ Database schema, Row Level Security and tests. Rules: [`../AGENTS.md`](../AGENTS
 
 ## What's stored here
 
-Only **item details** that sync between a user's devices. Document images, OCR text, reminders, card numbers and document numbers never reach Supabase.
+Only **item details** that sync between a user's devices. Document images, OCR text, reminders, card numbers and document numbers are never stored in Supabase. The `extract-fields` Edge Function passes a scan's redacted text to the AI provider when the user asks for it, without storing or logging it ([ADR 0003](../docs/decisions/0003-ai-reading-sends-redacted-text.md)).
 
 | Table | Holds |
 |---|---|
@@ -12,6 +12,7 @@ Only **item details** that sync between a user's devices. Document images, OCR t
 | `items` | Documents, warranties, receipts: title, category, dates, where the original is kept, reminder offsets |
 | `subscriptions` | Recurring payments and trials: amount (integer minor units + ISO currency), cycle, next renewal and billing day (kept across short months), where subscribed, payment label, how to cancel |
 | `user_settings` | Reminder defaults, reminder time, currency for new subscriptions (null follows the device), backup provider |
+| `extraction_usage` | AI readings per user per UTC day, for the `extract-fields` daily limit (counts only) |
 
 ### Sync columns (every synced table)
 
@@ -40,6 +41,48 @@ supabase db advisors            # security and performance checks
 ```
 
 CI (`.github/workflows/supabase-ci.yml`) runs migrations, lint, advisors and tests on every PR that touches `supabase/`.
+
+## Edge Functions
+
+### `extract-fields` (#63)
+
+Turns a scan's redacted OCR text into document fields with Claude ([ADR 0003](../docs/decisions/0003-ai-reading-sends-redacted-text.md)).
+
+- **Request:** `POST /functions/v1/extract-fields` with the user's `Authorization: Bearer <access token>` and `{"text": "..."}`. The text can be up to 20,000 characters.
+- **Reply (200):** `{"type", "name", "issued", "expires"}`. Each is `{"value", "confidence"}` or `null`.
+  - `type` is one of the app's `DocumentKind` names.
+  - Dates are `YYYY-MM-DD`.
+  - A field below 0.5 confidence, a date that isn't real, or a name with a long number or a letter-digit code comes back `null`.
+  - If the model declines, all four are `null`.
+- **Errors:**
+
+  | Status | Body | When |
+  |---|---|---|
+  | 401 | `unauthorized` | No token, or the token isn't valid |
+  | 400 | `bad_request` | Not JSON, or `text` is missing, empty or too long |
+  | 429 | `limited` | The user's 20 readings for today (UTC) are used up |
+  | 502 | `unavailable` | The AI provider failed |
+  | 405 | `method_not_allowed` | Not a POST |
+
+- **Allowance:** `claim_extraction(user)` (migration `extraction_usage`) counts readings per user per UTC day. Only the service role can call it, and the limit is in the function, so changing it takes a migration. A bad request doesn't use the allowance; a reading that fails at the provider does.
+- **Privacy:** the function logs only the outcome (`ok`, `limited`, `provider_error TypeError`, ...), never the text or the reply. Nothing from the text is stored.
+- **Model:** `claude-opus-5-5` at low effort, with structured outputs. Server-side refusal fallbacks are on (`fallbacks: "default"`).
+
+```bash
+cd supabase/functions/extract-fields
+deno task test                  # unit tests: auth, allowance, body checks, reply cleaning
+deno task check                 # type-check, lint, format
+```
+
+Deploy (from the repo root, after `supabase link`):
+
+```bash
+supabase secrets set ANTHROPIC_API_KEY=...   # from the Claude Console; never commit it
+supabase db push                             # applies the extraction_usage migration
+supabase functions deploy extract-fields
+```
+
+`SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are provided to the function by the platform. To try it locally, run `supabase start`, then `supabase functions serve extract-fields --env-file supabase/functions/.env`, where the git-ignored `.env` holds `ANTHROPIC_API_KEY`. Then call it with a signed-in user's access token.
 
 ## Environments
 
