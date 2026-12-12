@@ -1,0 +1,3 @@
+/* Permission prompts, Arabic (#77). */
+"NSFaceIDUsageDescription" = "يستخدم Renewly بصمة الوجه لفتح التطبيق عند تفعيل قفل التطبيق.";
+"NSCameraUsageDescription" = "يستخدم Renewly الكاميرا لمسح مستنداتك وإيصالاتك. تبقى المسوحات على جهاز iPhone هذا.";

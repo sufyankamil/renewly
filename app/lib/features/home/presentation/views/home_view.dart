@@ -17,6 +17,7 @@ import 'package:renewly/features/home/presentation/widgets/due_item_tile.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
 import 'package:renewly/shared/widgets/countdown_pill.dart';
 import 'package:renewly/shared/widgets/empty_state.dart';
+import 'package:renewly/shared/widgets/isolated.dart';
 import 'package:renewly/shared/widgets/section_header.dart';
 
 /// Home timeline (`s-home`). Renders [HomeState]; holds no logic of its own.
@@ -76,7 +77,12 @@ class _Header extends StatelessWidget {
     final name = state.name;
     final today = state.today;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpace.page, AppSpace.lg, AppSpace.sm, AppSpace.sm),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpace.page,
+        AppSpace.lg,
+        AppSpace.sm,
+        AppSpace.sm,
+      ),
       child: Row(
         children: [
           Expanded(
@@ -426,8 +432,8 @@ class _SummaryCard extends StatelessWidget {
       child: Stack(
         children: [
           // A soft circle for depth; purely decorative.
-          Positioned(
-            right: -36,
+          PositionedDirectional(
+            end: -36,
             top: -48,
             child: ExcludeSemantics(
               child: Container(
@@ -553,7 +559,7 @@ class _NextUp extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        item.title,
+                        isolated(context, item.title),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleMedium?.copyWith(
@@ -595,7 +601,7 @@ class _FilterChips extends StatelessWidget {
             (HomeFilter.subscriptions, l10n.homeFilterSubscriptions),
           ])
             Padding(
-              padding: const EdgeInsets.only(right: AppSpace.sm),
+              padding: const EdgeInsetsDirectional.only(end: AppSpace.sm),
               child: ChoiceChip(
                 label: Text(label),
                 selected: filter == selected,
@@ -627,7 +633,12 @@ class _NotificationsOffCard extends StatelessWidget {
         border: Border.all(color: tones.overdue.withValues(alpha: 0.25)),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.md, AppSpace.sm, AppSpace.md),
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpace.lg,
+          AppSpace.md,
+          AppSpace.sm,
+          AppSpace.md,
+        ),
         child: Row(
           children: [
             Icon(Icons.notifications_off_outlined, color: tones.overdue),

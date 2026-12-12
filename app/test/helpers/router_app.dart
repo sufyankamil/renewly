@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:renewly/app.dart';
 import 'package:renewly/core/database/app_database.dart';
 import 'package:renewly/core/router/app_router.dart';
 import 'package:renewly/core/services/clock.dart';
@@ -18,7 +19,7 @@ import 'notifications.dart';
 /// Pumps the real route table at [location], backed by a fresh in-memory database.
 /// Pass [database] to start with saved data, and [notificationPermission] to control what
 /// the notification permission reports (allowed by default). Returns the database so tests
-/// can inspect what was saved.
+/// can inspect what was saved. Pass [locale] to run in another language, such as Arabic.
 Future<AppDatabase> pumpRouterApp(
   WidgetTester tester, {
   String location = '/',
@@ -26,6 +27,7 @@ Future<AppDatabase> pumpRouterApp(
   NotificationPermission? notificationPermission,
   DevicePreferences? preferences,
   List<Override> overrides = const [],
+  Locale? locale,
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 3;
@@ -51,7 +53,8 @@ Future<AppDatabase> pumpRouterApp(
       child: MaterialApp.router(
         routerConfig: router,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
+        supportedLocales: appLocales,
+        locale: locale,
       ),
     ),
   );

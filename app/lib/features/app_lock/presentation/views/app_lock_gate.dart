@@ -213,8 +213,16 @@ class _HeroBackground extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Positioned(top: -80, right: -90, child: ExcludeSemantics(child: circle(260))),
-              Positioned(bottom: -120, left: -100, child: ExcludeSemantics(child: circle(300))),
+              PositionedDirectional(
+                top: -80,
+                end: -90,
+                child: ExcludeSemantics(child: circle(260)),
+              ),
+              PositionedDirectional(
+                bottom: -120,
+                start: -100,
+                child: ExcludeSemantics(child: circle(300)),
+              ),
               child,
             ],
           ),

@@ -92,6 +92,18 @@ The app uses one light theme, "Fresh & calm" (#49): white cards on a soft grey-g
 - Screens read colours from `Theme.of(context).colorScheme` or `AppTones.of(context)`, never from `AppColors` directly, so a dark theme only has to supply a second `ColorScheme` and `AppTones`.
 - Shared pieces live in `shared/widgets/`: `CountdownPill`, `IconBadge`, `SectionHeader`, `EmptyState`.
 
+### Languages and right-to-left (#77)
+
+Renewly speaks English and Arabic and follows the phone's language. Strings live in `l10n/arb/app_en.arb` (the template) and `app_ar.arb`, which must have every key; `test/l10n/arabic_test.dart` checks that.
+
+- `appLocales` in `app.dart` lists English first, so a phone in a language Renewly lacks gets English, not the first file alphabetically.
+- Arabic plurals use all six forms (`=0`, `=1`, `=2`, `few`, `many`, `other`).
+- Layout uses start and end, never left and right: `EdgeInsetsDirectional`, `PositionedDirectional`, `AlignmentDirectional`. Padding that is the same on both sides can stay `EdgeInsets`.
+- Icons that point a way mirror in RTL. Most Material ones do on their own (`chevron_right`, `arrow_forward`); `DirectionalIcons` covers the ones Flutter doesn't flip (logout, exit).
+- Names people type go through `isolated(context, text)`, so "Disney+" doesn't show as "+Disney" in Arabic.
+- Dates are formatted with the app's locale and use 0-9 digits in Arabic, as is usual in the UAE (`main.dart`). Money keeps the currency's own symbol.
+- Reminder notifications are written in the phone's language when they're scheduled. On iOS, `Info.plist` declares both languages and `ar.lproj/InfoPlist.strings` translates the camera and Face ID prompts.
+
 ## 3. Offline-first sync
 
 1. Every write goes to drift first and sets `updated_at = now()` and `sync_state = pending`.

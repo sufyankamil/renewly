@@ -15,6 +15,7 @@ import 'package:renewly/features/items/presentation/widgets/scan_page_image.dart
 import 'package:renewly/l10n/gen/app_localizations.dart';
 import 'package:renewly/shared/widgets/countdown_pill.dart';
 import 'package:renewly/shared/widgets/icon_badge.dart';
+import 'package:renewly/shared/widgets/isolated.dart';
 
 /// One document (`s-doc-detail`): when it expires, where the original is kept and its
 /// reminders.
@@ -30,7 +31,7 @@ class ItemDetailView extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(state.value?.item.title ?? ''),
+        title: Text(isolated(context, state.value?.item.title ?? '')),
         actions: [
           if (state.value case final detail? when !detail.isShared)
             TextButton(
@@ -236,8 +237,8 @@ class _ScanPreview extends StatelessWidget {
                       ScanPageImage(path: pages.first, decodeWidth: constraints.maxWidth),
                 ),
                 if (pages.length > 1)
-                  Positioned(
-                    right: AppSpace.sm,
+                  PositionedDirectional(
+                    end: AppSpace.sm,
                     bottom: AppSpace.sm,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
