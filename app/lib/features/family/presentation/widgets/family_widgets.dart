@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/theme/app_colors.dart';
 import 'package:renewly/features/family/domain/family.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
+import 'package:renewly/shared/widgets/isolated.dart';
 
 /// One line for each reason a family action didn't work.
 String familyProblemText(AppLocalizations l10n, FamilyProblem problem) => switch (problem) {
@@ -188,7 +189,7 @@ class SharedTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = Text(text, maxLines: 1, overflow: TextOverflow.ellipsis);
+    final title = Text(isolated(context, text), maxLines: 1, overflow: TextOverflow.ellipsis);
     if (!shared) return title;
     return Row(
       children: [

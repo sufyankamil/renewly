@@ -14,6 +14,8 @@ import 'package:renewly/features/subscriptions/domain/subscription.dart';
 import 'package:renewly/features/subscriptions/presentation/view_models/subscription_detail_view_model.dart';
 import 'package:renewly/features/subscriptions/presentation/widgets/service_avatar.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
+import 'package:renewly/shared/widgets/directional_icons.dart';
+import 'package:renewly/shared/widgets/isolated.dart';
 
 /// One subscription (`s-sub-detail`): when it renews, what it costs, where it was bought and
 /// how to cancel it.
@@ -30,7 +32,7 @@ class SubscriptionDetailView extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: Text(isolated(context, title)),
         actions: [
           if (state.value case final detail? when !detail.isCancelled && !detail.isShared)
             TextButton(
@@ -319,7 +321,7 @@ class _HowToCancel extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.exit_to_app, color: theme.colorScheme.primary),
+                Icon(DirectionalIcons.exitToApp, color: theme.colorScheme.primary),
                 const SizedBox(width: AppSpace.sm),
                 Expanded(
                   child: Text(l10n.subDetailHowToCancel, style: theme.textTheme.titleMedium),

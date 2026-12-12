@@ -484,13 +484,13 @@ class _PrivateArt extends StatelessWidget {
             child: const Icon(Icons.lock_rounded, size: 48, color: Colors.white),
           ),
         ),
-        Positioned(
-          left: 4,
+        PositionedDirectional(
+          start: 4,
           top: 108,
           child: chip(Icons.phone_iphone, l10n.onboardingChipOnDevice, -4),
         ),
-        Positioned(
-          right: 4,
+        PositionedDirectional(
+          end: 4,
           top: 160,
           child: chip(Icons.person_off_outlined, l10n.onboardingChipNoAccount, 3),
         ),

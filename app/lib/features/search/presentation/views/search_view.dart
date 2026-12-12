@@ -13,6 +13,7 @@ import 'package:renewly/features/search/presentation/view_models/search_view_mod
 import 'package:renewly/l10n/gen/app_localizations.dart';
 import 'package:renewly/shared/widgets/empty_state.dart';
 import 'package:renewly/shared/widgets/icon_badge.dart';
+import 'package:renewly/shared/widgets/isolated.dart';
 
 /// Search (`s-search`): documents and subscriptions, searched on the device.
 class SearchView extends ConsumerWidget {
@@ -57,7 +58,7 @@ class SearchView extends ConsumerWidget {
               children: [
                 for (final filter in SearchFilter.values)
                   Padding(
-                    padding: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsetsDirectional.only(end: 8),
                     child: ChoiceChip(
                       label: Text(filterLabel(filter)),
                       selected: current.filter == filter,
@@ -274,8 +275,16 @@ class _Highlighted extends StatelessWidget {
       at = range.end;
     }
     if (at < text.length) spans.add(TextSpan(text: text.substring(at)));
+    // Keeps a name such as "Disney+" in its own direction in Arabic (#77).
+    final rtl = isRtl(context);
     return Text.rich(
-      TextSpan(children: spans),
+      TextSpan(
+        children: [
+          if (rtl) const TextSpan(text: '\u2068'),
+          ...spans,
+          if (rtl) const TextSpan(text: '\u2069'),
+        ],
+      ),
       style: style,
       maxLines: maxLines,
       overflow: maxLines == null ? null : TextOverflow.ellipsis,

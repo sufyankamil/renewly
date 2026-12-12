@@ -9,6 +9,7 @@ import 'package:renewly/features/family/domain/family.dart';
 import 'package:renewly/features/family/presentation/view_models/family_view_model.dart';
 import 'package:renewly/features/family/presentation/widgets/family_widgets.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
+import 'package:renewly/shared/widgets/directional_icons.dart';
 import 'package:renewly/shared/widgets/empty_state.dart';
 import 'package:renewly/shared/widgets/section_header.dart';
 
@@ -191,7 +192,7 @@ class _Members extends ConsumerWidget {
             minimumSize: const Size.fromHeight(48),
           ),
           onPressed: leave,
-          icon: const Icon(Icons.logout),
+          icon: const Icon(DirectionalIcons.logout),
           label: Text(l10n.familyLeave),
         ),
       ],

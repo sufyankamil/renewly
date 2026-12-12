@@ -87,8 +87,15 @@ class _RenewlyAppState extends ConsumerState<RenewlyApp> {
       themeMode: ThemeMode.light,
       routerConfig: ref.watch(appRouterProvider),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+      supportedLocales: appLocales,
       builder: (context, child) => AppLockGate(child: child ?? const SizedBox.shrink()),
     );
   }
 }
+
+/// The languages Renewly speaks, English first: when the phone's language isn't one of them,
+/// Flutter falls back to the first in this list (#77).
+final List<Locale> appLocales = [
+  const Locale('en'),
+  ...AppLocalizations.supportedLocales.where((l) => l.languageCode != 'en'),
+];

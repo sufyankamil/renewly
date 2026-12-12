@@ -1,0 +1,3 @@
+/* Permission prompts, English (#77). Keep in step with Info.plist. */
+"NSFaceIDUsageDescription" = "Renewly uses Face ID to unlock the app when App lock is on.";
+"NSCameraUsageDescription" = "Renewly uses the camera to scan your documents and receipts. Scans stay on this iPhone.";

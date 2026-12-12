@@ -15,6 +15,7 @@ import 'package:renewly/features/settings/domain/app_settings.dart';
 import 'package:renewly/features/settings/presentation/view_models/settings_view_model.dart';
 import 'package:renewly/features/sync/domain/sync_status.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
+import 'package:renewly/shared/widgets/directional_icons.dart';
 import 'package:renewly/shared/widgets/icon_badge.dart';
 import 'package:renewly/shared/widgets/section_header.dart';
 
@@ -496,7 +497,7 @@ class _AccountCard extends StatelessWidget {
                   minimumSize: const Size(48, 48),
                 ),
                 onPressed: onLogOut,
-                icon: const Icon(Icons.logout, size: 18),
+                icon: const Icon(DirectionalIcons.logout, size: 18),
                 label: Text(l10n.settingsLogOut),
               ),
             ],
