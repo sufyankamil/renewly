@@ -168,7 +168,7 @@ class _Settings extends ConsumerWidget {
                     ? l10n.settingsCurrencyDevice(state.deviceCurrency)
                     : l10n.settingsCurrencyHint,
               ),
-              trailing: Text(state.effectiveCurrency),
+              trailing: Text(currencyLabel(state.effectiveCurrency)),
               onTap: () => unawaited(pickCurrency()),
             ),
           ],
@@ -325,13 +325,13 @@ class _CurrencySheet extends StatelessWidget {
             ),
             ListTile(
               title: Text(l10n.settingsCurrencyFollowDevice),
-              subtitle: Text(state.deviceCurrency),
+              subtitle: Text(currencyLabel(state.deviceCurrency)),
               trailing: check(state.currency == null),
               onTap: () => Navigator.of(context).pop<_CurrencyChoice>((currency: null)),
             ),
             for (final code in codes)
               ListTile(
-                title: Text(code),
+                title: Text(currencyLabel(code)),
                 trailing: check(state.currency == code),
                 onTap: () => Navigator.of(context).pop<_CurrencyChoice>((currency: code)),
               ),

@@ -153,8 +153,14 @@ class _SubscriptionFormViewState extends ConsumerState<SubscriptionFormView> {
                 child: DropdownButtonFormField<String>(
                   initialValue: state.currency,
                   decoration: InputDecoration(labelText: l10n.subFormCurrency),
+                  isExpanded: true,
+                  // The menu shows each symbol; the closed field keeps to the code.
+                  selectedItemBuilder: (context) => [
+                    for (final code in currencies) Text(code, overflow: TextOverflow.ellipsis),
+                  ],
                   items: [
-                    for (final code in currencies) DropdownMenuItem(value: code, child: Text(code)),
+                    for (final code in currencies)
+                      DropdownMenuItem(value: code, child: Text(currencyLabel(code))),
                   ],
                   onChanged: (code) => code == null ? null : viewModel.setCurrency(code),
                 ),

@@ -68,8 +68,8 @@ void main() {
     expect(find.byType(SubscriptionDetailView), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
     expect(find.text('days left'), findsOneWidget);
-    expect(find.text('AED 56.00 / month'), findsOneWidget);
-    expect(find.text('AED 672.00 / year · renews Dec 9, 2026'), findsOneWidget);
+    expect(find.text('\u2068د.إ\u2069 56.00 / month'), findsOneWidget);
+    expect(find.text('\u2068د.إ\u2069 672.00 / year · renews Dec 9, 2026'), findsOneWidget);
     expect(find.text('App Store'), findsOneWidget);
     expect(find.text('Visa ending 4821'), findsOneWidget);
     expect(find.text('Mar 2024'), findsOneWidget);

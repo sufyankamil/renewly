@@ -208,7 +208,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Default currency'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ListTile, 'EUR'));
+    await tester.tap(find.widgetWithText(ListTile, '€ EUR'));
     await settleDatabase(tester);
 
     expect((await savedSettings(tester, db)).currency, 'EUR');
@@ -275,8 +275,8 @@ void main() {
     await pumpSettings(tester, database: db);
 
     expect(find.text('6:45 AM'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('GBP'), 100);
-    expect(find.text('GBP'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('£ GBP'), 100);
+    expect(find.text('£ GBP'), findsOneWidget);
   });
 
   testWidgets('notifications on: the row says so and does nothing on tap', (tester) async {

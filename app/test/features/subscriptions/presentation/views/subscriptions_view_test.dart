@@ -82,18 +82,18 @@ void main() {
       priced('d', 1500, 'USD'),
     ]);
 
-    expect(find.text('AED 56.00 / month'), findsOneWidget);
+    expect(find.text('\u2068د.إ\u2069 56.00 / month'), findsOneWidget);
     expect(find.text('€9.99 / mo'), findsOneWidget);
     expect(find.text('₹100.00 / mo'), findsOneWidget);
     expect(find.text('+2 more'), findsOneWidget);
-    expect(find.textContaining('KD 50.000 / mo'), findsNothing);
+    expect(find.textContaining('\u2068د.ك\u2069 50.000 / mo'), findsNothing);
 
     await tester.tap(find.text('You spend'));
     await tester.pumpAndSettle();
 
     expect(find.text('Spend by currency'), findsOneWidget);
-    expect(find.text('KD 50.000 / month'), findsOneWidget);
-    expect(find.text(r'US$15.00 / month'), findsOneWidget);
+    expect(find.text('\u2068د.ك\u2069 50.000 / month'), findsOneWidget);
+    expect(find.text(r'$15.00 / month'), findsOneWidget);
     expect(find.textContaining("doesn't convert"), findsOneWidget);
   });
 
@@ -107,8 +107,8 @@ void main() {
     await pumpWith(tester, [netflix, googleOne, chatGpt, oldGym]);
 
     expect(find.text('You spend'), findsOneWidget);
-    expect(find.text('AED 56.00 / month'), findsOneWidget);
-    expect(find.text('AED 672.00 / year'), findsOneWidget);
+    expect(find.text('\u2068د.إ\u2069 56.00 / month'), findsOneWidget);
+    expect(find.text('\u2068د.إ\u2069 672.00 / year'), findsOneWidget);
     // AED is the default currency, so it leads; INR is a chip.
     expect(find.text('₹1,083.33 / mo'), findsOneWidget);
     expect(find.text('₹1,083.33 / month'), findsNothing);
@@ -175,7 +175,7 @@ void main() {
     await tester.tap(find.widgetWithText(NavigationDestination, 'Subscriptions'));
     await settleDatabase(tester);
     expect(find.byType(SubscriptionsView), findsOneWidget);
-    expect(find.text('AED 56.00 / month'), findsOneWidget);
+    expect(find.text('\u2068د.إ\u2069 56.00 / month'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(NavigationDestination, 'Home'));
     await settleDatabase(tester);

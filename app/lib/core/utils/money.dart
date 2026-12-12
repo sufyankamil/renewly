@@ -66,23 +66,26 @@ String formatAmountMinor(int amountMinor, String currency) {
   return '$major.$minor';
 }
 
-// Display symbols that can't be mistaken for another currency: dollars carry their country,
-// and Gulf currencies use the Latin abbreviations seen on local prices and receipts.
+// Each currency's own symbol, as people see it on prices: `$` for every dollar, `د.ك` for
+// the Kuwaiti dinar. The ISO code still tells same-symbol currencies apart where it matters
+// (pickers, Spend by currency, exports).
 const _symbols = {
-  'USD': r'US$',
-  'CAD': r'CA$',
-  'AUD': r'A$',
-  'NZD': r'NZ$',
-  'SGD': r'S$',
-  'HKD': r'HK$',
+  'USD': r'$',
+  'CAD': r'$',
+  'AUD': r'$',
+  'NZD': r'$',
+  'SGD': r'$',
+  'HKD': r'$',
+  'MXN': r'$',
+  'BRL': r'R$',
   'EUR': '€',
   'GBP': '£',
   'JPY': '¥',
-  'CNY': 'CN¥',
+  'CNY': '¥',
   'INR': '₹',
-  'PKR': 'Rs',
-  'LKR': 'Rs',
-  'NPR': 'Rs',
+  'PKR': '₨',
+  'LKR': '₨',
+  'NPR': '₨',
   'BDT': '৳',
   'PHP': '₱',
   'KRW': '₩',
@@ -93,31 +96,44 @@ const _symbols = {
   'THB': '฿',
   'UAH': '₴',
   'RUB': '₽',
-  'EGP': 'E£',
-  'AED': 'AED',
-  'SAR': 'SR',
-  'QAR': 'QR',
-  'KWD': 'KD',
-  'BHD': 'BD',
-  'OMR': 'RO',
-  'JOD': 'JD',
-  'CHF': 'CHF',
   'ZAR': 'R',
-  'BRL': r'R$',
-  'MXN': r'MX$',
+  'CHF': 'CHF',
+  'AED': 'د.إ',
+  'SAR': 'ر.س',
+  'QAR': 'ر.ق',
+  'KWD': 'د.ك',
+  'BHD': 'د.ب',
+  'OMR': 'ر.ع.',
+  'JOD': 'د.ا',
+  'IQD': 'ع.د',
+  'EGP': 'ج.م',
 };
 
-/// The symbol shown before amounts in [currency]: `₹` for INR, `KD` for KWD. Currencies
+// Arabic letters: a symbol written in them is kept apart from the digits around it.
+final _rtl = RegExp('[\u0600-\u06FF]');
+final _letter = RegExp(r'\p{L}', unicode: true);
+
+/// The symbol shown before amounts in [currency]: `₹` for INR, `د.ك` for KWD. Currencies
 /// without a well-known symbol show their code.
 String currencySymbol(String currency) {
   final code = currency.toUpperCase();
   return _symbols[code] ?? code;
 }
 
+/// [currency] for a picker: its symbol, then its code (`₹ INR`, `د.ك KWD`), or the code
+/// alone when it has no other symbol (`CHF`).
+String currencyLabel(String currency) {
+  final code = currency.toUpperCase();
+  final symbol = currencySymbol(code);
+  if (symbol == code) return code;
+  return _rtl.hasMatch(symbol) ? '\u2068$symbol\u2069 $code' : '$symbol $code';
+}
+
 /// Formats minor units for display, with the currency's symbol and thousands separators:
-/// `180000, 'INR'` → `₹1,800.00`, `1234567, 'KWD'` → `KD 1,234.567`. A symbol that ends in a
-/// letter gets a space. Input fields use [formatAmountMinor], and exports the plain amount
-/// with the ISO code.
+/// `180000, 'INR'` → `₹1,800.00`, `1234567, 'KWD'` → `د.ك 1,234.567`. A symbol made of
+/// letters gets a space; one in Arabic script is wrapped in Unicode isolates (FSI…PDI) so it
+/// stays before the amount in left-to-right text. Input fields use [formatAmountMinor], and
+/// exports the plain amount with the ISO code.
 String formatMoney(int amountMinor, String currency) {
   final sign = amountMinor < 0 ? '-' : '';
   final plain = formatAmountMinor(amountMinor.abs(), currency);
@@ -129,8 +145,9 @@ String formatMoney(int amountMinor, String currency) {
     if (i > 0 && (whole.length - i) % 3 == 0) grouped.write(',');
     grouped.write(whole[i]);
   }
-  final symbol = currencySymbol(currency);
-  final gap = RegExp(r'[A-Za-z]$').hasMatch(symbol) ? ' ' : '';
+  var symbol = currencySymbol(currency);
+  final gap = _letter.hasMatch(symbol) ? ' ' : '';
+  if (_rtl.hasMatch(symbol)) symbol = '\u2068$symbol\u2069';
   return '$sign$symbol$gap$grouped$fraction';
 }
 
