@@ -19,6 +19,11 @@ import 'package:renewly/features/sync/domain/sync_remote.dart';
 /// - **Conflicts:** last write wins on `updated_at`. The server enforces it too (migration
 ///   `keep_newer_rows`), so an older device can't overwrite a newer change.
 ///
+/// - **Family (ADR 0004):** rows other members shared come down as read-only copies (their
+///   `owner_id` set) and are never pushed. When the family's `reset_at` changes, or the user
+///   leaves it, those copies are dropped and pulled again in full, because a row that stopped
+///   being shared can no longer be read to find out.
+///
 /// Only item details sync. Document images, OCR text and reminders never leave the device.
 class SyncEngine {
   /// `onLocalDataCleared` runs after another account's data was removed from this device,
@@ -41,6 +46,7 @@ class SyncEngine {
   Future<void> sync(String userId) async {
     await claimDevice(userId);
     await _push();
+    await _pullFamily(userId);
     await _pull(userId);
   }
 
@@ -80,6 +86,9 @@ class SyncEngine {
     }
   }
 
+  /// Tables that can hold rows other family members shared.
+  static const _sharedTables = ['people', 'items', 'subscriptions'];
+
   static const _tables = ['people', 'items', 'subscriptions', 'user_settings'];
 
   /// Removes every synced table's rows from this device. Children before parents.
@@ -88,6 +97,8 @@ class SyncEngine {
     await _db.delete(_db.subscriptions).go();
     await _db.delete(_db.people).go();
     await _db.delete(_db.userSettings).go();
+    await _db.delete(_db.familyMembers).go();
+    await _db.delete(_db.families).go();
   });
 
   /// How many rows are waiting to be pushed, as it changes.
@@ -138,8 +149,10 @@ class SyncEngine {
     );
   }
 
-  // The mixin's column is typed by its SQL value, so compare with the stored text.
-  static Expression<bool> _isPending(SyncColumns t) => t.syncState.equals(SyncState.pending.wire);
+  // The mixin's column is typed by its SQL value, so compare with the stored text. Rows other
+  // family members shared are never pushed.
+  static Expression<bool> _isPending(SyncColumns t) =>
+      t.syncState.equals(SyncState.pending.wire) & t.ownerId.isNull();
 
   Future<void> _pushTable<R>({
     required String remoteTable,
@@ -173,10 +186,77 @@ class SyncEngine {
   // Pull
 
   Future<void> _pull(String userId) async {
-    await _pullTable(userId, 'people', 'id', _applyPerson);
-    await _pullTable(userId, 'items', 'id', _applyItem);
-    await _pullTable(userId, 'subscriptions', 'id', _applySubscription);
+    await _pullTable(userId, 'people', 'id', (r) => _applyPerson(r, userId));
+    await _pullTable(userId, 'items', 'id', (r) => _applyItem(r, userId));
+    await _pullTable(userId, 'subscriptions', 'id', (r) => _applySubscription(r, userId));
     await _pullTable(userId, 'user_settings', 'user_id', _applySettings);
+  }
+
+  /// Key of the family marker last seen, per user: `<family id>|<reset_at>`, or empty when
+  /// the user isn't in a family.
+  static String familyKey(String userId) => 'sync.$userId.family';
+
+  /// Copies the family and its members, and drops the other members' rows when the family
+  /// changed (someone joined or left, or a row stopped being shared).
+  Future<void> _pullFamily(String userId) async {
+    final families = await _remote.all('families');
+    final members = families.isEmpty
+        ? const <Map<String, Object?>>[]
+        : await _remote.all('family_members');
+    final family = families.isEmpty ? null : families.first;
+    final marker = family == null ? '' : '${family['id']}|${_time(family['reset_at'])!.toUtc()}';
+    final key = familyKey(userId);
+    final previous = _prefs.getString(key);
+    // The first sync with this version and no family: nothing to drop.
+    final changed = previous != marker && !(previous == null && family == null);
+
+    await _db.transaction(() async {
+      await _db.delete(_db.familyMembers).go();
+      await _db.delete(_db.families).go();
+      if (family != null) {
+        await _db
+            .into(_db.families)
+            .insert(
+              FamiliesCompanion.insert(
+                id: family['id']! as String,
+                name: family['name']! as String,
+                resetAt: _time(family['reset_at'])!,
+              ),
+            );
+        for (final m in members) {
+          await _db
+              .into(_db.familyMembers)
+              .insert(
+                FamilyMembersCompanion.insert(
+                  userId: m['user_id']! as String,
+                  familyId: m['family_id']! as String,
+                  displayName: m['display_name']! as String,
+                  role: m['role']! as String,
+                  joinedAt: _time(m['joined_at'])!,
+                ),
+              );
+        }
+      }
+      if (changed) {
+        // Children before parents.
+        await (_db.delete(_db.items)..where((t) => t.ownerId.isNotNull())).go();
+        await (_db.delete(_db.subscriptions)..where((t) => t.ownerId.isNotNull())).go();
+        await (_db.delete(_db.people)..where((t) => t.ownerId.isNotNull())).go();
+      }
+    });
+
+    if (changed) {
+      for (final table in _sharedTables) {
+        await _prefs.setString(cursorKey(userId, table), '');
+      }
+    }
+    if (previous != marker) await _prefs.setString(key, marker);
+  }
+
+  /// The family member who shared [row], or null when it's the user's own.
+  static String? _ownerOf(Map<String, Object?> row, String userId) {
+    final owner = row['user_id'] as String?;
+    return owner == null || owner == userId ? null : owner;
   }
 
   /// Key of this table's pull cursor: the latest `server_updated_at` seen, per user.
@@ -228,7 +308,7 @@ class SyncEngine {
     return !localUpdatedAt.isAtSameMomentAs(remoteUpdatedAt);
   }
 
-  Future<void> _applyPerson(Map<String, Object?> r) async {
+  Future<void> _applyPerson(Map<String, Object?> r, String userId) async {
     final id = r['id']! as String;
     final local = await (_db.select(_db.people)..where((t) => t.id.equals(id))).getSingleOrNull();
     final updatedAt = _time(r['updated_at'])!;
@@ -246,6 +326,7 @@ class SyncEngine {
             id: id,
             name: r['name']! as String,
             kind: Value(_enum(PersonKind.values, r['kind'])),
+            ownerId: Value(_ownerOf(r, userId)),
             createdAt: Value(_time(r['created_at']) ?? updatedAt),
             updatedAt: Value(updatedAt),
             deletedAt: Value(_time(r['deleted_at'])),
@@ -254,7 +335,7 @@ class SyncEngine {
         );
   }
 
-  Future<void> _applyItem(Map<String, Object?> r) async {
+  Future<void> _applyItem(Map<String, Object?> r, String userId) async {
     final id = r['id']! as String;
     final local = await (_db.select(_db.items)..where((t) => t.id.equals(id))).getSingleOrNull();
     final updatedAt = _time(r['updated_at'])!;
@@ -265,12 +346,22 @@ class SyncEngine {
     )) {
       return;
     }
+    final owner = _ownerOf(r, userId);
+    var personId = r['person_id'] as String?;
+    if (owner != null && personId != null) {
+      // A shared document's person comes down with it; if it hasn't yet, leave it out
+      // rather than break the foreign key.
+      final person = await (_db.select(
+        _db.people,
+      )..where((t) => t.id.equals(personId!))).getSingleOrNull();
+      if (person == null) personId = null;
+    }
     await _db
         .into(_db.items)
         .insertOnConflictUpdate(
           ItemsCompanion.insert(
             id: id,
-            personId: Value(r['person_id'] as String?),
+            personId: Value(personId),
             title: r['title']! as String,
             category: Value(_enum(ItemCategory.values, r['category'])),
             issuedOn: Value(_date(r['issued_on'])),
@@ -279,6 +370,8 @@ class SyncEngine {
             notes: Value(r['notes'] as String?),
             reminderOffsetsDays: Value(_ints(r['reminder_offsets_days'])),
             status: Value(_enum(ItemStatus.values, r['status'])),
+            sharedWithFamily: Value(r['shared_with_family'] as bool? ?? false),
+            ownerId: Value(owner),
             createdAt: Value(_time(r['created_at']) ?? updatedAt),
             updatedAt: Value(updatedAt),
             deletedAt: Value(_time(r['deleted_at'])),
@@ -287,7 +380,7 @@ class SyncEngine {
         );
   }
 
-  Future<void> _applySubscription(Map<String, Object?> r) async {
+  Future<void> _applySubscription(Map<String, Object?> r, String userId) async {
     final id = r['id']! as String;
     final local = await (_db.select(
       _db.subscriptions,
@@ -322,6 +415,8 @@ class SyncEngine {
             reminderOffsetDays: Value((r['reminder_offset_days']! as num).toInt()),
             status: Value(_enum(SubscriptionStatus.values, r['status'])),
             startedOn: Value(_date(r['started_on'])),
+            sharedWithFamily: Value(r['shared_with_family'] as bool? ?? false),
+            ownerId: Value(_ownerOf(r, userId)),
             createdAt: Value(_time(r['created_at']) ?? updatedAt),
             updatedAt: Value(updatedAt),
             deletedAt: Value(_time(r['deleted_at'])),
@@ -384,6 +479,7 @@ class SyncEngine {
     'notes': r.notes,
     'reminder_offsets_days': r.reminderOffsetsDays,
     'status': r.status.wire,
+    'shared_with_family': r.sharedWithFamily,
     ..._syncColumns(r.createdAt, r.updatedAt, r.deletedAt),
   };
 
@@ -406,6 +502,7 @@ class SyncEngine {
     'reminder_offset_days': r.reminderOffsetDays,
     'status': r.status.wire,
     'started_on': _dateText(r.startedOn),
+    'shared_with_family': r.sharedWithFamily,
     ..._syncColumns(r.createdAt, r.updatedAt, r.deletedAt),
   };
 

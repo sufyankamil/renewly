@@ -48,6 +48,13 @@ abstract class Item with _$Item {
     String? notes,
     @Default([60, 30, 7]) List<int> reminderOffsetsDays,
     @Default(ItemStatus.active) ItemStatus status,
+
+    /// The family can see it, read-only (ADR 0004). Set by the owner.
+    @Default(false) bool sharedWithFamily,
+
+    /// Null when it's the user's own. Otherwise the family member who shared it: a read-only
+    /// copy that can't be saved or deleted here.
+    String? ownerId,
   }) = _Item;
 }
 

@@ -27,7 +27,7 @@ class DataExporter {
   /// the same day.
   Future<File> export({required DateTime today}) async {
     final documents = await items.all();
-    final subs = await subscriptions.watchAll().first;
+    final subs = await subscriptions.all();
 
     final archive = Archive()
       ..addFile(_csv(ExportCsv.itemsFileName, ExportCsv.items(documents)))

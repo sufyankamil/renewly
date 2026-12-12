@@ -41,7 +41,7 @@ class BackupArchiver {
     final data = await _db.transaction(() async {
       return {
         for (final table in tables)
-          table: [for (final row in await _db.customSelect('SELECT * FROM $table').get()) row.data],
+          table: [for (final row in await _db.customSelect(_ownRows(table)).get()) row.data],
       };
     });
 
@@ -218,6 +218,12 @@ class BackupArchiver {
       }
     });
   }
+
+  /// Backups hold only the user's own rows: what other family members shared is in their
+  /// accounts (ADR 0004). user_settings has no owner column.
+  static String _ownRows(String table) => table == 'user_settings'
+      ? 'SELECT * FROM $table'
+      : 'SELECT * FROM $table WHERE owner_id IS NULL';
 
   static String _relative(Directory root, File file) {
     final base = root.absolute.uri.pathSegments.where((s) => s.isNotEmpty).length;

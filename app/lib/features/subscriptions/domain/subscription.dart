@@ -68,6 +68,13 @@ abstract class Subscription with _$Subscription {
     @Default(3) int reminderOffsetDays,
     @Default(SubscriptionStatus.active) SubscriptionStatus status,
     DateTime? startedOn,
+
+    /// The family can see it, read-only (ADR 0004). Set by the owner.
+    @Default(false) bool sharedWithFamily,
+
+    /// Null when it's the user's own. Otherwise the family member who shared it: a read-only
+    /// copy that can't be saved or deleted here.
+    String? ownerId,
   }) = _Subscription;
 }
 

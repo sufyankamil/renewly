@@ -9,6 +9,7 @@ import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
+import 'generated/schema_v4.dart' as v4;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -169,4 +170,45 @@ void main() {
       );
     },
   );
+
+  test("v3 to v4 keeps documents as the user's own and unshared", () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 3,
+      newVersion: 4,
+      createOld: v3.DatabaseAtV3.new,
+      createNew: v4.DatabaseAtV4.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.items,
+          const v3.ItemsData(
+            id: 'item-1',
+            createdAt: '2026-12-01T00:00:00.000Z',
+            updatedAt: '2026-12-01T00:00:00.000Z',
+            syncState: 'synced',
+            title: 'Passport',
+            category: 'identity',
+            reminderOffsetsDays: '[60,30,7]',
+            status: 'active',
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.items).get(), [
+          const v4.ItemsData(
+            id: 'item-1',
+            createdAt: '2026-12-01T00:00:00.000Z',
+            updatedAt: '2026-12-01T00:00:00.000Z',
+            syncState: 'synced',
+            title: 'Passport',
+            category: 'identity',
+            reminderOffsetsDays: '[60,30,7]',
+            status: 'active',
+            sharedWithFamily: 0,
+          ),
+        ]);
+        expect(await newDb.select(newDb.families).get(), isEmpty);
+      },
+    );
+  });
 }

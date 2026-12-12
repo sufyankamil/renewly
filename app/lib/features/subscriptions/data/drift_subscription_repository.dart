@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:renewly/core/database/app_database.dart';
 import 'package:renewly/core/database/sync_state.dart';
+import 'package:renewly/features/family/domain/shared_row_read_only.dart';
 import 'package:renewly/features/subscriptions/domain/subscription.dart';
 import 'package:renewly/features/subscriptions/domain/subscription_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -28,6 +29,13 @@ class DriftSubscriptionRepository implements SubscriptionRepository {
   }
 
   @override
+  Future<List<Subscription>> all() async {
+    final query = _db.select(_db.subscriptions)
+      ..where((s) => s.deletedAt.isNull() & s.ownerId.isNull());
+    return (await query.get()).map(_toDomain).toList();
+  }
+
+  @override
   Stream<Subscription?> watch(String id) {
     final query = _db.select(_db.subscriptions)
       ..where((s) => s.id.equals(id) & s.deletedAt.isNull());
@@ -38,6 +46,10 @@ class DriftSubscriptionRepository implements SubscriptionRepository {
   Future<void> save(Subscription subscription) async {
     final problems = SubscriptionRules.validate(subscription);
     if (problems.isNotEmpty) throw InvalidSubscriptionException(problems);
+    final shared = await (_db.select(
+      _db.subscriptions,
+    )..where((s) => s.id.equals(subscription.id) & s.ownerId.isNotNull())).getSingleOrNull();
+    if (shared != null) throw const SharedRowReadOnlyException();
 
     // createdAt is left out: its default applies on insert and an update keeps it.
     await _db
@@ -62,6 +74,7 @@ class DriftSubscriptionRepository implements SubscriptionRepository {
             reminderOffsetDays: Value(subscription.reminderOffsetDays),
             status: Value(subscription.status),
             startedOn: Value(subscription.startedOn),
+            sharedWithFamily: Value(subscription.sharedWithFamily),
             updatedAt: Value(_now()),
             deletedAt: const Value(null),
             syncState: const Value(SyncState.pending),
@@ -72,7 +85,7 @@ class DriftSubscriptionRepository implements SubscriptionRepository {
   @override
   Future<void> delete(String id) async {
     final now = _now();
-    await (_db.update(_db.subscriptions)..where((s) => s.id.equals(id))).write(
+    await (_db.update(_db.subscriptions)..where((s) => s.id.equals(id) & s.ownerId.isNull())).write(
       SubscriptionsCompanion(
         deletedAt: Value(now),
         updatedAt: Value(now),
@@ -100,6 +113,8 @@ class DriftSubscriptionRepository implements SubscriptionRepository {
     reminderOffsetDays: row.reminderOffsetDays,
     status: row.status,
     startedOn: row.startedOn,
+    sharedWithFamily: row.sharedWithFamily,
+    ownerId: row.ownerId,
   );
 }
 

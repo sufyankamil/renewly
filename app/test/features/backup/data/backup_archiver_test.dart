@@ -84,6 +84,25 @@ void main() {
     expect(File('${scans.path}/stray.tmp').existsSync(), isFalse);
   });
 
+  test('a backup leaves out what other family members shared', () async {
+    await db
+        .into(db.items)
+        .insert(
+          ItemsCompanion.insert(
+            id: '0193f0a0-0000-7000-8000-0000000000f1',
+            title: 'Sara licence',
+            ownerId: const Value('sara'),
+            sharedWithFamily: const Value(true),
+          ),
+        );
+
+    final manifest = await archiver.write(backup, now: now);
+    expect(manifest.items, 2);
+
+    await archiver.restore(backup);
+    expect(await titles(), ['Fridge warranty', 'Passport']);
+  });
+
   test('restored rows are marked to sync', () async {
     await db.update(db.items).write(const ItemsCompanion(syncState: Value(SyncState.synced)));
     await archiver.write(backup, now: now);

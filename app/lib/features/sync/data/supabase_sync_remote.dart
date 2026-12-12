@@ -6,7 +6,7 @@ import 'package:renewly/features/sync/domain/sync_remote.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// [SyncRemote] over Supabase's Data API. Row Level Security limits every call to the
-/// signed-in user's rows; `user_id` is filled in by the server.
+/// signed-in user's rows and what their family shares; `user_id` is filled in by the server.
 class SupabaseSyncRemote implements SyncRemote {
   const new(this._client);
 
@@ -33,6 +33,12 @@ class SupabaseSyncRemote implements SyncRemote {
         .order('server_updated_at', ascending: true)
         .order(orderKey, ascending: true)
         .range(offset, offset + limit - 1);
+    return rows.cast<Map<String, Object?>>();
+  });
+
+  @override
+  Future<List<Map<String, Object?>>> all(String table) => _guard(() async {
+    final rows = await _client.from(table).select();
     return rows.cast<Map<String, Object?>>();
   });
 
