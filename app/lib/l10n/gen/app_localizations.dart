@@ -2071,6 +2071,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tenancy contract'**
   String get kindTenancyContract;
+
+  /// Backup row subtitle. {time} is settingsSyncedTimeToday or settingsSyncedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup {time}'**
+  String settingsBackupLast(String time);
+
+  /// Backup row subtitle before the first backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day while you use the app. Not backed up yet.'**
+  String get settingsBackupNever;
+
+  /// Backup row subtitle while a backup runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Backing up…'**
+  String get settingsBackingUp;
+
+  /// Backup row subtitle while a restore runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring…'**
+  String get settingsRestoring;
+
+  /// Backup row subtitle when signed out.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to back up to your own cloud.'**
+  String get settingsBackupSignIn;
+
+  /// Backup row subtitle where there is no cloud to back up to.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available on this device.'**
+  String get settingsBackupUnsupported;
+
+  /// Row that starts a backup straight away.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get settingsBackupNow;
+
+  /// Row that replaces this phone's data with the backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from backup'**
+  String get settingsRestore;
+
+  /// Snackbar after a backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backed up {items} documents and {subscriptions} subscriptions.'**
+  String settingsBackupDone(String items, String subscriptions);
+
+  /// Restore confirmation title.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore your backup?'**
+  String get settingsRestoreTitle;
+
+  /// Restore confirmation text.
+  ///
+  /// In en, this message translates to:
+  /// **'Your backup from {date} replaces the documents, subscriptions, settings and scans on this phone. Anything you synced since then comes back with the next sync.'**
+  String settingsRestoreBody(String date);
+
+  /// Confirms the restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get settingsRestoreAction;
+
+  /// Snackbar after a restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored {items} documents and {subscriptions} subscriptions.'**
+  String settingsRestoreDone(String items, String subscriptions);
+
+  /// No backup in the user's cloud.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no backup to restore yet.'**
+  String get backupNoBackup;
+
+  /// Backup needs an account.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to back up.'**
+  String get backupNotSignedIn;
+
+  /// iCloud Drive is off or the phone has no iCloud account.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on iCloud Drive for Renewly in the Settings app, then try again.'**
+  String get backupICloudUnavailable;
+
+  /// Android without Google Play services.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive isn\'t available on this phone.'**
+  String get backupDriveUnavailable;
+
+  /// The user declined Google's consent screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Renewly needs your permission to use its own folder in your Google Drive.'**
+  String get backupNotAuthorized;
+
+  /// Backup or restore needs the internet.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Try again when you\'re online.'**
+  String get backupOffline;
+
+  /// The backup file is damaged.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup can\'t be read.'**
+  String get backupUnreadable;
+
+  /// Backup from a newer app version.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup is from a newer version of Renewly. Update the app to restore it.'**
+  String get backupTooNew;
+
+  /// Any other backup failure.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t finish. Please try again.'**
+  String get backupFailed;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

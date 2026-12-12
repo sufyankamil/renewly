@@ -1,17 +1,22 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/database/app_database.dart';
 import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/core/services/app_info.dart';
+import 'package:renewly/core/services/backup_service.dart';
 import 'package:renewly/core/services/locale_currency.dart';
 import 'package:renewly/features/auth/data/unavailable_auth_repository.dart';
 import 'package:renewly/features/auth/domain/auth_repository.dart';
 import 'package:renewly/features/auth/presentation/views/auth_view.dart';
+import 'package:renewly/features/backup/data/backup_controller.dart';
 import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/data/drift_settings_repository.dart';
 import 'package:renewly/features/settings/domain/app_settings.dart';
 
+import '../../../../helpers/backups.dart';
 import '../../../../helpers/database.dart';
 import '../../../../helpers/notifications.dart';
 import '../../../../helpers/router_app.dart';
@@ -183,6 +188,106 @@ void main() {
 
     expect(permission.requests, 1);
     expect(find.text('On'), findsOneWidget);
+  });
+
+  group('backup (#65)', () {
+    late Directory temp;
+    late FakeBackupService cloud;
+
+    setUp(() async {
+      temp = await Directory.systemTemp.createTemp('settings_backup_test');
+      cloud = FakeBackupService();
+    });
+
+    tearDown(() => temp.delete(recursive: true));
+
+    Future<void> pumpBackup(WidgetTester tester, {bool signedIn = true}) async {
+      await pumpRouterApp(
+        tester,
+        location: AppRoutes.settings,
+        overrides: [
+          deviceCurrencyProvider.overrideWithValue('AED'),
+          appVersionProvider.overrideWithValue(const AsyncData('1.0.0 (1)')),
+          if (signedIn) authRepositoryProvider.overrideWithValue(_FakeAuthRepository()),
+          backupServiceProvider.overrideWithValue(cloud),
+          backupFoldersProvider.overrideWithValue(
+            BackupFolders(
+              scans: () async => Directory('${temp.path}/scans'),
+              work: () async => Directory('${temp.path}/work'),
+            ),
+          ),
+        ],
+      );
+      await tester.scrollUntilVisible(find.text('Restore from backup'), 100);
+    }
+
+    /// Brings the row to the top of the list, clear of the tab bar, and taps it.
+    Future<void> tapRow(WidgetTester tester, String title) async {
+      await tester.ensureVisible(find.text(title));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(title));
+    }
+
+    /// Lets the backup's real file and database work finish. The spinner never settles
+    /// while it runs, so this waits in real time until it is gone, then settles the UI.
+    Future<void> finish(WidgetTester tester) async {
+      for (var i = 0; i < 100; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump(const Duration(milliseconds: 50));
+        if (find.byType(CircularProgressIndicator).evaluate().isEmpty) break;
+      }
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('signed out, it asks to sign in first', (tester) async {
+      await pumpBackup(tester, signedIn: false);
+
+      expect(find.text('Sign in to back up to your own cloud.'), findsOneWidget);
+      final toggle = tester.widget<SwitchListTile>(find.byType(SwitchListTile));
+      expect(toggle.onChanged, isNull);
+      final restore = tester.widget<ListTile>(find.widgetWithText(ListTile, 'Restore from backup'));
+      expect(restore.enabled, isFalse);
+    });
+
+    testWidgets('backs up now, then restores after asking', (tester) async {
+      await pumpBackup(tester);
+      expect(find.textContaining('Not backed up yet'), findsOneWidget);
+
+      await tapRow(tester, 'Back up now');
+      await finish(tester);
+
+      expect(cloud.uploads, 1);
+      expect(find.text('Backed up 0 documents and 0 subscriptions.'), findsOneWidget);
+      expect(find.textContaining('Last backup'), findsOneWidget);
+
+      await tapRow(tester, 'Restore from backup');
+      await finish(tester);
+      expect(find.text('Restore your backup?'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Restore'));
+      await finish(tester);
+      expect(find.text('Restored 0 documents and 0 subscriptions.'), findsOneWidget);
+    });
+
+    testWidgets('says when there is nothing to restore', (tester) async {
+      await pumpBackup(tester);
+
+      await tapRow(tester, 'Restore from backup');
+      await finish(tester);
+
+      expect(find.text("There's no backup to restore yet."), findsOneWidget);
+      expect(find.text('Restore your backup?'), findsNothing);
+    });
+
+    testWidgets('says why a backup failed', (tester) async {
+      cloud.problem = BackupProblem.offline;
+      await pumpBackup(tester);
+
+      await tapRow(tester, 'Back up now');
+      await finish(tester);
+
+      expect(find.text("No connection. Try again when you're online."), findsOneWidget);
+    });
   });
 }
 

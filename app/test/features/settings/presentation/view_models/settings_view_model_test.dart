@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:renewly/core/services/app_info.dart';
+import 'package:renewly/core/services/device_preferences.dart';
 import 'package:renewly/core/services/locale_currency.dart';
 import 'package:renewly/features/reminders/data/notification_access.dart';
 import 'package:renewly/features/reminders/domain/notification_permission.dart';
@@ -38,6 +39,7 @@ void main() {
   Future<ProviderContainer> create() async {
     final container = ProviderContainer.test(
       overrides: [
+        devicePreferencesProvider.overrideWithValue(InMemoryDevicePreferences()),
         settingsRepositoryProvider.overrideWithValue(repository),
         deviceCurrencyProvider.overrideWithValue('AED'),
         appVersionProvider.overrideWithValue(const AsyncData('1.2.3 (4)')),
@@ -115,6 +117,7 @@ void main() {
   test('the default currency provider follows the setting', () async {
     final container = ProviderContainer.test(
       overrides: [
+        devicePreferencesProvider.overrideWithValue(InMemoryDevicePreferences()),
         settingsRepositoryProvider.overrideWithValue(repository),
         deviceCurrencyProvider.overrideWithValue('AED'),
       ],

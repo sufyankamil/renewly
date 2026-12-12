@@ -145,9 +145,14 @@ flowchart LR
 
 ## 6. Backup (no server storage cost)
 
-- iOS: the app's documents folder plus a database export go to the user's iCloud Drive container.
-- Android: the same, to the app folder in the user's Google Drive.
-- Restore happens on a new device after sign-in, or manually from Settings.
+Backup copies this device's data and scans to the user's *own* cloud, never to ours (#65). It needs an account (AGENTS.md §1), so Settings offers it only while someone is signed in.
+
+- **One file**, `renewly-backup.zip`, replaced on every backup. `BackupArchiver` (`features/backup/data/`) writes `manifest.json` (format, schema version, counts), `data.json` (every row of `people`, `items`, `subscriptions` and `user_settings`, column by column as stored) and the scan folder (§4: `scans/<item id>/page-NNN.jpg`, `text.txt`).
+- **Where:** `BackupService` (`core/services/backup_service.dart`). On iOS, `ICloudBackupService` asks `AppDelegate.swift` to copy the file into the app's iCloud container (`iCloud.com.sufyankamil.renewly`, outside its Documents folder, so the Files app doesn't list it). On Android, `GoogleDriveBackupService` uploads it to the hidden `appDataFolder` of the user's Google Drive with the REST API. `MainActivity.kt` gets a token limited to that folder (`drive.appdata`) from Google Identity's AuthorizationClient.
+- **When:** Settings → Back up now, or once a day when the user turns on the switch (`BackupController.backUpIfDue`, at app start and on return to the foreground). The last backup time and the switch are kept on the device (`DevicePreferences`).
+- **Restore** (Settings, after a confirmation) downloads the file, checks it isn't from a newer app, unpacks the scans beside the real folder, replaces every row in one transaction, then swaps the scan folder in. If anything fails the phone is left as it was. Only columns this version knows are inserted, named from the schema, never from the file; columns added since the backup take their defaults. Scan entries outside `scans/<id>/` are ignored.
+- **With sync:** restored rows are marked pending, and the next sync pulls everything again (`SyncEngine.restartPull`). The server keeps whichever copy of each row is newer (`keep_newer_rows`), so a restore can't overwrite newer changes made on another device. Reminders follow by themselves, since `ReminderSync` watches the data.
+- **Setup outside the repo:** the App ID needs the iCloud capability with the container above (a paid Apple Developer team; `ios/Runner/Runner.entitlements`). Google Drive needs a Google Cloud project with the Drive API enabled and an Android OAuth client for `com.sufyankamil.renewly` and each signing key's SHA-1. See `app/README.md`.
 
 ## 7. Environments and configuration
 

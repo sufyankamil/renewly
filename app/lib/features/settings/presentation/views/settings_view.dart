@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_routes.dart';
+import 'package:renewly/core/services/backup_service.dart';
 import 'package:renewly/core/theme/app_colors.dart';
 import 'package:renewly/core/utils/money.dart';
+import 'package:renewly/features/backup/domain/backup_status.dart';
 import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/domain/app_settings.dart';
 import 'package:renewly/features/settings/presentation/view_models/settings_view_model.dart';
@@ -16,8 +18,9 @@ import 'package:renewly/shared/widgets/section_header.dart';
 
 /// Settings tab (`s-settings`).
 ///
-/// Only what works offline is built: reminder time, notifications, default currency and
-/// About. The other rows of the wireframe are shown disabled until their issues land.
+/// Built: account and sync, reminder time, notifications, default currency, backup to the
+/// user's own cloud (#65) and About. The other rows of the wireframe are shown disabled
+/// until their issues land.
 class SettingsView extends ConsumerWidget {
   const new({super.key});
 
@@ -198,16 +201,7 @@ class _Settings extends ConsumerWidget {
         _Section(l10n.settingsSectionBackup),
         _Group(
           children: [
-            ListTile(
-              leading: const _Badge(Icons.cloud_upload_outlined, enabled: false),
-              title: Text(
-                Theme.of(context).platform == TargetPlatform.iOS
-                    ? l10n.settingsBackupICloud
-                    : l10n.settingsBackupGoogleDrive,
-              ),
-              subtitle: Text(l10n.comingSoon),
-              enabled: false,
-            ),
+            ..._BackupRows.build(context, state, viewModel),
             ListTile(
               leading: const _Badge(Icons.file_download_outlined, enabled: false),
               title: Text(l10n.settingsExport),
@@ -366,6 +360,18 @@ class _CurrencySheet extends StatelessWidget {
 }
 
 /// The account row's subtitle: when sync last finished, or why it is waiting.
+/// "at 08:12" today, "on 9 Dec" before.
+String _when(BuildContext context, DateTime utc) {
+  final l10n = AppLocalizations.of(context);
+  final material = MaterialLocalizations.of(context);
+  final local = utc.toLocal();
+  final now = DateTime.now();
+  final today = local.year == now.year && local.month == now.month && local.day == now.day;
+  return today
+      ? l10n.settingsSyncedTimeToday(material.formatTimeOfDay(TimeOfDay.fromDateTime(local)))
+      : l10n.settingsSyncedDate(material.formatShortMonthDay(local));
+}
+
 String _syncText(BuildContext context, SyncStatus sync) {
   final l10n = AppLocalizations.of(context);
   switch (sync.phase) {
@@ -376,15 +382,131 @@ String _syncText(BuildContext context, SyncStatus sync) {
     case SyncPhase.failed:
       return l10n.settingsSyncFailed;
     case SyncPhase.signedOut || SyncPhase.upToDate:
-      final last = sync.lastSyncedAt?.toLocal();
+      final last = sync.lastSyncedAt;
       if (last == null) return l10n.settingsSyncNever;
-      final now = DateTime.now();
-      final today = last.year == now.year && last.month == now.month && last.day == now.day;
-      final material = MaterialLocalizations.of(context);
-      return l10n.settingsSyncedAt(
-        today
-            ? l10n.settingsSyncedTimeToday(material.formatTimeOfDay(TimeOfDay.fromDateTime(last)))
-            : l10n.settingsSyncedDate(material.formatShortMonthDay(last)),
-      );
+      return l10n.settingsSyncedAt(_when(context, last));
   }
+}
+
+/// The Backup section's rows (#65): the daily backup switch, Back up now and Restore.
+abstract final class _BackupRows {
+  static List<Widget> build(
+    BuildContext context,
+    SettingsState state,
+    SettingsViewModel viewModel,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final backup = state.backup;
+    final iOS = Theme.of(context).platform == TargetPlatform.iOS;
+    final usable = backup.available && !backup.busy;
+    final last = backup.lastBackupAt;
+    final subtitle = switch (backup) {
+      BackupStatus(phase: BackupPhase.backingUp) => l10n.settingsBackingUp,
+      BackupStatus(phase: BackupPhase.restoring) => l10n.settingsRestoring,
+      _ when state.account == null => l10n.settingsBackupSignIn,
+      BackupStatus(available: false) => l10n.settingsBackupUnsupported,
+      _ when last != null => l10n.settingsBackupLast(_when(context, last)),
+      _ => l10n.settingsBackupNever,
+    };
+
+    void tell(String message) {
+      if (!context.mounted) return;
+      // The newest result replaces the last one instead of queueing behind it.
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    }
+
+    Future<void> backUpNow() async {
+      final outcome = await viewModel.backUpNow();
+      final manifest = outcome.manifest;
+      tell(
+        manifest != null
+            ? l10n.settingsBackupDone('${manifest.items}', '${manifest.subscriptions}')
+            : _problemText(l10n, outcome.problem, iOS: iOS),
+      );
+    }
+
+    Future<void> restore() async {
+      final found = await viewModel.findBackup();
+      final remote = found.backup;
+      if (remote == null) {
+        tell(
+          found.problem == null ? l10n.backupNoBackup : _problemText(l10n, found.problem, iOS: iOS),
+        );
+        return;
+      }
+      if (!context.mounted) return;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.settingsRestoreTitle),
+          content: Text(
+            l10n.settingsRestoreBody(
+              MaterialLocalizations.of(context).formatMediumDate(remote.modifiedAt.toLocal()),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.settingsRestoreAction),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+      final outcome = await viewModel.restore();
+      final manifest = outcome.manifest;
+      tell(
+        manifest != null
+            ? l10n.settingsRestoreDone('${manifest.items}', '${manifest.subscriptions}')
+            : _problemText(l10n, outcome.problem, iOS: iOS),
+      );
+    }
+
+    Widget? progress() => backup.busy
+        ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+        : null;
+
+    return [
+      SwitchListTile(
+        secondary: _Badge(Icons.cloud_upload_outlined, enabled: backup.available),
+        title: Text(iOS ? l10n.settingsBackupICloud : l10n.settingsBackupGoogleDrive),
+        subtitle: Text(subtitle),
+        value: backup.autoBackup && backup.available,
+        onChanged: usable ? (on) => unawaited(viewModel.setAutoBackup(on: on)) : null,
+      ),
+      ListTile(
+        leading: _Badge(Icons.backup_outlined, enabled: backup.available),
+        title: Text(l10n.settingsBackupNow),
+        trailing: backup.phase == BackupPhase.backingUp ? progress() : null,
+        enabled: usable,
+        onTap: () => unawaited(backUpNow()),
+      ),
+      ListTile(
+        leading: _Badge(Icons.settings_backup_restore, enabled: backup.available),
+        title: Text(l10n.settingsRestore),
+        trailing: backup.phase == BackupPhase.restoring ? progress() : null,
+        enabled: usable,
+        onTap: () => unawaited(restore()),
+      ),
+    ];
+  }
+
+  static String _problemText(AppLocalizations l10n, BackupProblem? problem, {required bool iOS}) =>
+      switch (problem) {
+        BackupProblem.notSignedIn => l10n.backupNotSignedIn,
+        BackupProblem.cloudUnavailable =>
+          iOS ? l10n.backupICloudUnavailable : l10n.backupDriveUnavailable,
+        BackupProblem.notAuthorized => l10n.backupNotAuthorized,
+        BackupProblem.offline => l10n.backupOffline,
+        BackupProblem.noBackup => l10n.backupNoBackup,
+        BackupProblem.unreadable => l10n.backupUnreadable,
+        BackupProblem.tooNew => l10n.backupTooNew,
+        BackupProblem.failed || null => l10n.backupFailed,
+      };
 }

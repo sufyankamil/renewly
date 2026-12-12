@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_router.dart';
 import 'package:renewly/core/theme/app_theme.dart';
+import 'package:renewly/features/backup/data/backup_controller.dart';
 import 'package:renewly/features/items/data/scan_cleanup.dart';
 import 'package:renewly/features/reminders/data/notification_access.dart';
 import 'package:renewly/features/reminders/data/reminder_sync.dart';
@@ -33,7 +34,13 @@ class _RenewlyAppState extends ConsumerState<RenewlyApp> {
       // a listener: Riverpod pauses a provider that is only read, and its stream never loads.
       ..listenManual(appSettingsProvider, (_, _) {})
       // Back up and sync while someone is signed in.
-      ..listenManual(syncControllerProvider, (_, _) {});
+      ..listenManual(syncControllerProvider, (_, _) {})
+      // The automatic backup, once backup becomes available (signed in) and when it is due.
+      ..listenManual(backupControllerProvider, (previous, next) {
+        if (next.available && !(previous?.available ?? false)) {
+          unawaited(ref.read(backupControllerProvider.notifier).backUpIfDue());
+        }
+      }, fireImmediately: true);
     // Renewal dates that passed while the app was closed move to their next cycle.
     unawaited(ref.read(renewalRollForwardProvider.notifier).run());
     // Scan images of documents that no longer exist (deleted elsewhere, unsaved scans).
@@ -45,6 +52,7 @@ class _RenewlyAppState extends ConsumerState<RenewlyApp> {
   Future<void> _onResume() async {
     // Changes made on another device while this one was in the background.
     unawaited(ref.read(syncControllerProvider.notifier).syncNow());
+    unawaited(ref.read(backupControllerProvider.notifier).backUpIfDue());
     await ref.read(renewalRollForwardProvider.notifier).run();
     if (!mounted) return;
     // Notifications may have been turned on or off in the system settings.

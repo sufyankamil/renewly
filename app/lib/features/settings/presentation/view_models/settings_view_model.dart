@@ -1,8 +1,12 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:renewly/core/services/app_info.dart';
+import 'package:renewly/core/services/backup_service.dart';
 import 'package:renewly/core/services/locale_currency.dart';
 import 'package:renewly/features/auth/data/unavailable_auth_repository.dart';
 import 'package:renewly/features/auth/domain/auth_repository.dart';
+import 'package:renewly/features/backup/data/backup_controller.dart';
+import 'package:renewly/features/backup/domain/backup_manifest.dart';
+import 'package:renewly/features/backup/domain/backup_status.dart';
 import 'package:renewly/features/reminders/data/notification_access.dart';
 import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/data/drift_settings_repository.dart';
@@ -13,6 +17,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'settings_view_model.freezed.dart';
 part 'settings_view_model.g.dart';
+
+/// What a backup or restore did: its manifest, or the problem that stopped it.
+typedef BackupOutcome = ({BackupManifest? manifest, BackupProblem? problem});
 
 /// What the Settings tab (`s-settings`) shows.
 @freezed
@@ -38,6 +45,9 @@ abstract class SettingsState with _$SettingsState {
 
     /// Where sync stands for [account].
     @Default(SyncStatus(SyncPhase.signedOut)) SyncStatus sync,
+
+    /// Backup to the user's own cloud (#65).
+    @Default(BackupStatus()) BackupStatus backup,
   }) = _SettingsState;
 
   const new _();
@@ -61,6 +71,7 @@ class SettingsViewModel extends _$SettingsViewModel {
     final notifications = ref.watch(notificationAccessProvider).value;
     final account = ref.watch(currentUserProvider).value;
     final sync = ref.watch(syncControllerProvider);
+    final backup = ref.watch(backupControllerProvider);
     return ref
         .watch(settingsRepositoryProvider)
         .watch()
@@ -73,6 +84,7 @@ class SettingsViewModel extends _$SettingsViewModel {
             notifications: notifications,
             account: account,
             sync: sync,
+            backup: backup,
           ),
         );
   }
@@ -102,6 +114,40 @@ class SettingsViewModel extends _$SettingsViewModel {
 
   /// Signs out. Items stay on the device. Returns false if it failed.
   Future<bool> logOut() => _guard(() => ref.read(authRepositoryProvider).logOut());
+
+  /// Backs up now. Returns what was backed up, or why it wasn't.
+  Future<BackupOutcome> backUpNow() =>
+      _backup(() => ref.read(backupControllerProvider.notifier).backUpNow());
+
+  /// The backup in the cloud, to confirm before restoring. Null [RemoteBackup] with no
+  /// problem: there is no backup.
+  Future<({RemoteBackup? backup, BackupProblem? problem})> findBackup() async {
+    try {
+      return (backup: await ref.read(backupControllerProvider.notifier).latest(), problem: null);
+    } on BackupException catch (error) {
+      return (backup: null, problem: error.problem);
+    } on Object {
+      return (backup: null, problem: BackupProblem.failed);
+    }
+  }
+
+  /// Replaces this phone's data with the backup. Returns what was restored, or why not.
+  Future<BackupOutcome> restore() =>
+      _backup(() => ref.read(backupControllerProvider.notifier).restore());
+
+  /// Turns the daily backup on or off.
+  Future<void> setAutoBackup({required bool on}) =>
+      ref.read(backupControllerProvider.notifier).setAutoBackup(on: on);
+
+  static Future<BackupOutcome> _backup(Future<BackupManifest> Function() action) async {
+    try {
+      return (manifest: await action(), problem: null);
+    } on BackupException catch (error) {
+      return (manifest: null, problem: error.problem);
+    } on Object {
+      return (manifest: null, problem: BackupProblem.failed);
+    }
+  }
 
   static Future<bool> _guard(Future<void> Function() write) async {
     try {

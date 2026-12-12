@@ -9,6 +9,7 @@ environment:
 
 dependencies:
   app_settings: ^9.1.0
+  archive: ^4.7.1
   cunning_document_scanner: ^3.1.0
   cupertino_icons: ^2.0.0
   drift: ^2.35.4
