@@ -119,6 +119,10 @@ flowchart LR
 ```
 
 - AI reading is opt-in for each scan, and sends only the scan's redacted text, never its images ([ADR 0003](decisions/0003-ai-reading-sends-redacted-text.md)).
+- **In the app (#64):** `ExtractionService` (`features/items/domain/extraction.dart`) has one implementation, `SupabaseExtractionService` (`features/items/data/`). It calls `extract-fields` through the Supabase functions client, which sends the user's access token, and checks the reply again (`aiReadingFromJson`).
+  - `ItemFormViewModel` keeps the redacted text from on-device reading. It offers AI reading (`AiStatus.ready`) only when there is text, the user is signed in, and the build has a Supabase project. Nothing is sent until the user taps "Improve with AI" (`readWithAi`).
+  - AI guesses replace on-device ones in fields the user hasn't changed, including fields changed while it waited, and are marked in `fromAi`. A field AI didn't find keeps the on-device guess.
+  - Offline and failed readings can be tried again. A used-up daily allowance (429) isn't offered again. Skip scan drops what AI filled in.
 - **`extract-fields` (#63)** (`supabase/functions/extract-fields/`):
   - It needs a signed-in user's JWT and checks it with Supabase Auth. Anonymous calls get 401.
   - It claims one reading from the user's daily allowance with `claim_extraction` (migration `extraction_usage`, 20 a day, UTC). Over the limit it returns 429. Only the service role can call that function, so a user can't reset their own count.

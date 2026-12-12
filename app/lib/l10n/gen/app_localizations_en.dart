@@ -449,7 +449,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPrivacyBody =>
-      'Document photos and scanned text are stored only on this phone. Nothing is uploaded unless you choose to back up to your own cloud.';
+      'Document photos and scanned text are stored only on this phone, unless you back up to your own cloud. If you choose Improve with AI on a scan, its text, without document numbers, is sent to an AI service, which may use it to improve its products.';
 
   @override
   String get addSheetTitle => 'Add to Renewly';
@@ -1181,6 +1181,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get docFormNotFound => 'Not found on the scan';
+
+  @override
+  String get docFormFromAi => 'Filled in by AI';
+
+  @override
+  String get docFormAiAction => 'Improve with AI';
+
+  @override
+  String get docFormAiNote =>
+      'Sends the scan\'s text, without document numbers, to an AI service. The image stays on this phone. The service may use the text to improve its products.';
+
+  @override
+  String get docFormAiReading => 'Reading with AI…';
+
+  @override
+  String get docFormAiFilled => 'AI filled in what it found. Please check before saving.';
+
+  @override
+  String get docFormAiNothing => 'AI didn\'t find anything more to fill in.';
+
+  @override
+  String get docFormAiLimited => 'You\'ve used today\'s AI readings. Try again tomorrow.';
+
+  @override
+  String get docFormAiOffline => 'No connection. Try again when you\'re online.';
+
+  @override
+  String get docFormAiFailed => 'AI reading didn\'t work this time. Try again.';
 
   @override
   String get kindPassport => 'Passport';

@@ -827,7 +827,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsPrivacyBody.
   ///
   /// In en, this message translates to:
-  /// **'Document photos and scanned text are stored only on this phone. Nothing is uploaded unless you choose to back up to your own cloud.'**
+  /// **'Document photos and scanned text are stored only on this phone, unless you back up to your own cloud. If you choose Improve with AI on a scan, its text, without document numbers, is sent to an AI service, which may use it to improve its products.'**
   String get settingsPrivacyBody;
 
   /// No description provided for @addSheetTitle.
@@ -1999,6 +1999,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not found on the scan'**
   String get docFormNotFound;
+
+  /// Under a field filled in by AI reading, until the user changes it.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled in by AI'**
+  String get docFormFromAi;
+
+  /// Button on the scan form that asks AI to read the scan's text.
+  ///
+  /// In en, this message translates to:
+  /// **'Improve with AI'**
+  String get docFormAiAction;
+
+  /// Beside docFormAiAction, before the user asks. Says what is sent and to whom (ADR 0003).
+  ///
+  /// In en, this message translates to:
+  /// **'Sends the scan\'s text, without document numbers, to an AI service. The image stays on this phone. The service may use the text to improve its products.'**
+  String get docFormAiNote;
+
+  /// While AI reading runs. The form stays editable.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading with AI…'**
+  String get docFormAiReading;
+
+  /// After AI reading filled in at least one field.
+  ///
+  /// In en, this message translates to:
+  /// **'AI filled in what it found. Please check before saving.'**
+  String get docFormAiFilled;
+
+  /// After AI reading found nothing new.
+  ///
+  /// In en, this message translates to:
+  /// **'AI didn\'t find anything more to fill in.'**
+  String get docFormAiNothing;
+
+  /// AI reading refused: the account's daily allowance is used up.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve used today\'s AI readings. Try again tomorrow.'**
+  String get docFormAiLimited;
+
+  /// AI reading failed because the phone is offline. The button stays.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Try again when you\'re online.'**
+  String get docFormAiOffline;
+
+  /// AI reading failed for another reason. The button stays.
+  ///
+  /// In en, this message translates to:
+  /// **'AI reading didn\'t work this time. Try again.'**
+  String get docFormAiFailed;
 
   /// Suggested document name when a scan looks like a passport.
   ///

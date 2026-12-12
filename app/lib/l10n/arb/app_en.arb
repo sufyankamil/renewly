@@ -401,7 +401,7 @@
   "@settingsPrivacy": {
     "description": "Privacy line in About."
   },
-  "settingsPrivacyBody": "Document photos and scanned text are stored only on this phone. Nothing is uploaded unless you choose to back up to your own cloud.",
+  "settingsPrivacyBody": "Document photos and scanned text are stored only on this phone, unless you back up to your own cloud. If you choose Improve with AI on a scan, its text, without document numbers, is sent to an AI service, which may use it to improve its products.",
   "addSheetTitle": "Add to Renewly",
   "addSheetScan": "Scan a document or receipt",
   "addSheetSubscription": "Add a subscription",
@@ -1237,6 +1237,42 @@
   "docFormNotFound": "Not found on the scan",
   "@docFormNotFound": {
     "description": "Under an empty field the scan couldn't fill in."
+  },
+  "docFormFromAi": "Filled in by AI",
+  "@docFormFromAi": {
+    "description": "Under a field filled in by AI reading, until the user changes it."
+  },
+  "docFormAiAction": "Improve with AI",
+  "@docFormAiAction": {
+    "description": "Button on the scan form that asks AI to read the scan's text."
+  },
+  "docFormAiNote": "Sends the scan's text, without document numbers, to an AI service. The image stays on this phone. The service may use the text to improve its products.",
+  "@docFormAiNote": {
+    "description": "Beside docFormAiAction, before the user asks. Says what is sent and to whom (ADR 0003)."
+  },
+  "docFormAiReading": "Reading with AI…",
+  "@docFormAiReading": {
+    "description": "While AI reading runs. The form stays editable."
+  },
+  "docFormAiFilled": "AI filled in what it found. Please check before saving.",
+  "@docFormAiFilled": {
+    "description": "After AI reading filled in at least one field."
+  },
+  "docFormAiNothing": "AI didn't find anything more to fill in.",
+  "@docFormAiNothing": {
+    "description": "After AI reading found nothing new."
+  },
+  "docFormAiLimited": "You've used today's AI readings. Try again tomorrow.",
+  "@docFormAiLimited": {
+    "description": "AI reading refused: the account's daily allowance is used up."
+  },
+  "docFormAiOffline": "No connection. Try again when you're online.",
+  "@docFormAiOffline": {
+    "description": "AI reading failed because the phone is offline. The button stays."
+  },
+  "docFormAiFailed": "AI reading didn't work this time. Try again.",
+  "@docFormAiFailed": {
+    "description": "AI reading failed for another reason. The button stays."
   },
   "kindPassport": "Passport",
   "@kindPassport": {

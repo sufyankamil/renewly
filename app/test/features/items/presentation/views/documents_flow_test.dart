@@ -1,12 +1,18 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/database/app_database.dart';
 import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/core/services/document_scanner.dart';
 import 'package:renewly/core/services/ocr_service.dart';
+import 'package:renewly/features/auth/data/unavailable_auth_repository.dart';
+import 'package:renewly/features/auth/domain/auth_repository.dart';
 import 'package:renewly/features/items/data/drift_item_repository.dart';
 import 'package:renewly/features/items/data/local_scan_store.dart';
+import 'package:renewly/features/items/data/supabase_extraction_service.dart';
+import 'package:renewly/features/items/domain/extraction.dart';
 import 'package:renewly/features/items/domain/item.dart';
+import 'package:renewly/features/items/domain/scan_reading.dart';
 import 'package:renewly/features/items/presentation/views/item_detail_view.dart';
 import 'package:renewly/features/items/presentation/views/item_form_view.dart';
 import 'package:renewly/features/items/presentation/views/scan_pages_view.dart';
@@ -29,6 +35,8 @@ void main() {
     DocumentScanner? scanner,
     InMemoryScanStore? scans,
     FakeOcrService? ocr,
+    ExtractionService? ai,
+    bool signedIn = false,
   }) async {
     final db = testDatabase();
     addTearDown(db.close);
@@ -45,6 +53,10 @@ void main() {
         documentScannerProvider.overrideWithValue(scanner ?? FakeDocumentScanner()),
         scanStoreProvider.overrideWithValue(scans ?? InMemoryScanStore()),
         ocrServiceProvider.overrideWithValue(ocr ?? FakeOcrService()),
+        extractionServiceProvider.overrideWithValue(ai),
+        currentUserProvider.overrideWithValue(
+          AsyncData(signedIn ? const AuthUser(id: 'u1', email: 'a@example.test') : null),
+        ),
       ],
     );
     return db;
@@ -386,6 +398,83 @@ void main() {
       await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Gym card');
       await tester.pump();
       expect(find.text('Not found on the scan'), findsNWidgets(2));
+    });
+  });
+
+  group('AI reading (#64)', () {
+    const captured = ['/cache/DOCUMENT_SCAN_1.jpg'];
+    const note =
+        "Sends the scan's text, without document numbers, to an AI service. The image stays "
+        'on this phone. The service may use the text to improve its products.';
+
+    Future<void> scan(WidgetTester tester) async {
+      await tester.tap(find.byTooltip('Add item'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Scan a document or receipt'));
+      await settleDatabase(tester);
+    }
+
+    testWidgets('signed in: says what is sent, then fills in fields marked AI', (tester) async {
+      final ai = FakeExtractionService(
+        reading: AiReading(
+          kind: const ScanGuess(DocumentKind.warranty, 0.9),
+          name: const ScanGuess('Samsung TV warranty', 0.9),
+          expiresOn: ScanGuess(DateTime(2028, 1, 31), 0.9),
+        ),
+      );
+      await pumpWith(
+        tester,
+        scanner: FakeDocumentScanner(pages: captured),
+        ocr: FakeOcrService(text: 'Samsung QLED TV\nThank you'),
+        ai: ai,
+        signedIn: true,
+      );
+
+      await scan(tester);
+      expect(find.text(note), findsOneWidget);
+      expect(ai.sent, isEmpty, reason: 'nothing is sent until the user asks');
+
+      await tester.ensureVisible(find.text('Improve with AI'));
+      await tester.tap(find.text('Improve with AI'));
+      await settleDatabase(tester);
+
+      expect(ai.sent, hasLength(1));
+      expect(find.text('AI filled in what it found. Please check before saving.'), findsOneWidget);
+      expect(find.text('Improve with AI'), findsNothing);
+      expect(find.widgetWithText(TextField, 'Samsung TV warranty'), findsOneWidget);
+      expect(find.text('Filled in by AI'), findsNWidgets(3));
+      expect(find.text('Jan 31, 2028'), findsOneWidget);
+    });
+
+    testWidgets('signed out: not offered', (tester) async {
+      await pumpWith(
+        tester,
+        scanner: FakeDocumentScanner(pages: captured),
+        ocr: FakeOcrService(text: 'Samsung QLED TV'),
+        ai: FakeExtractionService(),
+      );
+
+      await scan(tester);
+      expect(find.text('Improve with AI'), findsNothing);
+      expect(find.text(note), findsNothing);
+    });
+
+    testWidgets('offline: says so and offers it again', (tester) async {
+      await pumpWith(
+        tester,
+        scanner: FakeDocumentScanner(pages: captured),
+        ocr: FakeOcrService(text: 'Samsung QLED TV'),
+        ai: FakeExtractionService(problem: ExtractionProblem.offline),
+        signedIn: true,
+      );
+
+      await scan(tester);
+      await tester.ensureVisible(find.text('Improve with AI'));
+      await tester.tap(find.text('Improve with AI'));
+      await settleDatabase(tester);
+
+      expect(find.text("No connection. Try again when you're online."), findsOneWidget);
+      expect(find.text('Improve with AI'), findsOneWidget);
     });
   });
 }

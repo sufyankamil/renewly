@@ -1,11 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:renewly/core/database/app_database.dart';
 import 'package:renewly/core/services/clock.dart';
 import 'package:renewly/core/services/document_scanner.dart';
 import 'package:renewly/core/services/ocr_service.dart';
+import 'package:renewly/features/auth/data/unavailable_auth_repository.dart';
+import 'package:renewly/features/auth/domain/auth_repository.dart';
 import 'package:renewly/features/items/data/drift_item_repository.dart';
 import 'package:renewly/features/items/data/local_scan_store.dart';
+import 'package:renewly/features/items/data/supabase_extraction_service.dart';
+import 'package:renewly/features/items/domain/extraction.dart';
 import 'package:renewly/features/items/domain/item.dart';
 import 'package:renewly/features/items/domain/scan_reading.dart';
 import 'package:renewly/features/items/presentation/view_models/item_form_state.dart';
@@ -329,6 +335,217 @@ Date of expiry
         expect(state.fromScan, isEmpty);
         expect(state.notFound, isEmpty);
       });
+    });
+  });
+
+  group('AI reading (#64)', () {
+    late FakeExtractionService ai;
+    late FakeOcrService ocr;
+    late InMemoryScanStore scans;
+    String nameFor(DocumentKind kind) => 'Name for ${kind.name}';
+    final provider = itemFormViewModelProvider(scanSource: ScanSource.camera);
+    const passport = 'PASSPORT\nPassport No. N1234567\nDate of expiry\n26 APR 2027\n';
+    const receipt = 'Thank you for shopping\nSamsung QLED TV';
+
+    ProviderContainer container({bool signedIn = true, bool service = true}) {
+      final created = ProviderContainer.test(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          documentScannerProvider.overrideWithValue(FakeDocumentScanner(pages: ['/cache/1.jpg'])),
+          scanStoreProvider.overrideWithValue(scans),
+          ocrServiceProvider.overrideWithValue(ocr),
+          todayProvider.overrideWithValue(testToday),
+          extractionServiceProvider.overrideWithValue(service ? ai : null),
+          currentUserProvider.overrideWithValue(
+            AsyncData(signedIn ? const AuthUser(id: 'u1', email: 'a@example.test') : null),
+          ),
+        ],
+      )..listen(provider, (_, _) {});
+      return created;
+    }
+
+    setUp(() {
+      ai = FakeExtractionService();
+      ocr = FakeOcrService(text: receipt);
+      scans = InMemoryScanStore();
+    });
+
+    test('is offered after the scan to a signed-in user, and sends nothing on its own', () async {
+      final c = container();
+      await c.read(provider.notifier).scan(nameFor: nameFor);
+
+      expect(c.read(provider).ai, AiStatus.ready);
+      expect(ai.sent, isEmpty);
+    });
+
+    test('is not offered signed out, without a service, or when nothing was read', () async {
+      for (final (signedIn, service, text) in [
+        (false, true, receipt),
+        (true, false, receipt),
+        (true, true, '   '),
+      ]) {
+        ocr.text = text;
+        final c = container(signedIn: signedIn, service: service);
+        await c.read(provider.notifier).scan(nameFor: nameFor);
+        expect(c.read(provider).ai, AiStatus.off, reason: '$signedIn $service "$text"');
+        await c.read(provider.notifier).readWithAi(nameFor: nameFor);
+        expect(ai.sent, isEmpty);
+      }
+    });
+
+    test('sends the redacted text and fills in what it found, marked AI', () async {
+      ocr.text = passport;
+      ai.reading = AiReading(
+        kind: const ScanGuess(DocumentKind.passport, 0.95),
+        name: const ScanGuess('UAE passport', 0.9),
+        issuedOn: ScanGuess(DateTime(2017, 4, 27), 0.8),
+        expiresOn: ScanGuess(DateTime(2027, 4, 26), 0.9),
+      );
+      final c = container();
+      final vm = c.read(provider.notifier);
+      await vm.scan(nameFor: nameFor);
+      await vm.readWithAi(nameFor: nameFor);
+
+      expect(ai.sent.single, contains('PASSPORT'));
+      expect(ai.sent.single, isNot(contains('N1234567')), reason: 'document number removed');
+      final state = c.read(provider);
+      expect(state.ai, AiStatus.filled);
+      expect(state.title, 'UAE passport');
+      expect(state.category, ItemCategory.identity);
+      expect(state.issuedOn, DateTime(2017, 4, 27));
+      expect(state.expiresOn, DateTime(2027, 4, 26));
+      expect(state.fromAi, {ScanField.type, ScanField.name, ScanField.issued, ScanField.expires});
+      expect(state.fromScan, isEmpty, reason: 'AI marks replace the device marks');
+      expect(state.notFound, isEmpty);
+    });
+
+    test('keeps what the device read when AI finds nothing for a field', () async {
+      ocr.text = passport;
+      ai.reading = const AiReading(name: ScanGuess('Passport', 0.9));
+      final c = container();
+      final vm = c.read(provider.notifier);
+      await vm.scan(nameFor: nameFor);
+      await vm.readWithAi(nameFor: nameFor);
+
+      final state = c.read(provider);
+      expect(state.expiresOn, DateTime(2027, 4, 26));
+      expect(state.fromScan, contains(ScanField.expires));
+      expect(state.fromAi, {ScanField.name});
+      expect(state.notFound, contains(ScanField.issued), reason: 'still empty, still highlighted');
+    });
+
+    test('names the document by its kind when AI found the kind but no name', () async {
+      ai.reading = const AiReading(kind: ScanGuess(DocumentKind.warranty, 0.9));
+      final c = container();
+      final vm = c.read(provider.notifier);
+      await vm.scan(nameFor: nameFor);
+      await vm.readWithAi(nameFor: nameFor);
+
+      final state = c.read(provider);
+      expect(state.category, ItemCategory.warranty);
+      expect(state.title, 'Name for warranty');
+      expect(state.fromAi, {ScanField.type, ScanField.name});
+    });
+
+    test("doesn't block the form, and leaves fields changed while it waited", () async {
+      ai
+        ..gate = Completer<void>()
+        ..reading = AiReading(
+          name: const ScanGuess('Samsung TV warranty', 0.9),
+          expiresOn: ScanGuess(DateTime(2028, 1, 31), 0.9),
+        );
+      final c = container();
+      final vm = c.read(provider.notifier);
+      await vm.scan(nameFor: nameFor);
+
+      final reading = vm.readWithAi(nameFor: nameFor);
+      expect(c.read(provider).ai, AiStatus.reading);
+      vm.setTitle('My TV');
+      ai.gate!.complete();
+      await reading;
+
+      final state = c.read(provider);
+      expect(state.title, 'My TV');
+      expect(state.expiresOn, DateTime(2028, 1, 31));
+      expect(state.fromAi, {ScanField.expires});
+    });
+
+    test('changing an AI field takes its mark away', () async {
+      ai.reading = const AiReading(name: ScanGuess('TV warranty', 0.9));
+      final c = container();
+      final vm = c.read(provider.notifier);
+      await vm.scan(nameFor: nameFor);
+      await vm.readWithAi(nameFor: nameFor);
+      vm.setTitle('TV');
+
+      expect(c.read(provider).fromAi, isEmpty);
+    });
+
+    test('says when it found nothing new', () async {
+      final c = container();
+      final vm = c.read(provider.notifier);
+      await vm.scan(nameFor: nameFor);
+      await vm.readWithAi(nameFor: nameFor);
+
+      expect(c.read(provider).ai, AiStatus.nothingNew);
+      expect(c.read(provider).ai.canAsk, isFalse);
+    });
+
+    test('offline or failed keeps the device guesses and can be tried again', () async {
+      for (final (problem, status) in [
+        (ExtractionProblem.offline, AiStatus.offline),
+        (ExtractionProblem.failed, AiStatus.failed),
+        (ExtractionProblem.notSignedIn, AiStatus.failed),
+      ]) {
+        ocr.text = passport;
+        ai = FakeExtractionService(problem: problem);
+        final c = container();
+        final vm = c.read(provider.notifier);
+        await vm.scan(nameFor: nameFor);
+        await vm.readWithAi(nameFor: nameFor);
+
+        final state = c.read(provider);
+        expect(state.ai, status, reason: '$problem');
+        expect(state.ai.canAsk, isTrue);
+        expect(state.expiresOn, DateTime(2027, 4, 26), reason: 'device guesses kept');
+        expect(state.fromAi, isEmpty);
+
+        ai
+          ..problem = null
+          ..reading = const AiReading(name: ScanGuess('Passport', 0.9));
+        await vm.readWithAi(nameFor: nameFor);
+        expect(c.read(provider).ai, AiStatus.filled);
+      }
+    });
+
+    test('rate-limited is not offered again', () async {
+      ai.problem = ExtractionProblem.limited;
+      final c = container();
+      final vm = c.read(provider.notifier);
+      await vm.scan(nameFor: nameFor);
+      await vm.readWithAi(nameFor: nameFor);
+      await vm.readWithAi(nameFor: nameFor);
+
+      expect(c.read(provider).ai, AiStatus.limited);
+      expect(ai.sent, hasLength(1));
+    });
+
+    test('Skip scan drops what AI filled in and stops offering it', () async {
+      ai.reading = AiReading(
+        name: const ScanGuess('TV warranty', 0.9),
+        expiresOn: ScanGuess(DateTime(2028), 0.9),
+      );
+      final c = container();
+      final vm = c.read(provider.notifier);
+      await vm.scan(nameFor: nameFor);
+      await vm.readWithAi(nameFor: nameFor);
+      vm.skipScan();
+
+      final state = c.read(provider);
+      expect(state.title, isEmpty);
+      expect(state.expiresOn, isNull);
+      expect(state.ai, AiStatus.off);
+      expect(state.fromAi, isEmpty);
     });
   });
 }
