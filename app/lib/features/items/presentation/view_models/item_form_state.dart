@@ -72,6 +72,12 @@ abstract class ItemFormState with _$ItemFormState {
     /// Days before the expiry date, largest first.
     @Default([60, 30, 7]) List<int> reminderOffsetsDays,
 
+    /// Share with family (ADR 0004): the family sees it, read-only, and gets its reminders.
+    @Default(false) bool sharedWithFamily,
+
+    /// Whether the user is in a family, so the share switch is shown.
+    @Default(false) bool inFamily,
+
     /// The saved document being edited, or null for a new one. Fields the form doesn't show
     /// (id, person, status) are kept from it on save.
     Item? original,

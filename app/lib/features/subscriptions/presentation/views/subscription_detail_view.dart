@@ -8,6 +8,7 @@ import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/core/theme/app_colors.dart';
 import 'package:renewly/core/theme/app_theme.dart';
 import 'package:renewly/core/utils/money.dart';
+import 'package:renewly/features/family/presentation/widgets/family_widgets.dart';
 import 'package:renewly/features/subscriptions/domain/cancel_guide.dart';
 import 'package:renewly/features/subscriptions/domain/subscription.dart';
 import 'package:renewly/features/subscriptions/presentation/view_models/subscription_detail_view_model.dart';
@@ -31,7 +32,7 @@ class SubscriptionDetailView extends ConsumerWidget {
       appBar: AppBar(
         title: Text(title),
         actions: [
-          if (state.value case final detail? when !detail.isCancelled)
+          if (state.value case final detail? when !detail.isCancelled && !detail.isShared)
             TextButton(
               onPressed: () => unawaited(context.push(AppRoutes.editSubscription(id))),
               child: Text(l10n.subDetailEdit),
@@ -50,7 +51,7 @@ class SubscriptionDetailView extends ConsumerWidget {
         _ => const Center(child: CircularProgressIndicator()),
       },
       bottomNavigationBar: switch (state) {
-        AsyncData(value: final detail?) => _CancelBar(id: id, detail: detail),
+        AsyncData(value: final detail?) when !detail.isShared => _CancelBar(id: id, detail: detail),
         _ => null,
       },
     );
@@ -95,9 +96,16 @@ class _Details extends ConsumerWidget {
     };
     final started = sub.startedOn;
 
+    final owner = switch (detail.sharedBy) {
+      null => null,
+      '' => l10n.sharedSomeone,
+      final name => name,
+    };
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(AppSpace.page, AppSpace.sm, AppSpace.page, AppSpace.xl),
       children: [
+        if (owner != null) ...[SharedByBanner(name: owner), const SizedBox(height: AppSpace.md)],
         Card(
           child: Padding(
             padding: const EdgeInsets.all(AppSpace.xl),
@@ -149,6 +157,27 @@ class _Details extends ConsumerWidget {
             ),
           ),
         ),
+        if (detail.inFamily && !detail.isShared && !detail.isCancelled) ...[
+          const SizedBox(height: AppSpace.md),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
+              child: ShareWithFamilyTile(
+                value: sub.sharedWithFamily,
+                hint: l10n.shareSubscriptionHint,
+                onChanged: (on) async {
+                  final saved = await ref
+                      .read(subscriptionDetailViewModelProvider(id).notifier)
+                      .setSharedWithFamily(on: on);
+                  if (!saved && context.mounted) {
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(l10n.shareSaveFailed)));
+                  }
+                },
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpace.md),
         _HowToCancel(id: id, detail: detail),
       ],

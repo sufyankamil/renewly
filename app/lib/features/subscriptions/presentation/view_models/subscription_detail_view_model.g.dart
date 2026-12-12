@@ -62,7 +62,7 @@ final class SubscriptionDetailViewModelProvider
   }
 }
 
-String _$subscriptionDetailViewModelHash() => r'bf93ab5ae0e404ffec586726914e1a0f92adb8ee';
+String _$subscriptionDetailViewModelHash() => r'39e59a5a72abf0ecf85bccdeff5e95b8946b6edd';
 
 /// ViewModel for the subscription detail screen (`s-sub-detail`).
 ///

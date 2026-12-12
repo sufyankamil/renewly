@@ -324,4 +324,18 @@ void main() {
       expect(savedSubscription().status, SubscriptionStatus.cancelled);
     });
   });
+
+  test('Share with family is saved with the subscription, and an edit keeps it (#94)', () async {
+    final (:container, :viewModel) = create(null);
+    viewModel
+      ..setName('Netflix')
+      ..setAmount('56')
+      ..setSharedWithFamily(on: true);
+    expect(await viewModel.save(), isNotNull);
+    final saved = savedSubscription();
+    expect(saved.sharedWithFamily, isTrue);
+
+    final edit = subscriptionFormViewModelProvider(null, original: saved);
+    expect(container.read(edit).sharedWithFamily, isTrue);
+  });
 }

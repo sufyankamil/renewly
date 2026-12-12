@@ -2761,6 +2761,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show all'**
   String get homeShowAll;
+
+  /// Switch on forms and detail screens (ADR 0004).
+  ///
+  /// In en, this message translates to:
+  /// **'Share with family'**
+  String get shareWithFamily;
+
+  /// Under the Share with family switch for a document.
+  ///
+  /// In en, this message translates to:
+  /// **'Your family will see this document and get its reminders. The scan stays on this phone.'**
+  String get shareDocumentHint;
+
+  /// Under the Share with family switch for a subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your family will see this subscription and get its reminders.'**
+  String get shareSubscriptionHint;
+
+  /// On a shared item's detail screen and as the shared mark's label.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared by {name}'**
+  String sharedBy(String name);
+
+  /// Shared document's detail: the scan isn't on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan on {name}\'s phone'**
+  String sharedScanOnPhone(String name);
+
+  /// Shared item's detail: why there are no edit actions.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {name} can change this.'**
+  String sharedReadOnly(String name);
+
+  /// Stands in for the owner's name when it isn't known yet.
+  ///
+  /// In en, this message translates to:
+  /// **'a family member'**
+  String get sharedSomeone;
+
+  /// Snackbar when the share switch couldn't be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change sharing. Try again.'**
+  String get shareSaveFailed;
+
+  /// Settings → Reminders switch for what the family shares.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared by family'**
+  String get settingsSharedReminders;
+
+  /// Subtitle of the Shared by family switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders for what your family shares'**
+  String get settingsSharedRemindersHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

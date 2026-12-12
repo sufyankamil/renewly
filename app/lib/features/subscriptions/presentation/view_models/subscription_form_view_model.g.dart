@@ -73,7 +73,7 @@ final class SubscriptionFormViewModelProvider
   }
 }
 
-String _$subscriptionFormViewModelHash() => r'0fef6c431b485e108d9860d70aa408550d02dece';
+String _$subscriptionFormViewModelHash() => r'25f4b9d2529992e2b2c77ac47c642682c61e69c6';
 
 /// ViewModel for the subscription form (`s-sub-form`), for a new subscription or an edit.
 ///

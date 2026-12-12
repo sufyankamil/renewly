@@ -79,4 +79,14 @@ void main() {
     expect(state.isEmpty, isTrue);
     expect(state.totals, isEmpty);
   });
+
+  test('what the family shares is listed but not counted in what you spend (#94)', () async {
+    final shared = sub('Spotify', 2000).copyWith(ownerId: 'sara');
+    final sharedTrial = sub('Max', 3000, trial: true, trialEnds: DateTime(2026, 12, 8));
+    final state = await emit([netflix, shared, sharedTrial.copyWith(ownerId: 'sara')]);
+
+    expect(state.active.map((i) => i.subscription.name), containsAll(['Spotify', 'Max']));
+    expect(state.totals, [(currency: 'AED', monthlyMinor: 5600, yearlyMinor: 67200)]);
+    expect(state.hasTrials, isFalse);
+  });
 }

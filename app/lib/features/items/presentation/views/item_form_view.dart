@@ -8,6 +8,7 @@ import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/core/services/document_scanner.dart';
 import 'package:renewly/core/theme/app_colors.dart';
 import 'package:renewly/core/theme/app_theme.dart';
+import 'package:renewly/features/family/presentation/widgets/family_widgets.dart';
 import 'package:renewly/features/items/domain/item.dart';
 import 'package:renewly/features/items/presentation/view_models/item_form_state.dart';
 import 'package:renewly/features/items/presentation/view_models/item_form_view_model.dart';
@@ -335,6 +336,14 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
                   ),
               ],
             ),
+          if (state.inFamily) ...[
+            const SizedBox(height: 16),
+            ShareWithFamilyTile(
+              value: state.sharedWithFamily,
+              hint: l10n.shareDocumentHint,
+              onChanged: (on) => viewModel.setSharedWithFamily(on: on),
+            ),
+          ],
           if (state.submission.hasError)
             Padding(
               padding: const EdgeInsets.only(top: 16),

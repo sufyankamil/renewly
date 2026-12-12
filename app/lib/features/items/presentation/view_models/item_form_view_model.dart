@@ -5,6 +5,7 @@ import 'package:renewly/core/services/document_scanner.dart';
 import 'package:renewly/core/services/ocr_service.dart';
 import 'package:renewly/core/utils/ids.dart';
 import 'package:renewly/features/auth/data/unavailable_auth_repository.dart';
+import 'package:renewly/features/family/data/supabase_family_repository.dart';
 import 'package:renewly/features/items/data/drift_item_repository.dart';
 import 'package:renewly/features/items/data/local_scan_store.dart';
 import 'package:renewly/features/items/data/supabase_extraction_service.dart';
@@ -47,10 +48,15 @@ class ItemFormViewModel extends _$ItemFormViewModel {
         if (!_saved) unawaited(store.deletePages(id).catchError((Object _) {}));
       });
     }
+    // Read once, then followed: watching would rebuild the form and lose what was typed.
+    final inFamily = ref.read(inFamilyProvider);
+    ref.listen(inFamilyProvider, (_, now) => state = state.copyWith(inFamily: now));
     return original == null
-        ? const ItemFormState()
+        ? ItemFormState(inFamily: inFamily)
         : ItemFormState(
             original: original,
+            inFamily: inFamily,
+            sharedWithFamily: original.sharedWithFamily,
             title: original.title,
             category: original.category,
             issuedOn: original.issuedOn,
@@ -292,6 +298,8 @@ class ItemFormViewModel extends _$ItemFormViewModel {
 
   void setNotes(String value) => state = state.copyWith(notes: value);
 
+  void setSharedWithFamily({required bool on}) => state = state.copyWith(sharedWithFamily: on);
+
   /// Turns one reminder on or off.
   void toggleReminder(int days) {
     final offsets = {...state.reminderOffsetsDays};
@@ -320,6 +328,7 @@ class ItemFormViewModel extends _$ItemFormViewModel {
       notes: optional(form.notes),
       reminderOffsetsDays: form.reminderOffsetsDays,
       status: original?.status ?? ItemStatus.active,
+      sharedWithFamily: form.sharedWithFamily,
     );
 
     state = state.copyWith(submission: const AsyncLoading());

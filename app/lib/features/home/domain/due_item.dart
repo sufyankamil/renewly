@@ -24,5 +24,8 @@ abstract class DueItem with _$DueItem {
 
     /// Where a document's original is kept (#98).
     String? location,
+
+    /// Shared by another family member (ADR 0004): read-only, marked on the row.
+    @Default(false) bool shared,
   }) = _DueItem;
 }

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/core/utils/money.dart';
+import 'package:renewly/features/family/presentation/widgets/family_widgets.dart';
 import 'package:renewly/features/subscriptions/domain/subscription.dart';
 import 'package:renewly/features/subscriptions/presentation/view_models/subscription_form_state.dart';
 import 'package:renewly/features/subscriptions/presentation/view_models/subscription_form_view_model.dart';
@@ -271,6 +272,12 @@ class _SubscriptionFormViewState extends ConsumerState<SubscriptionFormView> {
               onChanged: (days) => days == null ? null : viewModel.setReminderOffset(days),
             ),
           ),
+          if (state.inFamily)
+            ShareWithFamilyTile(
+              value: state.sharedWithFamily,
+              hint: l10n.shareSubscriptionHint,
+              onChanged: (on) => viewModel.setSharedWithFamily(on: on),
+            ),
           if (state.submission.hasError)
             Padding(
               padding: const EdgeInsets.only(top: 8),

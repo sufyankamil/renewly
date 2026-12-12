@@ -8,6 +8,8 @@ import 'package:renewly/core/services/document_scanner.dart';
 import 'package:renewly/core/services/ocr_service.dart';
 import 'package:renewly/features/auth/data/unavailable_auth_repository.dart';
 import 'package:renewly/features/auth/domain/auth_repository.dart';
+import 'package:renewly/features/family/data/supabase_family_repository.dart';
+import 'package:renewly/features/family/domain/family.dart';
 import 'package:renewly/features/items/data/drift_item_repository.dart';
 import 'package:renewly/features/items/data/local_scan_store.dart';
 import 'package:renewly/features/items/data/supabase_extraction_service.dart';
@@ -546,6 +548,54 @@ Date of expiry
       expect(state.expiresOn, isNull);
       expect(state.ai, AiStatus.off);
       expect(state.fromAi, isEmpty);
+    });
+  });
+
+  group('Share with family (#94)', () {
+    final family = Family(
+      id: 'f1',
+      name: 'Home',
+      members: [
+        FamilyMember(
+          userId: 'me',
+          displayName: 'Me',
+          isOwner: true,
+          joinedAt: DateTime.utc(2026, 12),
+          sharedCount: 0,
+          isYou: true,
+        ),
+      ],
+      sharedByYou: 0,
+      sharedByOthers: 0,
+    );
+
+    test('offered only in a family, off to start, and saved with the document', () async {
+      final provider = itemFormViewModelProvider();
+      expect(container.read(provider).inFamily, isFalse);
+
+      final inFamily = ProviderContainer.test(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          familyNowProvider.overrideWithValue(family),
+        ],
+      );
+      final state = inFamily.read(provider);
+      expect(state.inFamily, isTrue);
+      expect(state.sharedWithFamily, isFalse);
+
+      final vm = inFamily.read(provider.notifier)
+        ..setTitle('Passport')
+        ..setSharedWithFamily(on: true);
+      final id = await vm.save();
+      expect((await saved(id!))!.sharedWithFamily, isTrue);
+    });
+
+    test('an edit starts from the saved choice and keeps it', () async {
+      const original = Item(id: 'p', title: 'Passport', sharedWithFamily: true);
+      final provider = itemFormViewModelProvider(original: original);
+      expect(container.read(provider).sharedWithFamily, isTrue);
+      await container.read(provider.notifier).save();
+      expect((await saved('p'))!.sharedWithFamily, isTrue);
     });
   });
 }
