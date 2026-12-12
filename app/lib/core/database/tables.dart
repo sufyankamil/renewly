@@ -6,7 +6,8 @@ import 'package:renewly/features/people/domain/person_kind.dart';
 import 'package:renewly/features/subscriptions/domain/subscription.dart';
 
 // Mirrors supabase/migrations/*_init_schema.sql. Keep the two in step: same tables, same
-// column meanings, same stored enum values. Local-only: `sync_state`.
+// column meanings, same stored enum values. Local-only: `sync_state`, `owner_id`, and the
+// `families` and `family_members` copies (refreshed from the server on every sync).
 
 /// Columns every synced table has (AGENTS.md §5).
 mixin SyncColumns on Table {
@@ -20,6 +21,10 @@ mixin SyncColumns on Table {
 
   /// Soft delete, so deletions reach other devices.
   DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  /// Null for the signed-in user's own rows. For a row another family member shared, their
+  /// user id: a read-only copy that is never pushed (ADR 0004). Since schema v4.
+  TextColumn get ownerId => text().nullable()();
 
   TextColumn get syncState => text()
       .map(const WireEnumConverter<SyncState>(SyncState.values))
@@ -62,6 +67,9 @@ class Items extends Table with SyncColumns {
   TextColumn get status => text()
       .map(const WireEnumConverter<ItemStatus>(ItemStatus.values))
       .withDefault(const Constant('active'))();
+
+  /// Set by the owner: the family can see this row (ADR 0004). Since schema v4.
+  BoolColumn get sharedWithFamily => boolean().withDefault(const Constant(false))();
 }
 
 @DataClassName('SubscriptionRow')
@@ -106,6 +114,43 @@ class Subscriptions extends Table with SyncColumns {
       .withDefault(const Constant('active'))();
 
   TextColumn get startedOn => text().map(const DateOnlyConverter()).nullable()();
+
+  /// Set by the owner: the family can see this row (ADR 0004). Since schema v4.
+  BoolColumn get sharedWithFamily => boolean().withDefault(const Constant(false))();
+}
+
+/// The signed-in user's family, copied from the server on every sync (at most one row).
+/// Since schema v4.
+@DataClassName('FamilyRow')
+class Families extends Table {
+  TextColumn get id => text()();
+
+  TextColumn get name => text()();
+
+  /// The server's marker for "pull the other members' rows again".
+  DateTimeColumn get resetAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Members of the user's family, copied from the server on every sync. Gives shared rows a
+/// name ("Shared by Sara") while offline. Since schema v4.
+@DataClassName('FamilyMemberRow')
+class FamilyMembers extends Table {
+  TextColumn get userId => text()();
+
+  TextColumn get familyId => text()();
+
+  TextColumn get displayName => text()();
+
+  /// `owner` or `member`.
+  TextColumn get role => text()();
+
+  DateTimeColumn get joinedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {userId};
 }
 
 /// One row (id = 1): this device's preferences. Linked to the user on sign-in.

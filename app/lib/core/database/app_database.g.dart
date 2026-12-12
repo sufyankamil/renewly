@@ -46,6 +46,15 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta('ownerId');
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<SyncState, String> syncState =
       GeneratedColumn<String>(
@@ -81,6 +90,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     createdAt,
     updatedAt,
     deletedAt,
+    ownerId,
     syncState,
     name,
     kind,
@@ -120,6 +130,9 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
         deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
       );
     }
+    if (data.containsKey('owner_id')) {
+      context.handle(_ownerIdMeta, ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta));
+    }
     if (data.containsKey('name')) {
       context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
     } else if (isInserting) {
@@ -146,6 +159,10 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
       deletedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}deleted_at'],
+      ),
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
       ),
       syncState: $PeopleTable.$convertersyncState.fromSql(
         attachedDatabase.typeMapping.read(
@@ -183,6 +200,10 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
 
   /// Soft delete, so deletions reach other devices.
   final DateTime? deletedAt;
+
+  /// Null for the signed-in user's own rows. For a row another family member shared, their
+  /// user id: a read-only copy that is never pushed (ADR 0004). Since schema v4.
+  final String? ownerId;
   final SyncState syncState;
   final String name;
   final PersonKind kind;
@@ -191,6 +212,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    this.ownerId,
     required this.syncState,
     required this.name,
     required this.kind,
@@ -203,6 +225,9 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    if (!nullToAbsent || ownerId != null) {
+      map['owner_id'] = Variable<String>(ownerId);
     }
     {
       map['sync_state'] = Variable<String>($PeopleTable.$convertersyncState.toSql(syncState));
@@ -220,6 +245,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent ? const Value.absent() : Value(deletedAt),
+      ownerId: ownerId == null && nullToAbsent ? const Value.absent() : Value(ownerId),
       syncState: Value(syncState),
       name: Value(name),
       kind: Value(kind),
@@ -233,6 +259,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      ownerId: serializer.fromJson<String?>(json['ownerId']),
       syncState: serializer.fromJson<SyncState>(json['syncState']),
       name: serializer.fromJson<String>(json['name']),
       kind: serializer.fromJson<PersonKind>(json['kind']),
@@ -246,6 +273,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'ownerId': serializer.toJson<String?>(ownerId),
       'syncState': serializer.toJson<SyncState>(syncState),
       'name': serializer.toJson<String>(name),
       'kind': serializer.toJson<PersonKind>(kind),
@@ -257,6 +285,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
+    Value<String?> ownerId = const Value.absent(),
     SyncState? syncState,
     String? name,
     PersonKind? kind,
@@ -265,6 +294,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    ownerId: ownerId.present ? ownerId.value : this.ownerId,
     syncState: syncState ?? this.syncState,
     name: name ?? this.name,
     kind: kind ?? this.kind,
@@ -275,6 +305,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
       syncState: data.syncState.present ? data.syncState.value : this.syncState,
       name: data.name.present ? data.name.value : this.name,
       kind: data.kind.present ? data.kind.value : this.kind,
@@ -288,6 +319,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('ownerId: $ownerId, ')
           ..write('syncState: $syncState, ')
           ..write('name: $name, ')
           ..write('kind: $kind')
@@ -296,7 +328,8 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
   }
 
   @override
-  int get hashCode => Object.hash(id, createdAt, updatedAt, deletedAt, syncState, name, kind);
+  int get hashCode =>
+      Object.hash(id, createdAt, updatedAt, deletedAt, ownerId, syncState, name, kind);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -305,6 +338,7 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt &&
+          other.ownerId == this.ownerId &&
           other.syncState == this.syncState &&
           other.name == this.name &&
           other.kind == this.kind);
@@ -315,6 +349,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
+  final Value<String?> ownerId;
   final Value<SyncState> syncState;
   final Value<String> name;
   final Value<PersonKind> kind;
@@ -324,6 +359,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.ownerId = const Value.absent(),
     this.syncState = const Value.absent(),
     this.name = const Value.absent(),
     this.kind = const Value.absent(),
@@ -334,6 +370,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.ownerId = const Value.absent(),
     this.syncState = const Value.absent(),
     required String name,
     this.kind = const Value.absent(),
@@ -345,6 +382,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
+    Expression<String>? ownerId,
     Expression<String>? syncState,
     Expression<String>? name,
     Expression<String>? kind,
@@ -355,6 +393,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
+      if (ownerId != null) 'owner_id': ownerId,
       if (syncState != null) 'sync_state': syncState,
       if (name != null) 'name': name,
       if (kind != null) 'kind': kind,
@@ -367,6 +406,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
+    Value<String?>? ownerId,
     Value<SyncState>? syncState,
     Value<String>? name,
     Value<PersonKind>? kind,
@@ -377,6 +417,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
+      ownerId: ownerId ?? this.ownerId,
       syncState: syncState ?? this.syncState,
       name: name ?? this.name,
       kind: kind ?? this.kind,
@@ -398,6 +439,9 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
     }
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
     }
     if (syncState.present) {
       map['sync_state'] = Variable<String>($PeopleTable.$convertersyncState.toSql(syncState.value));
@@ -421,6 +465,7 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('ownerId: $ownerId, ')
           ..write('syncState: $syncState, ')
           ..write('name: $name, ')
           ..write('kind: $kind, ')
@@ -471,6 +516,15 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
     aliasedName,
     true,
     type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta('ownerId');
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   @override
@@ -569,12 +623,26 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant('active'),
   ).withConverter<ItemStatus>($ItemsTable.$converterstatus);
+  static const VerificationMeta _sharedWithFamilyMeta = const VerificationMeta('sharedWithFamily');
+  @override
+  late final GeneratedColumn<bool> sharedWithFamily = GeneratedColumn<bool>(
+    'shared_with_family',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("shared_with_family" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
     createdAt,
     updatedAt,
     deletedAt,
+    ownerId,
     syncState,
     personId,
     title,
@@ -585,6 +653,7 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
     notes,
     reminderOffsetsDays,
     status,
+    sharedWithFamily,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -618,6 +687,9 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
         deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
       );
     }
+    if (data.containsKey('owner_id')) {
+      context.handle(_ownerIdMeta, ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta));
+    }
     if (data.containsKey('person_id')) {
       context.handle(
         _personIdMeta,
@@ -637,6 +709,12 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
     }
     if (data.containsKey('notes')) {
       context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('shared_with_family')) {
+      context.handle(
+        _sharedWithFamilyMeta,
+        sharedWithFamily.isAcceptableOrUnknown(data['shared_with_family']!, _sharedWithFamilyMeta),
+      );
     }
     return context;
   }
@@ -659,6 +737,10 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
       deletedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}deleted_at'],
+      ),
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
       ),
       syncState: $ItemsTable.$convertersyncState.fromSql(
         attachedDatabase.typeMapping.read(
@@ -703,6 +785,10 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
       status: $ItemsTable.$converterstatus.fromSql(
         attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
       ),
+      sharedWithFamily: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}shared_with_family'],
+      )!,
     );
   }
 
@@ -740,6 +826,10 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
 
   /// Soft delete, so deletions reach other devices.
   final DateTime? deletedAt;
+
+  /// Null for the signed-in user's own rows. For a row another family member shared, their
+  /// user id: a read-only copy that is never pushed (ADR 0004). Since schema v4.
+  final String? ownerId;
   final SyncState syncState;
   final String? personId;
   final String title;
@@ -750,11 +840,15 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
   final String? notes;
   final List<int> reminderOffsetsDays;
   final ItemStatus status;
+
+  /// Set by the owner: the family can see this row (ADR 0004). Since schema v4.
+  final bool sharedWithFamily;
   const ItemRow({
     required this.id,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    this.ownerId,
     required this.syncState,
     this.personId,
     required this.title,
@@ -765,6 +859,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     this.notes,
     required this.reminderOffsetsDays,
     required this.status,
+    required this.sharedWithFamily,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -774,6 +869,9 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    if (!nullToAbsent || ownerId != null) {
+      map['owner_id'] = Variable<String>(ownerId);
     }
     {
       map['sync_state'] = Variable<String>($ItemsTable.$convertersyncState.toSql(syncState));
@@ -805,6 +903,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     {
       map['status'] = Variable<String>($ItemsTable.$converterstatus.toSql(status));
     }
+    map['shared_with_family'] = Variable<bool>(sharedWithFamily);
     return map;
   }
 
@@ -814,6 +913,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent ? const Value.absent() : Value(deletedAt),
+      ownerId: ownerId == null && nullToAbsent ? const Value.absent() : Value(ownerId),
       syncState: Value(syncState),
       personId: personId == null && nullToAbsent ? const Value.absent() : Value(personId),
       title: Value(title),
@@ -826,6 +926,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
       reminderOffsetsDays: Value(reminderOffsetsDays),
       status: Value(status),
+      sharedWithFamily: Value(sharedWithFamily),
     );
   }
 
@@ -836,6 +937,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      ownerId: serializer.fromJson<String?>(json['ownerId']),
       syncState: serializer.fromJson<SyncState>(json['syncState']),
       personId: serializer.fromJson<String?>(json['personId']),
       title: serializer.fromJson<String>(json['title']),
@@ -846,6 +948,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       notes: serializer.fromJson<String?>(json['notes']),
       reminderOffsetsDays: serializer.fromJson<List<int>>(json['reminderOffsetsDays']),
       status: serializer.fromJson<ItemStatus>(json['status']),
+      sharedWithFamily: serializer.fromJson<bool>(json['sharedWithFamily']),
     );
   }
   @override
@@ -856,6 +959,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'ownerId': serializer.toJson<String?>(ownerId),
       'syncState': serializer.toJson<SyncState>(syncState),
       'personId': serializer.toJson<String?>(personId),
       'title': serializer.toJson<String>(title),
@@ -866,6 +970,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       'notes': serializer.toJson<String?>(notes),
       'reminderOffsetsDays': serializer.toJson<List<int>>(reminderOffsetsDays),
       'status': serializer.toJson<ItemStatus>(status),
+      'sharedWithFamily': serializer.toJson<bool>(sharedWithFamily),
     };
   }
 
@@ -874,6 +979,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
+    Value<String?> ownerId = const Value.absent(),
     SyncState? syncState,
     Value<String?> personId = const Value.absent(),
     String? title,
@@ -884,11 +990,13 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     Value<String?> notes = const Value.absent(),
     List<int>? reminderOffsetsDays,
     ItemStatus? status,
+    bool? sharedWithFamily,
   }) => ItemRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    ownerId: ownerId.present ? ownerId.value : this.ownerId,
     syncState: syncState ?? this.syncState,
     personId: personId.present ? personId.value : this.personId,
     title: title ?? this.title,
@@ -899,6 +1007,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     notes: notes.present ? notes.value : this.notes,
     reminderOffsetsDays: reminderOffsetsDays ?? this.reminderOffsetsDays,
     status: status ?? this.status,
+    sharedWithFamily: sharedWithFamily ?? this.sharedWithFamily,
   );
   ItemRow copyWithCompanion(ItemsCompanion data) {
     return ItemRow(
@@ -906,6 +1015,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
       syncState: data.syncState.present ? data.syncState.value : this.syncState,
       personId: data.personId.present ? data.personId.value : this.personId,
       title: data.title.present ? data.title.value : this.title,
@@ -920,6 +1030,9 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
           ? data.reminderOffsetsDays.value
           : this.reminderOffsetsDays,
       status: data.status.present ? data.status.value : this.status,
+      sharedWithFamily: data.sharedWithFamily.present
+          ? data.sharedWithFamily.value
+          : this.sharedWithFamily,
     );
   }
 
@@ -930,6 +1043,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('ownerId: $ownerId, ')
           ..write('syncState: $syncState, ')
           ..write('personId: $personId, ')
           ..write('title: $title, ')
@@ -939,7 +1053,8 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
           ..write('originalLocation: $originalLocation, ')
           ..write('notes: $notes, ')
           ..write('reminderOffsetsDays: $reminderOffsetsDays, ')
-          ..write('status: $status')
+          ..write('status: $status, ')
+          ..write('sharedWithFamily: $sharedWithFamily')
           ..write(')'))
         .toString();
   }
@@ -950,6 +1065,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     createdAt,
     updatedAt,
     deletedAt,
+    ownerId,
     syncState,
     personId,
     title,
@@ -960,6 +1076,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     notes,
     reminderOffsetsDays,
     status,
+    sharedWithFamily,
   );
   @override
   bool operator ==(Object other) =>
@@ -969,6 +1086,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt &&
+          other.ownerId == this.ownerId &&
           other.syncState == this.syncState &&
           other.personId == this.personId &&
           other.title == this.title &&
@@ -978,7 +1096,8 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
           other.originalLocation == this.originalLocation &&
           other.notes == this.notes &&
           other.reminderOffsetsDays == this.reminderOffsetsDays &&
-          other.status == this.status);
+          other.status == this.status &&
+          other.sharedWithFamily == this.sharedWithFamily);
 }
 
 class ItemsCompanion extends UpdateCompanion<ItemRow> {
@@ -986,6 +1105,7 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
+  final Value<String?> ownerId;
   final Value<SyncState> syncState;
   final Value<String?> personId;
   final Value<String> title;
@@ -996,12 +1116,14 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
   final Value<String?> notes;
   final Value<List<int>> reminderOffsetsDays;
   final Value<ItemStatus> status;
+  final Value<bool> sharedWithFamily;
   final Value<int> rowid;
   const ItemsCompanion({
     this.id = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.ownerId = const Value.absent(),
     this.syncState = const Value.absent(),
     this.personId = const Value.absent(),
     this.title = const Value.absent(),
@@ -1012,6 +1134,7 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     this.notes = const Value.absent(),
     this.reminderOffsetsDays = const Value.absent(),
     this.status = const Value.absent(),
+    this.sharedWithFamily = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ItemsCompanion.insert({
@@ -1019,6 +1142,7 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.ownerId = const Value.absent(),
     this.syncState = const Value.absent(),
     this.personId = const Value.absent(),
     required String title,
@@ -1029,6 +1153,7 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     this.notes = const Value.absent(),
     this.reminderOffsetsDays = const Value.absent(),
     this.status = const Value.absent(),
+    this.sharedWithFamily = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title);
@@ -1037,6 +1162,7 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
+    Expression<String>? ownerId,
     Expression<String>? syncState,
     Expression<String>? personId,
     Expression<String>? title,
@@ -1047,6 +1173,7 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     Expression<String>? notes,
     Expression<String>? reminderOffsetsDays,
     Expression<String>? status,
+    Expression<bool>? sharedWithFamily,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1054,6 +1181,7 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
+      if (ownerId != null) 'owner_id': ownerId,
       if (syncState != null) 'sync_state': syncState,
       if (personId != null) 'person_id': personId,
       if (title != null) 'title': title,
@@ -1064,6 +1192,7 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
       if (notes != null) 'notes': notes,
       if (reminderOffsetsDays != null) 'reminder_offsets_days': reminderOffsetsDays,
       if (status != null) 'status': status,
+      if (sharedWithFamily != null) 'shared_with_family': sharedWithFamily,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1073,6 +1202,7 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
+    Value<String?>? ownerId,
     Value<SyncState>? syncState,
     Value<String?>? personId,
     Value<String>? title,
@@ -1083,6 +1213,7 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     Value<String?>? notes,
     Value<List<int>>? reminderOffsetsDays,
     Value<ItemStatus>? status,
+    Value<bool>? sharedWithFamily,
     Value<int>? rowid,
   }) {
     return ItemsCompanion(
@@ -1090,6 +1221,7 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
+      ownerId: ownerId ?? this.ownerId,
       syncState: syncState ?? this.syncState,
       personId: personId ?? this.personId,
       title: title ?? this.title,
@@ -1100,6 +1232,7 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
       notes: notes ?? this.notes,
       reminderOffsetsDays: reminderOffsetsDays ?? this.reminderOffsetsDays,
       status: status ?? this.status,
+      sharedWithFamily: sharedWithFamily ?? this.sharedWithFamily,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1118,6 +1251,9 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     }
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
     }
     if (syncState.present) {
       map['sync_state'] = Variable<String>($ItemsTable.$convertersyncState.toSql(syncState.value));
@@ -1151,6 +1287,9 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     if (status.present) {
       map['status'] = Variable<String>($ItemsTable.$converterstatus.toSql(status.value));
     }
+    if (sharedWithFamily.present) {
+      map['shared_with_family'] = Variable<bool>(sharedWithFamily.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1164,6 +1303,7 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('ownerId: $ownerId, ')
           ..write('syncState: $syncState, ')
           ..write('personId: $personId, ')
           ..write('title: $title, ')
@@ -1174,6 +1314,7 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
           ..write('notes: $notes, ')
           ..write('reminderOffsetsDays: $reminderOffsetsDays, ')
           ..write('status: $status, ')
+          ..write('sharedWithFamily: $sharedWithFamily, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1222,6 +1363,15 @@ class $SubscriptionsTable extends Subscriptions
     aliasedName,
     true,
     type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta('ownerId');
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   @override
@@ -1402,12 +1552,26 @@ class $SubscriptionsTable extends Subscriptions
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       ).withConverter<DateTime?>($SubscriptionsTable.$converterstartedOnn);
+  static const VerificationMeta _sharedWithFamilyMeta = const VerificationMeta('sharedWithFamily');
+  @override
+  late final GeneratedColumn<bool> sharedWithFamily = GeneratedColumn<bool>(
+    'shared_with_family',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("shared_with_family" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
     createdAt,
     updatedAt,
     deletedAt,
+    ownerId,
     syncState,
     serviceKey,
     name,
@@ -1426,6 +1590,7 @@ class $SubscriptionsTable extends Subscriptions
     reminderOffsetDays,
     status,
     startedOn,
+    sharedWithFamily,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1461,6 +1626,9 @@ class $SubscriptionsTable extends Subscriptions
         _deletedAtMeta,
         deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
       );
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(_ownerIdMeta, ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta));
     }
     if (data.containsKey('service_key')) {
       context.handle(
@@ -1529,6 +1697,12 @@ class $SubscriptionsTable extends Subscriptions
         ),
       );
     }
+    if (data.containsKey('shared_with_family')) {
+      context.handle(
+        _sharedWithFamilyMeta,
+        sharedWithFamily.isAcceptableOrUnknown(data['shared_with_family']!, _sharedWithFamilyMeta),
+      );
+    }
     return context;
   }
 
@@ -1550,6 +1724,10 @@ class $SubscriptionsTable extends Subscriptions
       deletedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}deleted_at'],
+      ),
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
       ),
       syncState: $SubscriptionsTable.$convertersyncState.fromSql(
         attachedDatabase.typeMapping.read(
@@ -1631,6 +1809,10 @@ class $SubscriptionsTable extends Subscriptions
           data['${effectivePrefix}started_on'],
         ),
       ),
+      sharedWithFamily: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}shared_with_family'],
+      )!,
     );
   }
 
@@ -1669,6 +1851,10 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
 
   /// Soft delete, so deletions reach other devices.
   final DateTime? deletedAt;
+
+  /// Null for the signed-in user's own rows. For a row another family member shared, their
+  /// user id: a read-only copy that is never pushed (ADR 0004). Since schema v4.
+  final String? ownerId;
   final SyncState syncState;
   final String? serviceKey;
   final String name;
@@ -1689,11 +1875,15 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
   final int reminderOffsetDays;
   final SubscriptionStatus status;
   final DateTime? startedOn;
+
+  /// Set by the owner: the family can see this row (ADR 0004). Since schema v4.
+  final bool sharedWithFamily;
   const SubscriptionRow({
     required this.id,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    this.ownerId,
     required this.syncState,
     this.serviceKey,
     required this.name,
@@ -1712,6 +1902,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     required this.reminderOffsetDays,
     required this.status,
     this.startedOn,
+    required this.sharedWithFamily,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1721,6 +1912,9 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    if (!nullToAbsent || ownerId != null) {
+      map['owner_id'] = Variable<String>(ownerId);
     }
     {
       map['sync_state'] = Variable<String>(
@@ -1778,6 +1972,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
         $SubscriptionsTable.$converterstartedOnn.toSql(startedOn),
       );
     }
+    map['shared_with_family'] = Variable<bool>(sharedWithFamily);
     return map;
   }
 
@@ -1787,6 +1982,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent ? const Value.absent() : Value(deletedAt),
+      ownerId: ownerId == null && nullToAbsent ? const Value.absent() : Value(ownerId),
       syncState: Value(syncState),
       serviceKey: serviceKey == null && nullToAbsent ? const Value.absent() : Value(serviceKey),
       name: Value(name),
@@ -1807,6 +2003,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       reminderOffsetDays: Value(reminderOffsetDays),
       status: Value(status),
       startedOn: startedOn == null && nullToAbsent ? const Value.absent() : Value(startedOn),
+      sharedWithFamily: Value(sharedWithFamily),
     );
   }
 
@@ -1817,6 +2014,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      ownerId: serializer.fromJson<String?>(json['ownerId']),
       syncState: serializer.fromJson<SyncState>(json['syncState']),
       serviceKey: serializer.fromJson<String?>(json['serviceKey']),
       name: serializer.fromJson<String>(json['name']),
@@ -1835,6 +2033,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       reminderOffsetDays: serializer.fromJson<int>(json['reminderOffsetDays']),
       status: serializer.fromJson<SubscriptionStatus>(json['status']),
       startedOn: serializer.fromJson<DateTime?>(json['startedOn']),
+      sharedWithFamily: serializer.fromJson<bool>(json['sharedWithFamily']),
     );
   }
   @override
@@ -1845,6 +2044,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'ownerId': serializer.toJson<String?>(ownerId),
       'syncState': serializer.toJson<SyncState>(syncState),
       'serviceKey': serializer.toJson<String?>(serviceKey),
       'name': serializer.toJson<String>(name),
@@ -1863,6 +2063,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       'reminderOffsetDays': serializer.toJson<int>(reminderOffsetDays),
       'status': serializer.toJson<SubscriptionStatus>(status),
       'startedOn': serializer.toJson<DateTime?>(startedOn),
+      'sharedWithFamily': serializer.toJson<bool>(sharedWithFamily),
     };
   }
 
@@ -1871,6 +2072,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
+    Value<String?> ownerId = const Value.absent(),
     SyncState? syncState,
     Value<String?> serviceKey = const Value.absent(),
     String? name,
@@ -1889,11 +2091,13 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     int? reminderOffsetDays,
     SubscriptionStatus? status,
     Value<DateTime?> startedOn = const Value.absent(),
+    bool? sharedWithFamily,
   }) => SubscriptionRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    ownerId: ownerId.present ? ownerId.value : this.ownerId,
     syncState: syncState ?? this.syncState,
     serviceKey: serviceKey.present ? serviceKey.value : this.serviceKey,
     name: name ?? this.name,
@@ -1912,6 +2116,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     reminderOffsetDays: reminderOffsetDays ?? this.reminderOffsetDays,
     status: status ?? this.status,
     startedOn: startedOn.present ? startedOn.value : this.startedOn,
+    sharedWithFamily: sharedWithFamily ?? this.sharedWithFamily,
   );
   SubscriptionRow copyWithCompanion(SubscriptionsCompanion data) {
     return SubscriptionRow(
@@ -1919,6 +2124,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
       syncState: data.syncState.present ? data.syncState.value : this.syncState,
       serviceKey: data.serviceKey.present ? data.serviceKey.value : this.serviceKey,
       name: data.name.present ? data.name.value : this.name,
@@ -1939,6 +2145,9 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
           : this.reminderOffsetDays,
       status: data.status.present ? data.status.value : this.status,
       startedOn: data.startedOn.present ? data.startedOn.value : this.startedOn,
+      sharedWithFamily: data.sharedWithFamily.present
+          ? data.sharedWithFamily.value
+          : this.sharedWithFamily,
     );
   }
 
@@ -1949,6 +2158,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('ownerId: $ownerId, ')
           ..write('syncState: $syncState, ')
           ..write('serviceKey: $serviceKey, ')
           ..write('name: $name, ')
@@ -1966,7 +2176,8 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
           ..write('cancelSteps: $cancelSteps, ')
           ..write('reminderOffsetDays: $reminderOffsetDays, ')
           ..write('status: $status, ')
-          ..write('startedOn: $startedOn')
+          ..write('startedOn: $startedOn, ')
+          ..write('sharedWithFamily: $sharedWithFamily')
           ..write(')'))
         .toString();
   }
@@ -1977,6 +2188,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     createdAt,
     updatedAt,
     deletedAt,
+    ownerId,
     syncState,
     serviceKey,
     name,
@@ -1995,6 +2207,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     reminderOffsetDays,
     status,
     startedOn,
+    sharedWithFamily,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -2004,6 +2217,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt &&
+          other.ownerId == this.ownerId &&
           other.syncState == this.syncState &&
           other.serviceKey == this.serviceKey &&
           other.name == this.name &&
@@ -2021,7 +2235,8 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
           other.cancelSteps == this.cancelSteps &&
           other.reminderOffsetDays == this.reminderOffsetDays &&
           other.status == this.status &&
-          other.startedOn == this.startedOn);
+          other.startedOn == this.startedOn &&
+          other.sharedWithFamily == this.sharedWithFamily);
 }
 
 class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
@@ -2029,6 +2244,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
+  final Value<String?> ownerId;
   final Value<SyncState> syncState;
   final Value<String?> serviceKey;
   final Value<String> name;
@@ -2047,12 +2263,14 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
   final Value<int> reminderOffsetDays;
   final Value<SubscriptionStatus> status;
   final Value<DateTime?> startedOn;
+  final Value<bool> sharedWithFamily;
   final Value<int> rowid;
   const SubscriptionsCompanion({
     this.id = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.ownerId = const Value.absent(),
     this.syncState = const Value.absent(),
     this.serviceKey = const Value.absent(),
     this.name = const Value.absent(),
@@ -2071,6 +2289,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     this.reminderOffsetDays = const Value.absent(),
     this.status = const Value.absent(),
     this.startedOn = const Value.absent(),
+    this.sharedWithFamily = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SubscriptionsCompanion.insert({
@@ -2078,6 +2297,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
+    this.ownerId = const Value.absent(),
     this.syncState = const Value.absent(),
     this.serviceKey = const Value.absent(),
     required String name,
@@ -2096,6 +2316,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     this.reminderOffsetDays = const Value.absent(),
     this.status = const Value.absent(),
     this.startedOn = const Value.absent(),
+    this.sharedWithFamily = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -2106,6 +2327,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
+    Expression<String>? ownerId,
     Expression<String>? syncState,
     Expression<String>? serviceKey,
     Expression<String>? name,
@@ -2124,6 +2346,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     Expression<int>? reminderOffsetDays,
     Expression<String>? status,
     Expression<String>? startedOn,
+    Expression<bool>? sharedWithFamily,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2131,6 +2354,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
+      if (ownerId != null) 'owner_id': ownerId,
       if (syncState != null) 'sync_state': syncState,
       if (serviceKey != null) 'service_key': serviceKey,
       if (name != null) 'name': name,
@@ -2149,6 +2373,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
       if (reminderOffsetDays != null) 'reminder_offset_days': reminderOffsetDays,
       if (status != null) 'status': status,
       if (startedOn != null) 'started_on': startedOn,
+      if (sharedWithFamily != null) 'shared_with_family': sharedWithFamily,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2158,6 +2383,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
+    Value<String?>? ownerId,
     Value<SyncState>? syncState,
     Value<String?>? serviceKey,
     Value<String>? name,
@@ -2176,6 +2402,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     Value<int>? reminderOffsetDays,
     Value<SubscriptionStatus>? status,
     Value<DateTime?>? startedOn,
+    Value<bool>? sharedWithFamily,
     Value<int>? rowid,
   }) {
     return SubscriptionsCompanion(
@@ -2183,6 +2410,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
+      ownerId: ownerId ?? this.ownerId,
       syncState: syncState ?? this.syncState,
       serviceKey: serviceKey ?? this.serviceKey,
       name: name ?? this.name,
@@ -2201,6 +2429,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
       reminderOffsetDays: reminderOffsetDays ?? this.reminderOffsetDays,
       status: status ?? this.status,
       startedOn: startedOn ?? this.startedOn,
+      sharedWithFamily: sharedWithFamily ?? this.sharedWithFamily,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2219,6 +2448,9 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     }
     if (deletedAt.present) {
       map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
     }
     if (syncState.present) {
       map['sync_state'] = Variable<String>(
@@ -2286,6 +2518,9 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
         $SubscriptionsTable.$converterstartedOnn.toSql(startedOn.value),
       );
     }
+    if (sharedWithFamily.present) {
+      map['shared_with_family'] = Variable<bool>(sharedWithFamily.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2299,6 +2534,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('ownerId: $ownerId, ')
           ..write('syncState: $syncState, ')
           ..write('serviceKey: $serviceKey, ')
           ..write('name: $name, ')
@@ -2317,6 +2553,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
           ..write('reminderOffsetDays: $reminderOffsetDays, ')
           ..write('status: $status, ')
           ..write('startedOn: $startedOn, ')
+          ..write('sharedWithFamily: $sharedWithFamily, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2925,6 +3162,578 @@ class UserSettingsCompanion extends UpdateCompanion<UserSettingsRow> {
   }
 }
 
+class $FamiliesTable extends Families with TableInfo<$FamiliesTable, FamilyRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FamiliesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _resetAtMeta = const VerificationMeta('resetAt');
+  @override
+  late final GeneratedColumn<DateTime> resetAt = GeneratedColumn<DateTime>(
+    'reset_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, resetAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'families';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FamilyRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('reset_at')) {
+      context.handle(_resetAtMeta, resetAt.isAcceptableOrUnknown(data['reset_at']!, _resetAtMeta));
+    } else if (isInserting) {
+      context.missing(_resetAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FamilyRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FamilyRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      resetAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}reset_at'],
+      )!,
+    );
+  }
+
+  @override
+  $FamiliesTable createAlias(String alias) {
+    return $FamiliesTable(attachedDatabase, alias);
+  }
+}
+
+class FamilyRow extends DataClass implements Insertable<FamilyRow> {
+  final String id;
+  final String name;
+
+  /// The server's marker for "pull the other members' rows again".
+  final DateTime resetAt;
+  const FamilyRow({required this.id, required this.name, required this.resetAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['reset_at'] = Variable<DateTime>(resetAt);
+    return map;
+  }
+
+  FamiliesCompanion toCompanion(bool nullToAbsent) {
+    return FamiliesCompanion(id: Value(id), name: Value(name), resetAt: Value(resetAt));
+  }
+
+  factory FamilyRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FamilyRow(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      resetAt: serializer.fromJson<DateTime>(json['resetAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'resetAt': serializer.toJson<DateTime>(resetAt),
+    };
+  }
+
+  FamilyRow copyWith({String? id, String? name, DateTime? resetAt}) =>
+      FamilyRow(id: id ?? this.id, name: name ?? this.name, resetAt: resetAt ?? this.resetAt);
+  FamilyRow copyWithCompanion(FamiliesCompanion data) {
+    return FamilyRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      resetAt: data.resetAt.present ? data.resetAt.value : this.resetAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FamilyRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('resetAt: $resetAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, resetAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FamilyRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.resetAt == this.resetAt);
+}
+
+class FamiliesCompanion extends UpdateCompanion<FamilyRow> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<DateTime> resetAt;
+  final Value<int> rowid;
+  const FamiliesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.resetAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FamiliesCompanion.insert({
+    required String id,
+    required String name,
+    required DateTime resetAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       resetAt = Value(resetAt);
+  static Insertable<FamilyRow> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<DateTime>? resetAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (resetAt != null) 'reset_at': resetAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FamiliesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<DateTime>? resetAt,
+    Value<int>? rowid,
+  }) {
+    return FamiliesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      resetAt: resetAt ?? this.resetAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (resetAt.present) {
+      map['reset_at'] = Variable<DateTime>(resetAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FamiliesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('resetAt: $resetAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FamilyMembersTable extends FamilyMembers
+    with TableInfo<$FamilyMembersTable, FamilyMemberRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FamilyMembersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _familyIdMeta = const VerificationMeta('familyId');
+  @override
+  late final GeneratedColumn<String> familyId = GeneratedColumn<String>(
+    'family_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _displayNameMeta = const VerificationMeta('displayName');
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+    'display_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _roleMeta = const VerificationMeta('role');
+  @override
+  late final GeneratedColumn<String> role = GeneratedColumn<String>(
+    'role',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _joinedAtMeta = const VerificationMeta('joinedAt');
+  @override
+  late final GeneratedColumn<DateTime> joinedAt = GeneratedColumn<DateTime>(
+    'joined_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [userId, familyId, displayName, role, joinedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'family_members';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FamilyMemberRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('user_id')) {
+      context.handle(_userIdMeta, userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta));
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('family_id')) {
+      context.handle(
+        _familyIdMeta,
+        familyId.isAcceptableOrUnknown(data['family_id']!, _familyIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_familyIdMeta);
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+        _displayNameMeta,
+        displayName.isAcceptableOrUnknown(data['display_name']!, _displayNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_displayNameMeta);
+    }
+    if (data.containsKey('role')) {
+      context.handle(_roleMeta, role.isAcceptableOrUnknown(data['role']!, _roleMeta));
+    } else if (isInserting) {
+      context.missing(_roleMeta);
+    }
+    if (data.containsKey('joined_at')) {
+      context.handle(
+        _joinedAtMeta,
+        joinedAt.isAcceptableOrUnknown(data['joined_at']!, _joinedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_joinedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {userId};
+  @override
+  FamilyMemberRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FamilyMemberRow(
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      familyId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}family_id'],
+      )!,
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      )!,
+      role: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}role'])!,
+      joinedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}joined_at'],
+      )!,
+    );
+  }
+
+  @override
+  $FamilyMembersTable createAlias(String alias) {
+    return $FamilyMembersTable(attachedDatabase, alias);
+  }
+}
+
+class FamilyMemberRow extends DataClass implements Insertable<FamilyMemberRow> {
+  final String userId;
+  final String familyId;
+  final String displayName;
+
+  /// `owner` or `member`.
+  final String role;
+  final DateTime joinedAt;
+  const FamilyMemberRow({
+    required this.userId,
+    required this.familyId,
+    required this.displayName,
+    required this.role,
+    required this.joinedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['user_id'] = Variable<String>(userId);
+    map['family_id'] = Variable<String>(familyId);
+    map['display_name'] = Variable<String>(displayName);
+    map['role'] = Variable<String>(role);
+    map['joined_at'] = Variable<DateTime>(joinedAt);
+    return map;
+  }
+
+  FamilyMembersCompanion toCompanion(bool nullToAbsent) {
+    return FamilyMembersCompanion(
+      userId: Value(userId),
+      familyId: Value(familyId),
+      displayName: Value(displayName),
+      role: Value(role),
+      joinedAt: Value(joinedAt),
+    );
+  }
+
+  factory FamilyMemberRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FamilyMemberRow(
+      userId: serializer.fromJson<String>(json['userId']),
+      familyId: serializer.fromJson<String>(json['familyId']),
+      displayName: serializer.fromJson<String>(json['displayName']),
+      role: serializer.fromJson<String>(json['role']),
+      joinedAt: serializer.fromJson<DateTime>(json['joinedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'userId': serializer.toJson<String>(userId),
+      'familyId': serializer.toJson<String>(familyId),
+      'displayName': serializer.toJson<String>(displayName),
+      'role': serializer.toJson<String>(role),
+      'joinedAt': serializer.toJson<DateTime>(joinedAt),
+    };
+  }
+
+  FamilyMemberRow copyWith({
+    String? userId,
+    String? familyId,
+    String? displayName,
+    String? role,
+    DateTime? joinedAt,
+  }) => FamilyMemberRow(
+    userId: userId ?? this.userId,
+    familyId: familyId ?? this.familyId,
+    displayName: displayName ?? this.displayName,
+    role: role ?? this.role,
+    joinedAt: joinedAt ?? this.joinedAt,
+  );
+  FamilyMemberRow copyWithCompanion(FamilyMembersCompanion data) {
+    return FamilyMemberRow(
+      userId: data.userId.present ? data.userId.value : this.userId,
+      familyId: data.familyId.present ? data.familyId.value : this.familyId,
+      displayName: data.displayName.present ? data.displayName.value : this.displayName,
+      role: data.role.present ? data.role.value : this.role,
+      joinedAt: data.joinedAt.present ? data.joinedAt.value : this.joinedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FamilyMemberRow(')
+          ..write('userId: $userId, ')
+          ..write('familyId: $familyId, ')
+          ..write('displayName: $displayName, ')
+          ..write('role: $role, ')
+          ..write('joinedAt: $joinedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(userId, familyId, displayName, role, joinedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FamilyMemberRow &&
+          other.userId == this.userId &&
+          other.familyId == this.familyId &&
+          other.displayName == this.displayName &&
+          other.role == this.role &&
+          other.joinedAt == this.joinedAt);
+}
+
+class FamilyMembersCompanion extends UpdateCompanion<FamilyMemberRow> {
+  final Value<String> userId;
+  final Value<String> familyId;
+  final Value<String> displayName;
+  final Value<String> role;
+  final Value<DateTime> joinedAt;
+  final Value<int> rowid;
+  const FamilyMembersCompanion({
+    this.userId = const Value.absent(),
+    this.familyId = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.role = const Value.absent(),
+    this.joinedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FamilyMembersCompanion.insert({
+    required String userId,
+    required String familyId,
+    required String displayName,
+    required String role,
+    required DateTime joinedAt,
+    this.rowid = const Value.absent(),
+  }) : userId = Value(userId),
+       familyId = Value(familyId),
+       displayName = Value(displayName),
+       role = Value(role),
+       joinedAt = Value(joinedAt);
+  static Insertable<FamilyMemberRow> custom({
+    Expression<String>? userId,
+    Expression<String>? familyId,
+    Expression<String>? displayName,
+    Expression<String>? role,
+    Expression<DateTime>? joinedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (userId != null) 'user_id': userId,
+      if (familyId != null) 'family_id': familyId,
+      if (displayName != null) 'display_name': displayName,
+      if (role != null) 'role': role,
+      if (joinedAt != null) 'joined_at': joinedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FamilyMembersCompanion copyWith({
+    Value<String>? userId,
+    Value<String>? familyId,
+    Value<String>? displayName,
+    Value<String>? role,
+    Value<DateTime>? joinedAt,
+    Value<int>? rowid,
+  }) {
+    return FamilyMembersCompanion(
+      userId: userId ?? this.userId,
+      familyId: familyId ?? this.familyId,
+      displayName: displayName ?? this.displayName,
+      role: role ?? this.role,
+      joinedAt: joinedAt ?? this.joinedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (familyId.present) {
+      map['family_id'] = Variable<String>(familyId.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (role.present) {
+      map['role'] = Variable<String>(role.value);
+    }
+    if (joinedAt.present) {
+      map['joined_at'] = Variable<DateTime>(joinedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FamilyMembersCompanion(')
+          ..write('userId: $userId, ')
+          ..write('familyId: $familyId, ')
+          ..write('displayName: $displayName, ')
+          ..write('role: $role, ')
+          ..write('joinedAt: $joinedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2932,11 +3741,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ItemsTable items = $ItemsTable(this);
   late final $SubscriptionsTable subscriptions = $SubscriptionsTable(this);
   late final $UserSettingsTable userSettings = $UserSettingsTable(this);
+  late final $FamiliesTable families = $FamiliesTable(this);
+  late final $FamilyMembersTable familyMembers = $FamilyMembersTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [people, items, subscriptions, userSettings];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    people,
+    items,
+    subscriptions,
+    userSettings,
+    families,
+    familyMembers,
+  ];
   @override
   DriftDatabaseOptions get options => const DriftDatabaseOptions(storeDateTimeAsText: true);
 }
@@ -2946,6 +3764,7 @@ typedef $$PeopleTableCreateCompanionBuilder = PeopleCompanion Function({
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<DateTime?> deletedAt,
+  Value<String?> ownerId,
   Value<SyncState> syncState,
   required String name,
   Value<PersonKind> kind,
@@ -2956,6 +3775,7 @@ typedef $$PeopleTableUpdateCompanionBuilder = PeopleCompanion Function({
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<DateTime?> deletedAt,
+  Value<String?> ownerId,
   Value<SyncState> syncState,
   Value<String> name,
   Value<PersonKind> kind,
@@ -2998,6 +3818,9 @@ class $$PeopleTableFilterComposer extends Composer<_$AppDatabase, $PeopleTable> 
 
   ColumnFilters<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => ColumnFilters(column));
 
   ColumnWithTypeConverterFilters<SyncState, SyncState, String> get syncState => $composableBuilder(
     column: $table.syncState,
@@ -3051,6 +3874,9 @@ class $$PeopleTableOrderingComposer extends Composer<_$AppDatabase, $PeopleTable
   ColumnOrderings<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get syncState =>
       $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
 
@@ -3080,6 +3906,9 @@ class $$PeopleTableAnnotationComposer extends Composer<_$AppDatabase, $PeopleTab
 
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<SyncState, String> get syncState =>
       $composableBuilder(column: $table.syncState, builder: (column) => column);
@@ -3141,6 +3970,7 @@ class $$PeopleTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String?> ownerId = const Value.absent(),
                 Value<SyncState> syncState = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<PersonKind> kind = const Value.absent(),
@@ -3150,6 +3980,7 @@ class $$PeopleTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                ownerId: ownerId,
                 syncState: syncState,
                 name: name,
                 kind: kind,
@@ -3161,6 +3992,7 @@ class $$PeopleTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String?> ownerId = const Value.absent(),
                 Value<SyncState> syncState = const Value.absent(),
                 required String name,
                 Value<PersonKind> kind = const Value.absent(),
@@ -3170,6 +4002,7 @@ class $$PeopleTableTableManager
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                ownerId: ownerId,
                 syncState: syncState,
                 name: name,
                 kind: kind,
@@ -3232,6 +4065,7 @@ typedef $$ItemsTableCreateCompanionBuilder = ItemsCompanion Function({
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<DateTime?> deletedAt,
+  Value<String?> ownerId,
   Value<SyncState> syncState,
   Value<String?> personId,
   required String title,
@@ -3242,6 +4076,7 @@ typedef $$ItemsTableCreateCompanionBuilder = ItemsCompanion Function({
   Value<String?> notes,
   Value<List<int>> reminderOffsetsDays,
   Value<ItemStatus> status,
+  Value<bool> sharedWithFamily,
   Value<int> rowid,
 });
 typedef $$ItemsTableUpdateCompanionBuilder = ItemsCompanion Function({
@@ -3249,6 +4084,7 @@ typedef $$ItemsTableUpdateCompanionBuilder = ItemsCompanion Function({
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<DateTime?> deletedAt,
+  Value<String?> ownerId,
   Value<SyncState> syncState,
   Value<String?> personId,
   Value<String> title,
@@ -3259,6 +4095,7 @@ typedef $$ItemsTableUpdateCompanionBuilder = ItemsCompanion Function({
   Value<String?> notes,
   Value<List<int>> reminderOffsetsDays,
   Value<ItemStatus> status,
+  Value<bool> sharedWithFamily,
   Value<int> rowid,
 });
 
@@ -3300,6 +4137,9 @@ class $$ItemsTableFilterComposer extends Composer<_$AppDatabase, $ItemsTable> {
 
   ColumnFilters<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => ColumnFilters(column));
 
   ColumnWithTypeConverterFilters<SyncState, SyncState, String> get syncState => $composableBuilder(
     column: $table.syncState,
@@ -3344,6 +4184,11 @@ class $$ItemsTableFilterComposer extends Composer<_$AppDatabase, $ItemsTable> {
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
+  ColumnFilters<bool> get sharedWithFamily => $composableBuilder(
+    column: $table.sharedWithFamily,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$PeopleTableFilterComposer get personId {
     final $$PeopleTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -3383,6 +4228,9 @@ class $$ItemsTableOrderingComposer extends Composer<_$AppDatabase, $ItemsTable> 
   ColumnOrderings<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get syncState =>
       $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
 
@@ -3413,6 +4261,11 @@ class $$ItemsTableOrderingComposer extends Composer<_$AppDatabase, $ItemsTable> 
 
   ColumnOrderings<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get sharedWithFamily => $composableBuilder(
+    column: $table.sharedWithFamily,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   $$PeopleTableOrderingComposer get personId {
     final $$PeopleTableOrderingComposer composer = $composerBuilder(
@@ -3453,6 +4306,9 @@ class $$ItemsTableAnnotationComposer extends Composer<_$AppDatabase, $ItemsTable
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
   GeneratedColumnWithTypeConverter<SyncState, String> get syncState =>
       $composableBuilder(column: $table.syncState, builder: (column) => column);
 
@@ -3479,6 +4335,9 @@ class $$ItemsTableAnnotationComposer extends Composer<_$AppDatabase, $ItemsTable
 
   GeneratedColumnWithTypeConverter<ItemStatus, String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<bool> get sharedWithFamily =>
+      $composableBuilder(column: $table.sharedWithFamily, builder: (column) => column);
 
   $$PeopleTableAnnotationComposer get personId {
     final $$PeopleTableAnnotationComposer composer = $composerBuilder(
@@ -3528,6 +4387,7 @@ class $$ItemsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String?> ownerId = const Value.absent(),
                 Value<SyncState> syncState = const Value.absent(),
                 Value<String?> personId = const Value.absent(),
                 Value<String> title = const Value.absent(),
@@ -3538,12 +4398,14 @@ class $$ItemsTableTableManager
                 Value<String?> notes = const Value.absent(),
                 Value<List<int>> reminderOffsetsDays = const Value.absent(),
                 Value<ItemStatus> status = const Value.absent(),
+                Value<bool> sharedWithFamily = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ItemsCompanion(
                 id: id,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                ownerId: ownerId,
                 syncState: syncState,
                 personId: personId,
                 title: title,
@@ -3554,6 +4416,7 @@ class $$ItemsTableTableManager
                 notes: notes,
                 reminderOffsetsDays: reminderOffsetsDays,
                 status: status,
+                sharedWithFamily: sharedWithFamily,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3562,6 +4425,7 @@ class $$ItemsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String?> ownerId = const Value.absent(),
                 Value<SyncState> syncState = const Value.absent(),
                 Value<String?> personId = const Value.absent(),
                 required String title,
@@ -3572,12 +4436,14 @@ class $$ItemsTableTableManager
                 Value<String?> notes = const Value.absent(),
                 Value<List<int>> reminderOffsetsDays = const Value.absent(),
                 Value<ItemStatus> status = const Value.absent(),
+                Value<bool> sharedWithFamily = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ItemsCompanion.insert(
                 id: id,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                ownerId: ownerId,
                 syncState: syncState,
                 personId: personId,
                 title: title,
@@ -3588,6 +4454,7 @@ class $$ItemsTableTableManager
                 notes: notes,
                 reminderOffsetsDays: reminderOffsetsDays,
                 status: status,
+                sharedWithFamily: sharedWithFamily,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -3657,6 +4524,7 @@ typedef $$SubscriptionsTableCreateCompanionBuilder = SubscriptionsCompanion Func
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<DateTime?> deletedAt,
+  Value<String?> ownerId,
   Value<SyncState> syncState,
   Value<String?> serviceKey,
   required String name,
@@ -3675,6 +4543,7 @@ typedef $$SubscriptionsTableCreateCompanionBuilder = SubscriptionsCompanion Func
   Value<int> reminderOffsetDays,
   Value<SubscriptionStatus> status,
   Value<DateTime?> startedOn,
+  Value<bool> sharedWithFamily,
   Value<int> rowid,
 });
 typedef $$SubscriptionsTableUpdateCompanionBuilder = SubscriptionsCompanion Function({
@@ -3682,6 +4551,7 @@ typedef $$SubscriptionsTableUpdateCompanionBuilder = SubscriptionsCompanion Func
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
   Value<DateTime?> deletedAt,
+  Value<String?> ownerId,
   Value<SyncState> syncState,
   Value<String?> serviceKey,
   Value<String> name,
@@ -3700,6 +4570,7 @@ typedef $$SubscriptionsTableUpdateCompanionBuilder = SubscriptionsCompanion Func
   Value<int> reminderOffsetDays,
   Value<SubscriptionStatus> status,
   Value<DateTime?> startedOn,
+  Value<bool> sharedWithFamily,
   Value<int> rowid,
 });
 
@@ -3722,6 +4593,9 @@ class $$SubscriptionsTableFilterComposer extends Composer<_$AppDatabase, $Subscr
 
   ColumnFilters<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => ColumnFilters(column));
 
   ColumnWithTypeConverterFilters<SyncState, SyncState, String> get syncState => $composableBuilder(
     column: $table.syncState,
@@ -3796,6 +4670,11 @@ class $$SubscriptionsTableFilterComposer extends Composer<_$AppDatabase, $Subscr
     column: $table.startedOn,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
+
+  ColumnFilters<bool> get sharedWithFamily => $composableBuilder(
+    column: $table.sharedWithFamily,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$SubscriptionsTableOrderingComposer extends Composer<_$AppDatabase, $SubscriptionsTable> {
@@ -3817,6 +4696,9 @@ class $$SubscriptionsTableOrderingComposer extends Composer<_$AppDatabase, $Subs
 
   ColumnOrderings<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get syncState =>
       $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
@@ -3877,6 +4759,11 @@ class $$SubscriptionsTableOrderingComposer extends Composer<_$AppDatabase, $Subs
 
   ColumnOrderings<String> get startedOn =>
       $composableBuilder(column: $table.startedOn, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get sharedWithFamily => $composableBuilder(
+    column: $table.sharedWithFamily,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SubscriptionsTableAnnotationComposer extends Composer<_$AppDatabase, $SubscriptionsTable> {
@@ -3898,6 +4785,9 @@ class $$SubscriptionsTableAnnotationComposer extends Composer<_$AppDatabase, $Su
 
   GeneratedColumn<DateTime> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<SyncState, String> get syncState =>
       $composableBuilder(column: $table.syncState, builder: (column) => column);
@@ -3952,6 +4842,9 @@ class $$SubscriptionsTableAnnotationComposer extends Composer<_$AppDatabase, $Su
 
   GeneratedColumnWithTypeConverter<DateTime?, String> get startedOn =>
       $composableBuilder(column: $table.startedOn, builder: (column) => column);
+
+  GeneratedColumn<bool> get sharedWithFamily =>
+      $composableBuilder(column: $table.sharedWithFamily, builder: (column) => column);
 }
 
 class $$SubscriptionsTableTableManager
@@ -3985,6 +4878,7 @@ class $$SubscriptionsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String?> ownerId = const Value.absent(),
                 Value<SyncState> syncState = const Value.absent(),
                 Value<String?> serviceKey = const Value.absent(),
                 Value<String> name = const Value.absent(),
@@ -4003,12 +4897,14 @@ class $$SubscriptionsTableTableManager
                 Value<int> reminderOffsetDays = const Value.absent(),
                 Value<SubscriptionStatus> status = const Value.absent(),
                 Value<DateTime?> startedOn = const Value.absent(),
+                Value<bool> sharedWithFamily = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SubscriptionsCompanion(
                 id: id,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                ownerId: ownerId,
                 syncState: syncState,
                 serviceKey: serviceKey,
                 name: name,
@@ -4027,6 +4923,7 @@ class $$SubscriptionsTableTableManager
                 reminderOffsetDays: reminderOffsetDays,
                 status: status,
                 startedOn: startedOn,
+                sharedWithFamily: sharedWithFamily,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4035,6 +4932,7 @@ class $$SubscriptionsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String?> ownerId = const Value.absent(),
                 Value<SyncState> syncState = const Value.absent(),
                 Value<String?> serviceKey = const Value.absent(),
                 required String name,
@@ -4053,12 +4951,14 @@ class $$SubscriptionsTableTableManager
                 Value<int> reminderOffsetDays = const Value.absent(),
                 Value<SubscriptionStatus> status = const Value.absent(),
                 Value<DateTime?> startedOn = const Value.absent(),
+                Value<bool> sharedWithFamily = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SubscriptionsCompanion.insert(
                 id: id,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
+                ownerId: ownerId,
                 syncState: syncState,
                 serviceKey: serviceKey,
                 name: name,
@@ -4077,6 +4977,7 @@ class $$SubscriptionsTableTableManager
                 reminderOffsetDays: reminderOffsetDays,
                 status: status,
                 startedOn: startedOn,
+                sharedWithFamily: sharedWithFamily,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -4367,6 +5268,309 @@ typedef $$UserSettingsTableProcessedTableManager =
       UserSettingsRow,
       PrefetchHooks Function()
     >;
+typedef $$FamiliesTableCreateCompanionBuilder = FamiliesCompanion Function({
+  required String id,
+  required String name,
+  required DateTime resetAt,
+  Value<int> rowid,
+});
+typedef $$FamiliesTableUpdateCompanionBuilder = FamiliesCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<DateTime> resetAt,
+  Value<int> rowid,
+});
+
+class $$FamiliesTableFilterComposer extends Composer<_$AppDatabase, $FamiliesTable> {
+  $$FamiliesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get resetAt =>
+      $composableBuilder(column: $table.resetAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$FamiliesTableOrderingComposer extends Composer<_$AppDatabase, $FamiliesTable> {
+  $$FamiliesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get resetAt =>
+      $composableBuilder(column: $table.resetAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$FamiliesTableAnnotationComposer extends Composer<_$AppDatabase, $FamiliesTable> {
+  $$FamiliesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get resetAt =>
+      $composableBuilder(column: $table.resetAt, builder: (column) => column);
+}
+
+class $$FamiliesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FamiliesTable,
+          FamilyRow,
+          $$FamiliesTableFilterComposer,
+          $$FamiliesTableOrderingComposer,
+          $$FamiliesTableAnnotationComposer,
+          $$FamiliesTableCreateCompanionBuilder,
+          $$FamiliesTableUpdateCompanionBuilder,
+          (FamilyRow, BaseReferences<_$AppDatabase, $FamiliesTable, FamilyRow>),
+          FamilyRow,
+          PrefetchHooks Function()
+        > {
+  $$FamiliesTableTableManager(_$AppDatabase db, $FamiliesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$FamiliesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$FamiliesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FamiliesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<DateTime> resetAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => FamiliesCompanion(id: id, name: name, resetAt: resetAt, rowid: rowid),
+          createCompanionCallback: ({
+            required String id,
+            required String name,
+            required DateTime resetAt,
+            Value<int> rowid = const Value.absent(),
+          }) => FamiliesCompanion.insert(id: id, name: name, resetAt: resetAt, rowid: rowid),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FamiliesTable, FamilyRow>(table),
+                  BaseReferences<_$AppDatabase, $FamiliesTable, FamilyRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FamiliesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FamiliesTable,
+      FamilyRow,
+      $$FamiliesTableFilterComposer,
+      $$FamiliesTableOrderingComposer,
+      $$FamiliesTableAnnotationComposer,
+      $$FamiliesTableCreateCompanionBuilder,
+      $$FamiliesTableUpdateCompanionBuilder,
+      (FamilyRow, BaseReferences<_$AppDatabase, $FamiliesTable, FamilyRow>),
+      FamilyRow,
+      PrefetchHooks Function()
+    >;
+typedef $$FamilyMembersTableCreateCompanionBuilder = FamilyMembersCompanion Function({
+  required String userId,
+  required String familyId,
+  required String displayName,
+  required String role,
+  required DateTime joinedAt,
+  Value<int> rowid,
+});
+typedef $$FamilyMembersTableUpdateCompanionBuilder = FamilyMembersCompanion Function({
+  Value<String> userId,
+  Value<String> familyId,
+  Value<String> displayName,
+  Value<String> role,
+  Value<DateTime> joinedAt,
+  Value<int> rowid,
+});
+
+class $$FamilyMembersTableFilterComposer extends Composer<_$AppDatabase, $FamilyMembersTable> {
+  $$FamilyMembersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get familyId =>
+      $composableBuilder(column: $table.familyId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get displayName =>
+      $composableBuilder(column: $table.displayName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get joinedAt =>
+      $composableBuilder(column: $table.joinedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$FamilyMembersTableOrderingComposer extends Composer<_$AppDatabase, $FamilyMembersTable> {
+  $$FamilyMembersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get familyId =>
+      $composableBuilder(column: $table.familyId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get displayName =>
+      $composableBuilder(column: $table.displayName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get joinedAt =>
+      $composableBuilder(column: $table.joinedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$FamilyMembersTableAnnotationComposer extends Composer<_$AppDatabase, $FamilyMembersTable> {
+  $$FamilyMembersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get familyId =>
+      $composableBuilder(column: $table.familyId, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName =>
+      $composableBuilder(column: $table.displayName, builder: (column) => column);
+
+  GeneratedColumn<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get joinedAt =>
+      $composableBuilder(column: $table.joinedAt, builder: (column) => column);
+}
+
+class $$FamilyMembersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FamilyMembersTable,
+          FamilyMemberRow,
+          $$FamilyMembersTableFilterComposer,
+          $$FamilyMembersTableOrderingComposer,
+          $$FamilyMembersTableAnnotationComposer,
+          $$FamilyMembersTableCreateCompanionBuilder,
+          $$FamilyMembersTableUpdateCompanionBuilder,
+          (FamilyMemberRow, BaseReferences<_$AppDatabase, $FamilyMembersTable, FamilyMemberRow>),
+          FamilyMemberRow,
+          PrefetchHooks Function()
+        > {
+  $$FamilyMembersTableTableManager(_$AppDatabase db, $FamilyMembersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$FamilyMembersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FamilyMembersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FamilyMembersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> userId = const Value.absent(),
+                Value<String> familyId = const Value.absent(),
+                Value<String> displayName = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<DateTime> joinedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FamilyMembersCompanion(
+                userId: userId,
+                familyId: familyId,
+                displayName: displayName,
+                role: role,
+                joinedAt: joinedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String userId,
+                required String familyId,
+                required String displayName,
+                required String role,
+                required DateTime joinedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => FamilyMembersCompanion.insert(
+                userId: userId,
+                familyId: familyId,
+                displayName: displayName,
+                role: role,
+                joinedAt: joinedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FamilyMembersTable, FamilyMemberRow>(table),
+                  BaseReferences<_$AppDatabase, $FamilyMembersTable, FamilyMemberRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FamilyMembersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FamilyMembersTable,
+      FamilyMemberRow,
+      $$FamilyMembersTableFilterComposer,
+      $$FamilyMembersTableOrderingComposer,
+      $$FamilyMembersTableAnnotationComposer,
+      $$FamilyMembersTableCreateCompanionBuilder,
+      $$FamilyMembersTableUpdateCompanionBuilder,
+      (FamilyMemberRow, BaseReferences<_$AppDatabase, $FamilyMembersTable, FamilyMemberRow>),
+      FamilyMemberRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4377,6 +5581,9 @@ class $AppDatabaseManager {
       $$SubscriptionsTableTableManager(_db, _db.subscriptions);
   $$UserSettingsTableTableManager get userSettings =>
       $$UserSettingsTableTableManager(_db, _db.userSettings);
+  $$FamiliesTableTableManager get families => $$FamiliesTableTableManager(_db, _db.families);
+  $$FamilyMembersTableTableManager get familyMembers =>
+      $$FamilyMembersTableTableManager(_db, _db.familyMembers);
 }
 
 // **************************************************************************

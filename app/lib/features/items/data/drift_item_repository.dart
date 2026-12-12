@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:renewly/core/database/app_database.dart';
 import 'package:renewly/core/database/sync_state.dart';
+import 'package:renewly/features/family/domain/shared_row_read_only.dart';
 import 'package:renewly/features/items/domain/item.dart';
 import 'package:renewly/features/items/domain/item_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -41,7 +42,7 @@ class DriftItemRepository implements ItemRepository {
 
   @override
   Future<List<Item>> all() async {
-    final query = _db.select(_db.items)..where((i) => i.deletedAt.isNull());
+    final query = _db.select(_db.items)..where((i) => i.deletedAt.isNull() & i.ownerId.isNull());
     return (await query.get()).map(_toDomain).toList();
   }
 
@@ -49,6 +50,10 @@ class DriftItemRepository implements ItemRepository {
   Future<void> save(Item item) async {
     final problems = ItemRules.validate(item);
     if (problems.isNotEmpty) throw InvalidItemException(problems);
+    final shared = await (_db.select(
+      _db.items,
+    )..where((i) => i.id.equals(item.id) & i.ownerId.isNotNull())).getSingleOrNull();
+    if (shared != null) throw const SharedRowReadOnlyException();
 
     await _db
         .into(_db.items)
@@ -64,6 +69,7 @@ class DriftItemRepository implements ItemRepository {
             notes: Value(item.notes),
             reminderOffsetsDays: Value(item.reminderOffsetsDays),
             status: Value(item.status),
+            sharedWithFamily: Value(item.sharedWithFamily),
             updatedAt: Value(_now()),
             deletedAt: const Value(null),
             syncState: const Value(SyncState.pending),
@@ -74,7 +80,7 @@ class DriftItemRepository implements ItemRepository {
   @override
   Future<void> delete(String id) async {
     final now = _now();
-    await (_db.update(_db.items)..where((i) => i.id.equals(id))).write(
+    await (_db.update(_db.items)..where((i) => i.id.equals(id) & i.ownerId.isNull())).write(
       ItemsCompanion(
         deletedAt: Value(now),
         updatedAt: Value(now),
@@ -94,6 +100,8 @@ class DriftItemRepository implements ItemRepository {
     notes: row.notes,
     reminderOffsetsDays: row.reminderOffsetsDays,
     status: row.status,
+    sharedWithFamily: row.sharedWithFamily,
+    ownerId: row.ownerId,
   );
 }
 

@@ -15,13 +15,13 @@ part 'app_database.g.dart';
 ///
 /// Schema changes: bump [schemaVersion], add a step in [migration], then run
 /// `dart run drift_dev make-migrations` to export the schema and generate migration tests.
-@DriftDatabase(tables: [People, Items, Subscriptions, UserSettings])
+@DriftDatabase(tables: [People, Items, Subscriptions, UserSettings, Families, FamilyMembers])
 class AppDatabase extends _$AppDatabase {
   /// Pass an executor in tests (e.g. `NativeDatabase.memory()`).
   new([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'renewly'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -42,6 +42,16 @@ class AppDatabase extends _$AppDatabase {
         // Issue #73: document and subscription reminders can be turned off. Both start on.
         await m.addColumn(schema.userSettings, schema.userSettings.documentReminders);
         await m.addColumn(schema.userSettings, schema.userSettings.subscriptionReminders);
+      },
+      from3To4: (m, schema) async {
+        // Family sharing (#92, ADR 0004). Existing rows are the user's own and unshared.
+        await m.addColumn(schema.people, schema.people.ownerId);
+        await m.addColumn(schema.items, schema.items.ownerId);
+        await m.addColumn(schema.items, schema.items.sharedWithFamily);
+        await m.addColumn(schema.subscriptions, schema.subscriptions.ownerId);
+        await m.addColumn(schema.subscriptions, schema.subscriptions.sharedWithFamily);
+        await m.createTable(schema.families);
+        await m.createTable(schema.familyMembers);
       },
     ),
     beforeOpen: (details) async {
