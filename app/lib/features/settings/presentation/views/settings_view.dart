@@ -31,8 +31,10 @@ class SettingsView extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
+      // Keeps the last settings on screen while the ViewModel rebuilds (a backup or sync
+      // starting or ending), so the list keeps its scroll position.
       body: switch (state) {
-        AsyncData(:final value) => _Settings(state: value),
+        AsyncValue(:final value?) => _Settings(state: value),
         AsyncError() => Center(child: Text(l10n.settingsError)),
         _ => const Center(child: CircularProgressIndicator()),
       },

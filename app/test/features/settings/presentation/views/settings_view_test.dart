@@ -269,6 +269,30 @@ void main() {
       expect(find.text('Restored 0 documents and 0 subscriptions.'), findsOneWidget);
     });
 
+    testWidgets('keeps the list where it was while backing up or toggling', (tester) async {
+      await pumpBackup(tester);
+      await tester.ensureVisible(find.text('Back up now'));
+      await tester.pumpAndSettle();
+      double offset() =>
+          tester.state<ScrollableState>(find.byType(Scrollable).first).position.pixels;
+      final before = offset();
+      expect(before, greaterThan(0));
+
+      await tester.tap(find.text('Back up now'));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump();
+        expect(find.text('Back up now'), findsOneWidget);
+      }
+      await finish(tester);
+      expect(offset(), before);
+
+      await tester.tap(find.byType(SwitchListTile));
+      await tester.pump();
+      expect(find.byType(SwitchListTile), findsOneWidget);
+      await finish(tester);
+      expect(offset(), before);
+    });
+
     testWidgets('says when there is nothing to restore', (tester) async {
       await pumpBackup(tester);
 
