@@ -66,6 +66,37 @@ void main() {
     await pumpRouterApp(tester, database: db, location: location);
   }
 
+  testWidgets('many currencies stay one row of chips; the sheet lists them all', (tester) async {
+    Subscription priced(String id, int minor, String currency) => Subscription(
+      id: id,
+      name: id,
+      amountMinor: minor,
+      currency: currency,
+      nextRenewalOn: DateTime(2026, 12, 20),
+    );
+    await pumpWith(tester, [
+      netflix,
+      priced('a', 10000, 'INR'),
+      priced('b', 50000, 'KWD'),
+      priced('c', 999, 'EUR'),
+      priced('d', 1500, 'USD'),
+    ]);
+
+    expect(find.text('\u2068د.إ\u2069 56.00 / month'), findsOneWidget);
+    expect(find.text('€9.99 / mo'), findsOneWidget);
+    expect(find.text('₹100.00 / mo'), findsOneWidget);
+    expect(find.text('+2 more'), findsOneWidget);
+    expect(find.textContaining('\u2068د.ك\u2069 50.000 / mo'), findsNothing);
+
+    await tester.tap(find.text('You spend'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Spend by currency'), findsOneWidget);
+    expect(find.text('\u2068د.ك\u2069 50.000 / month'), findsOneWidget);
+    expect(find.text(r'$15.00 / month'), findsOneWidget);
+    expect(find.textContaining("doesn't convert"), findsOneWidget);
+  });
+
   testWidgets('no subscriptions shows how to start', (tester) async {
     await pumpWith(tester, []);
 
@@ -76,10 +107,11 @@ void main() {
     await pumpWith(tester, [netflix, googleOne, chatGpt, oldGym]);
 
     expect(find.text('You spend'), findsOneWidget);
-    expect(find.text('AED 56.00 / month'), findsOneWidget);
-    expect(find.text('AED 672.00 / year'), findsOneWidget);
-    expect(find.text('INR 1,083.33 / month'), findsOneWidget);
-    expect(find.text('INR 13,000.00 / year'), findsOneWidget);
+    expect(find.text('\u2068د.إ\u2069 56.00 / month'), findsOneWidget);
+    expect(find.text('\u2068د.إ\u2069 672.00 / year'), findsOneWidget);
+    // AED is the default currency, so it leads; INR is a chip.
+    expect(find.text('₹1,083.33 / mo'), findsOneWidget);
+    expect(find.text('₹1,083.33 / month'), findsNothing);
     expect(find.text("Free trials aren't counted until they end."), findsOneWidget);
 
     expect(find.text('App Store · Visa ending 4821'), findsOneWidget);
@@ -143,7 +175,7 @@ void main() {
     await tester.tap(find.widgetWithText(NavigationDestination, 'Subscriptions'));
     await settleDatabase(tester);
     expect(find.byType(SubscriptionsView), findsOneWidget);
-    expect(find.text('AED 56.00 / month'), findsOneWidget);
+    expect(find.text('\u2068د.إ\u2069 56.00 / month'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(NavigationDestination, 'Home'));
     await settleDatabase(tester);

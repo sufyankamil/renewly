@@ -60,12 +60,21 @@ void main() {
   testWidgets('rows that are not built yet are disabled and say so', (tester) async {
     await pumpSettings(tester);
 
-    for (final title in ['Family sharing']) {
+    for (final title in ['Plan']) {
       await tester.scrollUntilVisible(find.text(title), 100);
       final tile = tester.widget<ListTile>(find.widgetWithText(ListTile, title));
       expect(tile.enabled, isFalse, reason: title);
     }
     expect(find.textContaining('Coming soon'), findsWidgets);
+  });
+
+  testWidgets('Family sharing asks a signed-out user to sign in (#93)', (tester) async {
+    await pumpSettings(tester);
+
+    await tester.scrollUntilVisible(find.text('Family sharing'), 100);
+    final tile = tester.widget<ListTile>(find.widgetWithText(ListTile, 'Family sharing'));
+    expect(tile.enabled, isTrue);
+    expect(find.text('Sign in to share with your family'), findsOneWidget);
   });
 
   group('export (#74)', () {
@@ -199,7 +208,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Default currency'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ListTile, 'EUR'));
+    await tester.tap(find.widgetWithText(ListTile, '€ EUR'));
     await settleDatabase(tester);
 
     expect((await savedSettings(tester, db)).currency, 'EUR');
@@ -266,8 +275,8 @@ void main() {
     await pumpSettings(tester, database: db);
 
     expect(find.text('6:45 AM'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('GBP'), 100);
-    expect(find.text('GBP'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('£ GBP'), 100);
+    expect(find.text('£ GBP'), findsOneWidget);
   });
 
   testWidgets('notifications on: the row says so and does nothing on tap', (tester) async {
@@ -441,6 +450,9 @@ class _FakeSharer implements FileSharer {
   @override
   Future<void> share(File file, {required String mimeType, Rect? origin}) async =>
       shared.add((file, mimeType));
+
+  @override
+  Future<void> shareText(String text, {Rect? origin}) async {}
 }
 
 class _FakeExporter extends Fake implements DataExporter {

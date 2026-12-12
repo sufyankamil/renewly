@@ -106,13 +106,18 @@ class _SpendCard extends StatelessWidget {
   final List<CurrencyTotal> totals;
   final bool hasTrials;
 
+  /// Other currencies shown as chips before "+N more".
+  static const _chips = 2;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final main = totals.firstOrNull ?? (currency: '', monthlyMinor: 0, yearlyMinor: 0);
+    final others = totals.skip(1).toList();
 
     const onHero = Colors.white;
-    return Container(
+    final card = Container(
       decoration: BoxDecoration(
         gradient: AppTones.of(context).heroGradient,
         borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -138,25 +143,34 @@ class _SpendCard extends StatelessWidget {
               ),
             ],
           ),
-          for (final total in totals)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpace.md),
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.end,
-                spacing: AppSpace.md,
-                children: [
-                  Text(
-                    l10n.subDetailPerMonth(formatMoney(total.monthlyMinor, total.currency)),
-                    style: textTheme.headlineSmall?.copyWith(color: onHero),
-                  ),
-                  Text(
-                    l10n.subDetailPerYear(formatMoney(total.yearlyMinor, total.currency)),
-                    style: textTheme.bodyMedium?.copyWith(color: onHero.withValues(alpha: 0.85)),
-                  ),
-                ],
-              ),
+          if (totals.isNotEmpty) ...[
+            const SizedBox(height: AppSpace.md),
+            Text(
+              l10n.subDetailPerMonth(formatMoney(main.monthlyMinor, main.currency)),
+              style: textTheme.headlineSmall?.copyWith(color: onHero, fontWeight: FontWeight.w700),
             ),
+            const SizedBox(height: AppSpace.xs),
+            Text(
+              l10n.subDetailPerYear(formatMoney(main.yearlyMinor, main.currency)),
+              style: textTheme.bodyMedium?.copyWith(color: onHero.withValues(alpha: 0.85)),
+            ),
+          ],
+          if (others.isNotEmpty) ...[
+            const SizedBox(height: AppSpace.md),
+            // One row however many currencies there are: what doesn't fit is in the sheet.
+            Wrap(
+              spacing: AppSpace.sm,
+              runSpacing: AppSpace.sm,
+              children: [
+                for (final total in others.take(_chips))
+                  _SpendChip(
+                    l10n.subsPerMonthShort(formatMoney(total.monthlyMinor, total.currency)),
+                  ),
+                if (others.length > _chips)
+                  _SpendChip(l10n.subsMoreCurrencies(others.length - _chips)),
+              ],
+            ),
+          ],
           if (hasTrials)
             Padding(
               padding: const EdgeInsets.only(top: AppSpace.md),
@@ -166,6 +180,95 @@ class _SpendCard extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+    if (others.isEmpty) return card;
+    return Semantics(
+      button: true,
+      hint: l10n.subsSpendShowAll,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _SpendSheet.show(context, totals),
+        child: card,
+      ),
+    );
+  }
+}
+
+/// A compact total on the You spend card, for currencies after the main one.
+class _SpendChip extends StatelessWidget {
+  const new(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.xs + 2),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelLarge?.copyWith(color: Colors.white),
+      ),
+    );
+  }
+}
+
+/// Every currency's monthly and yearly total, opened from the You spend card.
+class _SpendSheet extends StatelessWidget {
+  const new(this.totals);
+
+  final List<CurrencyTotal> totals;
+
+  static Future<void> show(BuildContext context, List<CurrencyTotal> totals) =>
+      showModalBottomSheet<void>(
+        context: context,
+        useRootNavigator: true,
+        showDragHandle: true,
+        isScrollControlled: true,
+        builder: (context) => _SpendSheet(totals),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(AppSpace.page, 0, AppSpace.page, AppSpace.xl),
+          children: [
+            Text(l10n.subsSpendByCurrency, style: theme.textTheme.titleLarge),
+            const SizedBox(height: AppSpace.md),
+            for (final total in totals)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  l10n.subDetailPerMonth(formatMoney(total.monthlyMinor, total.currency)),
+                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text(
+                  l10n.subDetailPerYear(formatMoney(total.yearlyMinor, total.currency)),
+                ),
+                trailing: Text(
+                  total.currency,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            const SizedBox(height: AppSpace.sm),
+            Text(
+              l10n.subsNotConverted,
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ],
+        ),
       ),
     );
   }

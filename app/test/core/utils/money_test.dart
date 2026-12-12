@@ -40,13 +40,19 @@ void main() {
     expect(formatAmountMinor(3125, 'KWD'), '3.125');
   });
 
-  test('formatMoney adds the currency code and thousands separators', () {
-    expect(formatMoney(180000, 'INR'), 'INR 1,800.00');
-    expect(formatMoney(5600, 'AED'), 'AED 56.00');
-    expect(formatMoney(0, 'USD'), 'USD 0.00');
-    expect(formatMoney(123456789, 'USD'), 'USD 1,234,567.89');
-    expect(formatMoney(1500000, 'JPY'), 'JPY 1,500,000');
-    expect(formatMoney(1234567, 'KWD'), 'KWD 1,234.567');
-    expect(formatMoney(-250000, 'EUR'), 'EUR -2,500.00');
+  test('formatMoney adds the currency symbol and thousands separators', () {
+    expect(formatMoney(180000, 'INR'), '₹1,800.00');
+    expect(formatMoney(5600, 'AED'), '\u2068د.إ\u2069 56.00');
+    expect(formatMoney(0, 'USD'), r'$0.00');
+    expect(formatMoney(123456789, 'USD'), r'$1,234,567.89');
+    expect(formatMoney(1500000, 'JPY'), '¥1,500,000');
+    expect(formatMoney(1234567, 'KWD'), '\u2068د.ك\u2069 1,234.567');
+    expect(formatMoney(2500, 'CHF'), 'CHF 25.00');
+    expect(formatMoney(-250000, 'EUR'), '-€2,500.00');
+    expect(currencyLabel('KWD'), '\u2068د.ك\u2069 KWD');
+    expect(currencyLabel('INR'), '₹ INR');
+    expect(currencyLabel('CHF'), 'CHF');
+    // No well-known symbol: the code, with a space.
+    expect(formatMoney(5000, 'XYZ'), 'XYZ 50.00');
   });
 }

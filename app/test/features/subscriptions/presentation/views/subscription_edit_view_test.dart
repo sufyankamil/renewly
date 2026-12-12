@@ -61,7 +61,7 @@ void main() {
     await settleDatabase(tester);
 
     expect(find.byType(SubscriptionDetailView), findsOneWidget);
-    expect(find.text('AED 60.00 / month'), findsOneWidget);
+    expect(find.text('\u2068د.إ\u2069 60.00 / month'), findsOneWidget);
     expect(find.text('Netflix updated'), findsOneWidget);
 
     final saved = await tester.runAsync(() => repository.watch('netflix-1').first);
@@ -79,7 +79,7 @@ void main() {
     await settleDatabase(tester);
 
     expect(find.byType(SubscriptionDetailView), findsOneWidget);
-    expect(find.text('AED 56.00 / month'), findsOneWidget);
+    expect(find.text('\u2068د.إ\u2069 56.00 / month'), findsOneWidget);
   });
 
   testWidgets('a cancelled subscription has no Edit button', (tester) async {

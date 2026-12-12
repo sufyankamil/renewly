@@ -69,7 +69,7 @@ void main() {
 
     expect(find.byType(SubscriptionDetailView), findsOneWidget);
     expect(find.text('Netflix added'), findsOneWidget);
-    expect(find.text('AED 56.00 / month'), findsOneWidget);
+    expect(find.text('\u2068د.إ\u2069 56.00 / month'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Back'));
     await settleDatabase(tester);

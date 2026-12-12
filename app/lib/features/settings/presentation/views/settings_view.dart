@@ -168,7 +168,7 @@ class _Settings extends ConsumerWidget {
                     ? l10n.settingsCurrencyDevice(state.deviceCurrency)
                     : l10n.settingsCurrencyHint,
               ),
-              trailing: Text(state.effectiveCurrency),
+              trailing: Text(currencyLabel(state.effectiveCurrency)),
               onTap: () => unawaited(pickCurrency()),
             ),
           ],
@@ -195,10 +195,18 @@ class _Settings extends ConsumerWidget {
               },
             ),
             ListTile(
-              leading: const _Badge(Icons.family_restroom, enabled: false),
+              leading: const _Badge(Icons.family_restroom),
               title: Text(l10n.settingsFamily),
-              subtitle: Text(l10n.comingSoon),
-              enabled: false,
+              subtitle: Text(switch (state) {
+                SettingsState(account: null) => l10n.settingsFamilySignedOut,
+                SettingsState(:final family?) => l10n.settingsFamilySummary(
+                  family.name,
+                  family.members.length,
+                ),
+                _ => l10n.settingsFamilyHint,
+              }),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(AppRoutes.family),
             ),
             ListTile(
               leading: const _Badge(Icons.workspace_premium_outlined, enabled: false),
@@ -317,13 +325,13 @@ class _CurrencySheet extends StatelessWidget {
             ),
             ListTile(
               title: Text(l10n.settingsCurrencyFollowDevice),
-              subtitle: Text(state.deviceCurrency),
+              subtitle: Text(currencyLabel(state.deviceCurrency)),
               trailing: check(state.currency == null),
               onTap: () => Navigator.of(context).pop<_CurrencyChoice>((currency: null)),
             ),
             for (final code in codes)
               ListTile(
-                title: Text(code),
+                title: Text(currencyLabel(code)),
                 trailing: check(state.currency == code),
                 onTap: () => Navigator.of(context).pop<_CurrencyChoice>((currency: code)),
               ),

@@ -1378,4 +1378,252 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupFailed => 'Couldn\'t finish. Please try again.';
+
+  @override
+  String get settingsFamilyHint => 'Share with up to 5 people';
+
+  @override
+  String settingsFamilySummary(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$name · $_temp0';
+  }
+
+  @override
+  String get settingsFamilySignedOut => 'Sign in to share with your family';
+
+  @override
+  String get familyTitle => 'Family';
+
+  @override
+  String get familyEmptyTitle => 'Share with your family';
+
+  @override
+  String get familyEmptyBody =>
+      'Share the documents and subscriptions you choose with up to 5 people. Nothing is shared until you turn on Share with family on an item.';
+
+  @override
+  String get familyCreate => 'Create a family';
+
+  @override
+  String get familyJoinWithCode => 'Join with a code';
+
+  @override
+  String familyMemberCount(int count, int max) {
+    return '$count of $max members';
+  }
+
+  @override
+  String familyYouShare(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+      zero: 'nothing yet',
+    );
+    return 'you share $_temp0';
+  }
+
+  @override
+  String familyTheyShare(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '1',
+      zero: 'nothing yet',
+    );
+    return 'they share $_temp0';
+  }
+
+  @override
+  String get familyMembers => 'Members';
+
+  @override
+  String familyYou(String name) {
+    return '$name (you)';
+  }
+
+  @override
+  String get familyOwner => 'Owner';
+
+  @override
+  String familyJoined(String date) {
+    return 'Joined $date';
+  }
+
+  @override
+  String familyMemberShares(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+      zero: 'nothing yet',
+    );
+    return 'shares $_temp0';
+  }
+
+  @override
+  String familyMemberOptions(String name) {
+    return 'Options for $name';
+  }
+
+  @override
+  String get familyRemove => 'Remove from family';
+
+  @override
+  String familyRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String familyRemoveBody(String name) {
+    return '$name will stop seeing what the family shares, and the family will stop seeing what $name shares.';
+  }
+
+  @override
+  String get familyInvite => 'Invite someone';
+
+  @override
+  String get familyLeave => 'Leave family';
+
+  @override
+  String get familyLeaveTitle => 'Leave the family?';
+
+  @override
+  String familyLeaveBody(String names) {
+    return 'You\'ll stop seeing what $names share, and they\'ll stop seeing what you share. Your items stay on this phone and stop being shared.';
+  }
+
+  @override
+  String get familyLeaveBodyAlone =>
+      'The family will be deleted. Your items stay on this phone and stop being shared.';
+
+  @override
+  String familyAnd(String first, String last) {
+    return '$first and $last';
+  }
+
+  @override
+  String get familyNameLabel => 'Family name';
+
+  @override
+  String get familyNameHint => 'e.g. Home, or The Smiths';
+
+  @override
+  String get familyNameRequired => 'Give the family a name';
+
+  @override
+  String get familyYourName => 'Your name';
+
+  @override
+  String get familyYourNameHelp => 'What your family sees, as in \"Shared by Sara\"';
+
+  @override
+  String get familyYourNameRequired => 'Add the name your family will see';
+
+  @override
+  String get familyCreateAction => 'Create';
+
+  @override
+  String get familyInviteBody =>
+      'Send this code to someone you trust. They enter it in Renewly → Settings → Family sharing → Join with a code.';
+
+  @override
+  String familyInviteExpiry(String date) {
+    return 'Works once · expires $date';
+  }
+
+  @override
+  String get familyInviteShare => 'Share code';
+
+  @override
+  String get familyInviteCancel => 'Cancel this code';
+
+  @override
+  String familyInviteMessage(String code) {
+    return 'Join my family on Renewly. Open Settings → Family sharing → Join with a code and enter $code. It works once and expires in 7 days.';
+  }
+
+  @override
+  String get familyPrivacyTitle => 'Only what you choose';
+
+  @override
+  String get familyPrivacyBody =>
+      'Your family sees only the items you turn on Share with family for, and can\'t change them. Scans stay on the phone that took them.';
+
+  @override
+  String get familyJoinTitle => 'Join a family';
+
+  @override
+  String get familyCodeLabel => 'Invite code';
+
+  @override
+  String familyJoining(String name) {
+    return 'Joining $name';
+  }
+
+  @override
+  String familyJoinBody(String names) {
+    return 'You\'ll see what $names share. They\'ll see only the items you choose to share, and can\'t change them. Your scans stay on this phone.';
+  }
+
+  @override
+  String get familyJoinAction => 'Join family';
+
+  @override
+  String get familyNotNow => 'Not now';
+
+  @override
+  String get familyProblemOffline => 'You\'re offline. Try again when you\'re connected.';
+
+  @override
+  String get familyProblemInvite => 'That code is wrong or has expired.';
+
+  @override
+  String get familyProblemFull => 'That family already has 6 members.';
+
+  @override
+  String get familyProblemAlreadyIn => 'You\'re already in a family. Leave it first.';
+
+  @override
+  String get familyProblemNotOwner => 'Only the family\'s owner can do that.';
+
+  @override
+  String get familyProblemSignedOut => 'Sign in to share with your family.';
+
+  @override
+  String get familyProblemFailed => 'That didn\'t work. Try again.';
+
+  @override
+  String get familyTryAgain => 'Try again';
+
+  @override
+  String subsPerMonthShort(String amount) {
+    return '$amount / mo';
+  }
+
+  @override
+  String subsMoreCurrencies(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String get subsSpendByCurrency => 'Spend by currency';
+
+  @override
+  String get subsSpendShowAll => 'Show spending in every currency';
+
+  @override
+  String get subsNotConverted =>
+      'Each currency is totalled on its own: Renewly doesn\'t convert between them.';
+
+  @override
+  String get familyYourNameHint => 'First name';
 }

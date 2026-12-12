@@ -11,6 +11,9 @@ part 'file_sharer.g.dart';
 abstract interface class FileSharer {
   /// Opens the share sheet for [file]. [origin] is where it points from on iPad.
   Future<void> share(File file, {required String mimeType, Rect? origin});
+
+  /// Opens the share sheet for [text], such as a family invite code.
+  Future<void> shareText(String text, {Rect? origin});
 }
 
 /// [FileSharer] through `share_plus`.
@@ -25,6 +28,11 @@ class SystemFileSharer implements FileSharer {
         sharePositionOrigin: origin,
       ),
     );
+  }
+
+  @override
+  Future<void> shareText(String text, {Rect? origin}) async {
+    await SharePlus.instance.share(ShareParams(text: text, sharePositionOrigin: origin));
   }
 }
 

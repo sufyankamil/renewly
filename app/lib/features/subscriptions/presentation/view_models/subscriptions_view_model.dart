@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:renewly/core/services/clock.dart';
+import 'package:renewly/core/services/locale_currency.dart';
 import 'package:renewly/core/utils/due_date.dart';
 import 'package:renewly/features/subscriptions/data/drift_subscription_repository.dart';
 import 'package:renewly/features/subscriptions/domain/subscription.dart';
@@ -22,7 +23,8 @@ abstract class SubscriptionsState with _$SubscriptionsState {
     /// Cancelled subscriptions, A to Z.
     required List<SubscriptionListItem> archived,
 
-    /// What the active, paid subscriptions cost, one entry per currency.
+    /// What the active, paid subscriptions cost, one entry per currency, the main one first
+    /// (the default currency, else the one with the most subscriptions).
     required List<CurrencyTotal> totals,
 
     /// True when an active subscription is in a free trial, which [totals] leave out.
@@ -41,13 +43,15 @@ abstract class SubscriptionsState with _$SubscriptionsState {
 class SubscriptionsViewModel extends _$SubscriptionsViewModel {
   SubscriptionSort _sort = SubscriptionSort.nextRenewal;
   List<Subscription> _latest = const [];
+  String? _main;
 
   @override
   Stream<SubscriptionsState> build() {
     final today = ref.watch(todayProvider);
+    _main = ref.watch(defaultCurrencyProvider);
     return ref.watch(subscriptionRepositoryProvider).watchAll().map((all) {
       _latest = all;
-      return _stateOf(all, today, _sort);
+      return _stateOf(all, today, _sort, _main);
     });
   }
 
@@ -55,13 +59,16 @@ class SubscriptionsViewModel extends _$SubscriptionsViewModel {
   void setSort(SubscriptionSort sort) {
     if (sort == _sort) return;
     _sort = sort;
-    if (state.hasValue) state = AsyncData(_stateOf(_latest, ref.read(todayProvider), sort));
+    if (state.hasValue) {
+      state = AsyncData(_stateOf(_latest, ref.read(todayProvider), sort, _main));
+    }
   }
 
   static SubscriptionsState _stateOf(
     List<Subscription> all,
     DateTime today,
     SubscriptionSort sort,
+    String? main,
   ) {
     SubscriptionListItem itemOf(Subscription s) {
       final dueOn = SubscriptionOverview.dueOn(s);
@@ -73,7 +80,7 @@ class SubscriptionsViewModel extends _$SubscriptionsViewModel {
     return SubscriptionsState(
       active: SubscriptionOverview.sorted(active, sort).map(itemOf).toList(),
       archived: SubscriptionOverview.sorted(archived, SubscriptionSort.name).map(itemOf).toList(),
-      totals: SubscriptionOverview.totals(active),
+      totals: SubscriptionOverview.totals(active, main: main),
       hasTrials: active.any((s) => s.isTrial),
       sort: sort,
     );

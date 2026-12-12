@@ -66,8 +66,74 @@ String formatAmountMinor(int amountMinor, String currency) {
   return '$major.$minor';
 }
 
-/// Formats minor units for display, with the currency code and thousands separators:
-/// `180000, 'INR'` → `INR 1,800.00`. Input fields use [formatAmountMinor] instead.
+// Each currency's own symbol, as people see it on prices: `$` for every dollar, `د.ك` for
+// the Kuwaiti dinar. The ISO code still tells same-symbol currencies apart where it matters
+// (pickers, Spend by currency, exports).
+const _symbols = {
+  'USD': r'$',
+  'CAD': r'$',
+  'AUD': r'$',
+  'NZD': r'$',
+  'SGD': r'$',
+  'HKD': r'$',
+  'MXN': r'$',
+  'BRL': r'R$',
+  'EUR': '€',
+  'GBP': '£',
+  'JPY': '¥',
+  'CNY': '¥',
+  'INR': '₹',
+  'PKR': '₨',
+  'LKR': '₨',
+  'NPR': '₨',
+  'BDT': '৳',
+  'PHP': '₱',
+  'KRW': '₩',
+  'NGN': '₦',
+  'TRY': '₺',
+  'ILS': '₪',
+  'VND': '₫',
+  'THB': '฿',
+  'UAH': '₴',
+  'RUB': '₽',
+  'ZAR': 'R',
+  'CHF': 'CHF',
+  'AED': 'د.إ',
+  'SAR': 'ر.س',
+  'QAR': 'ر.ق',
+  'KWD': 'د.ك',
+  'BHD': 'د.ب',
+  'OMR': 'ر.ع.',
+  'JOD': 'د.ا',
+  'IQD': 'ع.د',
+  'EGP': 'ج.م',
+};
+
+// Arabic letters: a symbol written in them is kept apart from the digits around it.
+final _rtl = RegExp('[\u0600-\u06FF]');
+final _letter = RegExp(r'\p{L}', unicode: true);
+
+/// The symbol shown before amounts in [currency]: `₹` for INR, `د.ك` for KWD. Currencies
+/// without a well-known symbol show their code.
+String currencySymbol(String currency) {
+  final code = currency.toUpperCase();
+  return _symbols[code] ?? code;
+}
+
+/// [currency] for a picker: its symbol, then its code (`₹ INR`, `د.ك KWD`), or the code
+/// alone when it has no other symbol (`CHF`).
+String currencyLabel(String currency) {
+  final code = currency.toUpperCase();
+  final symbol = currencySymbol(code);
+  if (symbol == code) return code;
+  return _rtl.hasMatch(symbol) ? '\u2068$symbol\u2069 $code' : '$symbol $code';
+}
+
+/// Formats minor units for display, with the currency's symbol and thousands separators:
+/// `180000, 'INR'` → `₹1,800.00`, `1234567, 'KWD'` → `د.ك 1,234.567`. A symbol made of
+/// letters gets a space; one in Arabic script is wrapped in Unicode isolates (FSI…PDI) so it
+/// stays before the amount in left-to-right text. Input fields use [formatAmountMinor], and
+/// exports the plain amount with the ISO code.
 String formatMoney(int amountMinor, String currency) {
   final sign = amountMinor < 0 ? '-' : '';
   final plain = formatAmountMinor(amountMinor.abs(), currency);
@@ -79,7 +145,10 @@ String formatMoney(int amountMinor, String currency) {
     if (i > 0 && (whole.length - i) % 3 == 0) grouped.write(',');
     grouped.write(whole[i]);
   }
-  return '$currency $sign$grouped$fraction';
+  var symbol = currencySymbol(currency);
+  final gap = _letter.hasMatch(symbol) ? ' ' : '';
+  if (_rtl.hasMatch(symbol)) symbol = '\u2068$symbol\u2069';
+  return '$sign$symbol$gap$grouped$fraction';
 }
 
 int _pow10(int exponent) {

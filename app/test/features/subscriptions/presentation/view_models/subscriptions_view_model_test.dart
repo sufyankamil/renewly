@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:renewly/core/services/clock.dart';
+import 'package:renewly/core/services/locale_currency.dart';
 import 'package:renewly/features/subscriptions/data/drift_subscription_repository.dart';
 import 'package:renewly/features/subscriptions/domain/subscription.dart';
 import 'package:renewly/features/subscriptions/domain/subscription_overview.dart';
@@ -10,6 +11,7 @@ import 'package:renewly/features/subscriptions/domain/subscription_repository.da
 import 'package:renewly/features/subscriptions/presentation/view_models/subscriptions_view_model.dart';
 
 import '../../../../helpers/due_items.dart';
+
 import '../../domain/subscription_overview_test.dart' show sub;
 
 class _FakeRepository implements SubscriptionRepository {
@@ -32,6 +34,7 @@ void main() {
       overrides: [
         subscriptionRepositoryProvider.overrideWithValue(repository),
         todayProvider.overrideWithValue(testToday), // 6 Dec 2026
+        defaultCurrencyProvider.overrideWithValue('AED'),
       ],
     )..listen(subscriptionsViewModelProvider, (_, _) {});
   });

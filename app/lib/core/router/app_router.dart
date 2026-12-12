@@ -4,6 +4,9 @@ import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/core/services/document_scanner.dart';
 import 'package:renewly/features/auth/domain/auth_repository.dart';
 import 'package:renewly/features/auth/presentation/views/auth_view.dart';
+import 'package:renewly/features/family/presentation/views/family_invite_view.dart';
+import 'package:renewly/features/family/presentation/views/family_join_view.dart';
+import 'package:renewly/features/family/presentation/views/family_view.dart';
 import 'package:renewly/features/home/presentation/views/home_view.dart';
 import 'package:renewly/features/items/presentation/views/item_detail_view.dart';
 import 'package:renewly/features/items/presentation/views/item_edit_view.dart';
@@ -148,7 +151,29 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(path: AppRoutes.settings, builder: (context, state) => const SettingsView()),
+              GoRoute(
+                path: AppRoutes.settings,
+                builder: (context, state) => const SettingsView(),
+                routes: [
+                  GoRoute(
+                    path: 'family',
+                    parentNavigatorKey: rootKey,
+                    builder: (context, state) => const FamilyView(),
+                    routes: [
+                      GoRoute(
+                        path: 'invite',
+                        parentNavigatorKey: rootKey,
+                        builder: (context, state) => const FamilyInviteView(),
+                      ),
+                      GoRoute(
+                        path: 'join',
+                        parentNavigatorKey: rootKey,
+                        builder: (context, state) => const FamilyJoinView(),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ],
           ),
         ],
