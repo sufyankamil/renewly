@@ -101,7 +101,8 @@ app/lib/
 - Document images and OCR text stay on the device. Only item details sync. Cloud image storage, if ever added, must be end-to-end encrypted and opt-in.
 - **No secrets in the repo or in the app binary.** The AI provider key lives only in a Supabase Edge Function secret. The app ships with the Supabase URL and publishable (anon) key via `--dart-define-from-file`. That file is git-ignored, with a committed `*.example`.
 - **Every Supabase table has Row Level Security enabled** with policies scoped to `auth.uid()`. A table without RLS fails review.
-- Schema changes go only through migrations in `supabase/migrations/`, never by editing the dashboard by hand. Use `renewly-dev` for development and `renewly-prod` for production, and never point local builds at prod.
+- Schema changes go only through migrations in `supabase/migrations/`, never by editing the dashboard by hand.
+- There is one Supabase project, `renewly`, for local builds and production alike ([ADR 0002](docs/decisions/0002-single-supabase-project.md)). Local builds therefore work on real user data: test with your own account, try migrations on the local stack (`supabase start`, `supabase db reset`) before pushing them, and never run destructive SQL against the hosted project by hand.
 - Don't log personal data (titles, notes, OCR text) in analytics, crash reports or `debugPrint`.
 
 ## 7. Coding standards (Flutter)
