@@ -110,6 +110,7 @@
     <a href="#s-search">Search</a>
     <a href="#s-settings">Settings</a>
     <a href="#s-family">Family</a>
+    <a href="#s-lock">Lock</a>
     <a href="#s-auth">Sign up</a>
   </nav>
 </header>
@@ -545,10 +546,34 @@
           <li>Also (below the fold): Reminder time (default 9:00 AM), Currency, Export data, Delete account, About.</li>
           <li>Reminders (#73): Documents ("Before documents expire") and Subscriptions ("Before renewals and trial ends") are switches, both on to start. Turning one off cancels that kind of reminder; the choice syncs.</li>
           <li>Family sharing (#78): Privacy &amp; plan → Family sharing opens <code>s-family</code>; its subtitle names the family ("The Kamil family · 3 members") or says "Share with up to 5 people". Reminders gains a switch, Shared by family, on to start.</li>
+          <li>App lock (#76): a switch, "Ask for Face ID, fingerprint or your passcode to open Renewly". Turning it on or off shows the system prompt first. Without biometrics or a passcode set up, it says "Set up Face ID, a fingerprint or a passcode on this phone first." Kept on this device only. Locks show <code>s-lock</code>.</li>
           <li>Export data (#74): "Documents and subscriptions as spreadsheets (CSV)". Tapping it opens the share sheet with <code>renewly-export-YYYY-MM-DD.zip</code> (<code>documents.csv</code> and <code>subscriptions.csv</code>). No scans or scan text. Works without an account.</li>
           <li>Built so far (#40): the last bottom tab, after Vault. The account row opens Create account (#50). Signed in, it shows the email and when sync last ran, with a Sync now button, and Log out sits under it (#53). Log out syncs once more, then asks; the text warns when some changes couldn't be backed up. A different account signing in replaces this device's data with its own (#55). Reminder time reschedules every reminder. A Notifications row (#46) under it says On or Off; when Off it asks once, or opens the system settings after a no. Default currency for new subscriptions follows the device's region until the user picks one ("Follow my region" goes back). About shows the app version and that documents stay on the device. Account, backup, document and subscription reminder defaults, export, app lock, family sharing and plan are shown disabled with "Coming soon".</li>
           <li>Backup (#65): signed out, the backup rows say "Sign in to back up to your own cloud." and are disabled. Signed in: the switch turns on a daily backup, and its subtitle says when the last backup finished ("Last backup at 08:12", "Last backup on 9 Dec") or "Backing up…" / "Restoring…". Below it, Back up now and Restore from backup. Restore asks first ("Your backup from {date} replaces the documents, subscriptions, settings and scans on this phone.") and says what came back. Problems get one line each: iCloud Drive off, Google permission declined, offline, no backup yet, a backup from a newer app.</li>
           <li>Plan limits are placeholders until pricing is decided.</li>
+        </ul></div>
+      </div>
+
+      <div class="screen">
+        <div class="label">Lock screen <code>s-lock</code></div>
+        <div class="phone" id="s-lock">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="body" style="align-items:center;text-align:center;background:var(--fill)">
+            <div class="sub">Renewly</div>
+            <div style="flex:3"></div>
+            <div style="width:96px;height:96px;border-radius:50%;border:12px solid var(--fill2);background:var(--paper);display:grid;place-items:center">🔒</div>
+            <div class="h">Renewly is locked</div>
+            <div class="sub">Your documents and subscriptions are protected.</div>
+            <div style="flex:4"></div>
+            <span class="btn" style="width:100%;background:var(--paper)" data-go="s-home">Unlock with Face ID</span>
+            <div class="sub">Your documents stay private on this phone.</div>
+          </div>
+        </div>
+        <div class="notes"><ul>
+          <li>App lock (#76): shown over the whole app on a cold start, and after 30 seconds or more away, while Settings → App lock is on. The system prompt opens by itself once; Unlock opens it again after a cancel.</li>
+          <li>Drawn on the app's teal gradient (as the Home summary card) with a white lock badge in soft rings and a white button. The button says how this phone unlocks: "Unlock with Face ID", "Unlock with fingerprint", or "Unlock with passcode" when no biometrics are set up.</li>
+          <li>Face ID, Touch ID or fingerprint, falling back to the device passcode. Nothing about it leaves the phone, and the setting doesn't sync.</li>
+          <li>Out of the foreground, the app shows the same gradient and lock badge with no text, so the app switcher never shows documents.</li>
         </ul></div>
       </div>
 

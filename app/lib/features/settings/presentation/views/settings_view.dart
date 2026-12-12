@@ -7,6 +7,7 @@ import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/core/services/backup_service.dart';
 import 'package:renewly/core/theme/app_colors.dart';
 import 'package:renewly/core/utils/money.dart';
+import 'package:renewly/features/app_lock/domain/app_lock_policy.dart';
 import 'package:renewly/features/backup/domain/backup_status.dart';
 import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/domain/app_settings.dart';
@@ -208,11 +209,21 @@ class _Settings extends ConsumerWidget {
         _Section(l10n.settingsSectionPrivacyPlan),
         _Group(
           children: [
-            ListTile(
-              leading: const _Badge(Icons.lock_outline, enabled: false),
+            SwitchListTile(
+              secondary: const _Badge(Icons.lock_outline),
               title: Text(l10n.settingsAppLock),
-              subtitle: Text(l10n.comingSoon),
-              enabled: false,
+              subtitle: Text(l10n.settingsAppLockHint),
+              value: state.appLock,
+              onChanged: (on) async {
+                final messenger = ScaffoldMessenger.of(context);
+                final change = await viewModel.setAppLock(
+                  on: on,
+                  reason: on ? l10n.appLockTurnOnReason : l10n.appLockTurnOffReason,
+                );
+                if (change == AppLockChange.unavailable) {
+                  messenger.showSnackBar(SnackBar(content: Text(l10n.settingsAppLockUnavailable)));
+                }
+              },
             ),
             ListTile(
               leading: const _Badge(Icons.family_restroom, enabled: false),

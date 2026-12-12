@@ -12,13 +12,14 @@ import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.util.concurrent.Executors
 
-class MainActivity : FlutterActivity() {
+// A FragmentActivity so local_auth can show the biometric prompt (App lock, #76).
+class MainActivity : FlutterFragmentActivity() {
     private val ocrExecutor = Executors.newSingleThreadExecutor()
 
     /** The Drive token request waiting for the consent screen to close. */

@@ -443,6 +443,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAppLock => 'App lock';
 
   @override
+  String get settingsAppLockHint => 'Ask for Face ID, fingerprint or your passcode to open Renewly';
+
+  @override
+  String get settingsAppLockUnavailable =>
+      'Set up Face ID, a fingerprint or a passcode on this phone first.';
+
+  @override
+  String get appLockTurnOnReason => 'Confirm it\'s you to turn on App lock';
+
+  @override
+  String get appLockTurnOffReason => 'Confirm it\'s you to turn off App lock';
+
+  @override
+  String get appLockUnlockReason => 'Unlock Renewly';
+
+  @override
+  String get appLockTitle => 'Renewly is locked';
+
+  @override
+  String get appLockMessage => 'Your documents and subscriptions are protected.';
+
+  @override
+  String get appLockUnlockFace => 'Unlock with Face ID';
+
+  @override
+  String get appLockUnlockFingerprint => 'Unlock with fingerprint';
+
+  @override
+  String get appLockUnlockPasscode => 'Unlock with passcode';
+
+  @override
+  String get appLockPrivacy => 'Your documents stay private on this phone.';
+
+  @override
   String get settingsFamily => 'Family sharing';
 
   @override

@@ -38,6 +38,7 @@ Renewly reminds you before anything expires or renews (documents, warranties, su
 | 15 | Family | `s-family` | Members, invite, leave (ADR 0004: only chosen items are shared) |
 | 16 | Invite | `s-family-invite` | One-use code to share |
 | 17 | Join a family | `s-family-join` | Enter a code; says only chosen items are shared |
+| 18 | Lock screen | `s-lock` | App lock: Face ID, fingerprint or passcode |
 
 Bottom navigation: **Home · Vault · Subs · Settings**. Search is opened from the Home and Vault headers. The **+** button is on Home and Vault.
 
