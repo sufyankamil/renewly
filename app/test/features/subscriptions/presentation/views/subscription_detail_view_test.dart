@@ -58,7 +58,7 @@ void main() {
 
   Future<void> openNetflix(WidgetTester tester) async {
     await pumpWith(tester, [netflix]);
-    await tester.tap(find.text('Netflix'));
+    await tester.tap(find.text('Netflix').last);
     await settleDatabase(tester);
   }
 

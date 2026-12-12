@@ -83,9 +83,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String homeSummaryNext(String title) {
-    return 'Next: $title';
-  }
+  String get homeSummaryNextUp => 'Next up';
 
   @override
   String get homeFilterAll => 'All';

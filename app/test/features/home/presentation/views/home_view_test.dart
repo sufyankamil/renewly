@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/database/app_database.dart';
 import 'package:renewly/core/services/clock.dart';
@@ -60,7 +61,7 @@ void main() {
     expect(find.text('This month'), findsNothing);
     expect(find.text('Later'), findsOneWidget);
     expect(find.text('2 days ago'), findsOneWidget);
-    expect(find.text('In 3 days'), findsOneWidget);
+    expect(find.text('In 3 days'), findsNWidgets(2)); // banner and list
     expect(find.text('Nothing to renew yet'), findsNothing);
   });
 
@@ -73,9 +74,63 @@ void main() {
 
     expect(find.text('Good morning'), findsOneWidget);
     expect(find.text('2 things need attention'), findsOneWidget);
-    expect(find.text('Next: Netflix'), findsOneWidget);
-    expect(find.text('1 overdue'), findsOneWidget);
-    expect(find.text('3 tracked'), findsOneWidget);
+    expect(find.text('Next up'), findsOneWidget);
+    expect(find.text('1 overdue · 3 tracked'), findsOneWidget);
+  });
+
+  testWidgets('Next up opens the next item (#82)', (tester) async {
+    await pumpHome(tester, [
+      dueItem('Netflix', inDays: 3, kind: DueItemKind.subscription),
+      dueItem('Passport', inDays: 142),
+    ]);
+
+    final nextUp = find.ancestor(of: find.text('Next up'), matching: find.byType(InkWell));
+    expect(find.descendant(of: nextUp, matching: find.text('Netflix')), findsOneWidget);
+    expect(find.descendant(of: nextUp, matching: find.text('In 3 days')), findsOneWidget);
+    expect(tester.getSize(nextUp).height, greaterThanOrEqualTo(48));
+    expect(find.text('2 tracked'), findsOneWidget, reason: 'no overdue count when none');
+  });
+
+  testWidgets('tapping Next up opens that item (#82)', (tester) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const HomeView()),
+        GoRoute(
+          path: '/subscriptions/:id',
+          builder: (_, state) => Text('Opened ${state.pathParameters['id']}'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          dueItemRepositoryProvider.overrideWithValue(
+            FakeDueItemRepository([dueItem('Netflix', inDays: 3, kind: DueItemKind.subscription)]),
+          ),
+          todayProvider.overrideWithValue(testToday),
+          clockProvider.overrideWithValue(() => DateTime(2026, 12, 9, 8)),
+          notificationPermissionProvider.overrideWithValue(FakeNotificationPermission()),
+        ],
+        child: MaterialApp.router(
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Next up'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Opened Netflix'), findsOneWidget);
+  });
+
+  testWidgets('all caught up with nothing coming has no Next up row (#82)', (tester) async {
+    await pumpHome(tester, [dueItem('Old visa', inDays: -40)]);
+
+    expect(find.text('Next up'), findsNothing);
   });
 
   testWidgets('all caught up when nothing is due soon', (tester) async {
@@ -133,8 +188,8 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pumpAndSettle();
 
-    expect(find.text('Netflix'), findsOneWidget);
-    expect(find.text('In 3 days'), findsOneWidget);
+    expect(find.text('Netflix'), findsNWidgets(2));
+    expect(find.text('In 3 days'), findsNWidgets(2));
   });
 
   testWidgets('says reminders are off when notifications were denied, and Turn on opens '

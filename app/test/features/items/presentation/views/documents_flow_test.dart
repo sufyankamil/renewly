@@ -108,7 +108,7 @@ void main() {
   testWidgets('a document on Home opens its details', (tester) async {
     await pumpWith(tester, items: [passport]);
 
-    await tester.tap(find.text('Passport'));
+    await tester.tap(find.text('Passport').last);
     await settleDatabase(tester);
 
     expect(find.byType(ItemDetailView), findsOneWidget);
@@ -157,7 +157,7 @@ void main() {
 
   testWidgets('delete asks first, then removes the document', (tester) async {
     final db = await pumpWith(tester, items: [passport]);
-    await tester.tap(find.text('Passport'));
+    await tester.tap(find.text('Passport').last);
     await settleDatabase(tester);
 
     await tester.tap(find.text('Delete'));
@@ -325,7 +325,7 @@ void main() {
 
     testWidgets('a document without a scan shows its category icon', (tester) async {
       await pumpWith(tester, items: [passport]);
-      await tester.tap(find.text('Passport'));
+      await tester.tap(find.text('Passport').last);
       await settleDatabase(tester);
 
       expect(find.bySemanticsLabel(RegExp('Document image')), findsNothing);

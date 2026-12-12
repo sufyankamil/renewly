@@ -67,14 +67,9 @@
       }
     }
   },
-  "homeSummaryNext": "Next: {title}",
-  "@homeSummaryNext": {
-    "description": "Summary card line naming the next upcoming item.",
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
+  "homeSummaryNextUp": "Next up",
+  "@homeSummaryNextUp": {
+    "description": "Label above the next upcoming item in the Home summary card; the row opens it."
   },
   "homeFilterAll": "All",
   "homeFilterDocuments": "Documents",
