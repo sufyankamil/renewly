@@ -428,13 +428,25 @@
   "@appLockTitle": {
     "description": "Heading on the lock screen shown while App lock is on."
   },
-  "appLockMessage": "Unlock with Face ID, your fingerprint or your passcode.",
+  "appLockMessage": "Your documents and subscriptions are protected.",
   "@appLockMessage": {
     "description": "Line under the lock screen heading."
   },
-  "appLockUnlock": "Unlock",
-  "@appLockUnlock": {
-    "description": "Button on the lock screen that shows the system prompt."
+  "appLockUnlockFace": "Unlock with Face ID",
+  "@appLockUnlockFace": {
+    "description": "Lock screen button on a phone with Face ID; shows the system prompt."
+  },
+  "appLockUnlockFingerprint": "Unlock with fingerprint",
+  "@appLockUnlockFingerprint": {
+    "description": "Lock screen button on a phone with a fingerprint reader; shows the system prompt."
+  },
+  "appLockUnlockPasscode": "Unlock with passcode",
+  "@appLockUnlockPasscode": {
+    "description": "Lock screen button on a phone without biometrics; shows the passcode prompt."
+  },
+  "appLockPrivacy": "Your documents stay private on this phone.",
+  "@appLockPrivacy": {
+    "description": "Small line at the bottom of the lock screen."
   },
   "settingsFamily": "Family sharing",
   "settingsPlan": "Plan",

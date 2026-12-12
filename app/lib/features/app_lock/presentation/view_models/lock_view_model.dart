@@ -1,3 +1,4 @@
+import 'package:renewly/core/services/device_auth.dart';
 import 'package:renewly/features/app_lock/data/app_lock_controller.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -13,3 +14,7 @@ class LockViewModel extends _$LockViewModel {
   /// Shows the system prompt with [reason]. False if it didn't pass.
   Future<bool> unlock(String reason) => ref.read(appLockControllerProvider.notifier).unlock(reason);
 }
+
+/// Face, fingerprint or passcode, so the lock screen names the one this phone uses.
+@riverpod
+Future<UnlockMethod> unlockMethod(Ref ref) => ref.watch(deviceAuthProvider).method();

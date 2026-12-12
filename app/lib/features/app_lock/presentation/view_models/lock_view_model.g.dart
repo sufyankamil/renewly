@@ -68,3 +68,41 @@ abstract class _$LockViewModel extends $Notifier<AppLockState> {
     return element.handleCreate(ref, build);
   }
 }
+
+/// Face, fingerprint or passcode, so the lock screen names the one this phone uses.
+
+@ProviderFor(unlockMethod)
+final unlockMethodProvider = UnlockMethodProvider._();
+
+/// Face, fingerprint or passcode, so the lock screen names the one this phone uses.
+
+final class UnlockMethodProvider
+    extends $FunctionalProvider<AsyncValue<UnlockMethod>, UnlockMethod, FutureOr<UnlockMethod>>
+    with $FutureModifier<UnlockMethod>, $FutureProvider<UnlockMethod> {
+  /// Face, fingerprint or passcode, so the lock screen names the one this phone uses.
+  UnlockMethodProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'unlockMethodProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$unlockMethodHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<UnlockMethod> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<UnlockMethod> create(Ref ref) {
+    return unlockMethod(ref);
+  }
+}
+
+String _$unlockMethodHash() => r'51f1e0c197229959535c1ac8dba3af5da2511ed6';

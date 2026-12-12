@@ -462,10 +462,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLockTitle => 'Renewly is locked';
 
   @override
-  String get appLockMessage => 'Unlock with Face ID, your fingerprint or your passcode.';
+  String get appLockMessage => 'Your documents and subscriptions are protected.';
 
   @override
-  String get appLockUnlock => 'Unlock';
+  String get appLockUnlockFace => 'Unlock with Face ID';
+
+  @override
+  String get appLockUnlockFingerprint => 'Unlock with fingerprint';
+
+  @override
+  String get appLockUnlockPasscode => 'Unlock with passcode';
+
+  @override
+  String get appLockPrivacy => 'Your documents stay private on this phone.';
 
   @override
   String get settingsFamily => 'Family sharing';

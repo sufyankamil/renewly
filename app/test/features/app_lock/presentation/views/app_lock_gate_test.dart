@@ -62,13 +62,15 @@ void main() {
 
     expect(find.text('Renewly is locked'), findsOneWidget);
     expect(find.text('Passport').hitTestable(), findsNothing);
-    expect(
-      tester.getSize(find.widgetWithText(FilledButton, 'Unlock')).height,
-      greaterThanOrEqualTo(48),
+    expect(find.text('Your documents and subscriptions are protected.'), findsOneWidget);
+    final button = find.ancestor(
+      of: find.text('Unlock with Face ID'),
+      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
     );
+    expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
 
     auth.passes = true;
-    await tester.tap(find.text('Unlock'));
+    await tester.tap(find.text('Unlock with Face ID'));
     await tester.pumpAndSettle();
 
     expect(auth.prompts, 2);
@@ -81,11 +83,27 @@ void main() {
     container.read(appLockControllerProvider.notifier).obscured();
     await tester.pump();
 
-    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+    expect(find.byIcon(Icons.lock_rounded), findsOneWidget);
     expect(find.byType(LockView), findsNothing);
 
     container.read(appLockControllerProvider.notifier).returned();
     await tester.pump();
-    expect(find.byIcon(Icons.lock_outline), findsNothing);
+    expect(find.byIcon(Icons.lock_rounded), findsNothing);
+  });
+
+  testWidgets('the button names how this phone unlocks', (tester) async {
+    auth
+      ..passes = false
+      ..unlockMethod = UnlockMethod.fingerprint;
+    await pumpGate(tester);
+    expect(find.text('Unlock with fingerprint'), findsOneWidget);
+  });
+
+  testWidgets('without biometrics it offers the passcode', (tester) async {
+    auth
+      ..passes = false
+      ..unlockMethod = UnlockMethod.passcode;
+    await pumpGate(tester);
+    expect(find.text('Unlock with passcode'), findsOneWidget);
   });
 }

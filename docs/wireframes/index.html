@@ -558,19 +558,22 @@
         <div class="label">Lock screen <code>s-lock</code></div>
         <div class="phone" id="s-lock">
           <div class="status"><span>9:41</span><span>●●●</span></div>
-          <div class="body" style="align-items:center;text-align:center">
-            <div style="flex:1"></div>
-            <div class="thumb" style="width:72px;height:72px;border-radius:18px"></div>
+          <div class="body" style="align-items:center;text-align:center;background:var(--fill)">
+            <div class="sub">Renewly</div>
+            <div style="flex:3"></div>
+            <div style="width:96px;height:96px;border-radius:50%;border:12px solid var(--fill2);background:var(--paper);display:grid;place-items:center">🔒</div>
             <div class="h">Renewly is locked</div>
-            <div class="sub">Unlock with Face ID, your fingerprint or your passcode.</div>
-            <div style="flex:1"></div>
-            <span class="btn primary" style="width:100%" data-go="s-home">Unlock</span>
+            <div class="sub">Your documents and subscriptions are protected.</div>
+            <div style="flex:4"></div>
+            <span class="btn" style="width:100%;background:var(--paper)" data-go="s-home">Unlock with Face ID</span>
+            <div class="sub">Your documents stay private on this phone.</div>
           </div>
         </div>
         <div class="notes"><ul>
           <li>App lock (#76): shown over the whole app on a cold start, and after 30 seconds or more away, while Settings → App lock is on. The system prompt opens by itself once; Unlock opens it again after a cancel.</li>
+          <li>Drawn on the app's teal gradient (as the Home summary card) with a white lock badge in soft rings and a white button. The button says how this phone unlocks: "Unlock with Face ID", "Unlock with fingerprint", or "Unlock with passcode" when no biometrics are set up.</li>
           <li>Face ID, Touch ID or fingerprint, falling back to the device passcode. Nothing about it leaves the phone, and the setting doesn't sync.</li>
-          <li>Out of the foreground, the app shows a plain cover with a lock, so the app switcher never shows documents.</li>
+          <li>Out of the foreground, the app shows the same gradient and lock badge with no text, so the app switcher never shows documents.</li>
         </ul></div>
       </div>
 

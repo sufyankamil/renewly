@@ -14,8 +14,13 @@ class FakeDeviceAuth implements DeviceAuth {
   /// Runs while the prompt is up, before it answers (for example, the app being hidden).
   void Function()? whilePrompting;
 
+  UnlockMethod unlockMethod = UnlockMethod.face;
+
   @override
   Future<bool> isAvailable() async => available;
+
+  @override
+  Future<UnlockMethod> method() async => unlockMethod;
 
   @override
   Future<bool> authenticate(String reason) async {

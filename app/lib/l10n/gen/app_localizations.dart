@@ -857,14 +857,32 @@ abstract class AppLocalizations {
   /// Line under the lock screen heading.
   ///
   /// In en, this message translates to:
-  /// **'Unlock with Face ID, your fingerprint or your passcode.'**
+  /// **'Your documents and subscriptions are protected.'**
   String get appLockMessage;
 
-  /// Button on the lock screen that shows the system prompt.
+  /// Lock screen button on a phone with Face ID; shows the system prompt.
   ///
   /// In en, this message translates to:
-  /// **'Unlock'**
-  String get appLockUnlock;
+  /// **'Unlock with Face ID'**
+  String get appLockUnlockFace;
+
+  /// Lock screen button on a phone with a fingerprint reader; shows the system prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with fingerprint'**
+  String get appLockUnlockFingerprint;
+
+  /// Lock screen button on a phone without biometrics; shows the passcode prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with passcode'**
+  String get appLockUnlockPasscode;
+
+  /// Small line at the bottom of the lock screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your documents stay private on this phone.'**
+  String get appLockPrivacy;
 
   /// No description provided for @settingsFamily.
   ///
