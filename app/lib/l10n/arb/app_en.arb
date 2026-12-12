@@ -394,6 +394,14 @@
   "settingsBackupICloud": "Back up to iCloud Drive",
   "settingsBackupGoogleDrive": "Back up to Google Drive",
   "settingsExport": "Export data",
+  "settingsExportHint": "Documents and subscriptions as spreadsheets (CSV)",
+  "@settingsExportHint": {
+    "description": "Subtitle of the Export data row in Settings; it shares a zip of CSV files. Scans are not included."
+  },
+  "settingsExportFailed": "Couldn't export your data. Try again.",
+  "@settingsExportFailed": {
+    "description": "Snackbar when Export data in Settings fails."
+  },
   "settingsSectionPrivacyPlan": "Privacy & plan",
   "settingsAppLock": "App lock",
   "settingsFamily": "Family sharing",

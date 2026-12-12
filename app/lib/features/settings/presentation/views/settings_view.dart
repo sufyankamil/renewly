@@ -204,17 +204,7 @@ class _Settings extends ConsumerWidget {
           ],
         ),
         _Section(l10n.settingsSectionBackup),
-        _Group(
-          children: [
-            ..._BackupRows.build(context, state, viewModel),
-            ListTile(
-              leading: const _Badge(Icons.file_download_outlined, enabled: false),
-              title: Text(l10n.settingsExport),
-              subtitle: Text(l10n.comingSoon),
-              enabled: false,
-            ),
-          ],
-        ),
+        _Group(children: [..._BackupRows.build(context, state, viewModel), const _ExportRow()]),
         _Section(l10n.settingsSectionPrivacyPlan),
         _Group(
           children: [
@@ -514,4 +504,42 @@ abstract final class _BackupRows {
         BackupProblem.tooNew => l10n.backupTooNew,
         BackupProblem.failed || null => l10n.backupFailed,
       };
+}
+
+/// Export (issue #74): a zip of CSV files through the share sheet.
+class _ExportRow extends ConsumerStatefulWidget {
+  const new();
+
+  @override
+  ConsumerState<_ExportRow> createState() => _ExportRowState();
+}
+
+class _ExportRowState extends ConsumerState<_ExportRow> {
+  bool _working = false;
+
+  Future<void> _export() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final box = context.findRenderObject() as RenderBox?;
+    final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+    setState(() => _working = true);
+    final ok = await ref.read(settingsViewModelProvider.notifier).exportData(origin: origin);
+    if (!mounted) return;
+    setState(() => _working = false);
+    if (!ok) messenger.showSnackBar(SnackBar(content: Text(l10n.settingsExportFailed)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ListTile(
+      leading: const _Badge(Icons.file_download_outlined),
+      title: Text(l10n.settingsExport),
+      subtitle: Text(l10n.settingsExportHint),
+      trailing: _working
+          ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+          : const Icon(Icons.ios_share),
+      onTap: _working ? null : () => unawaited(_export()),
+    );
+  }
 }

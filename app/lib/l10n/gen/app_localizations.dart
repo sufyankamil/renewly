@@ -794,6 +794,18 @@ abstract class AppLocalizations {
   /// **'Export data'**
   String get settingsExport;
 
+  /// Subtitle of the Export data row in Settings; it shares a zip of CSV files. Scans are not included.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents and subscriptions as spreadsheets (CSV)'**
+  String get settingsExportHint;
+
+  /// Snackbar when Export data in Settings fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export your data. Try again.'**
+  String get settingsExportFailed;
+
   /// No description provided for @settingsSectionPrivacyPlan.
   ///
   /// In en, this message translates to:

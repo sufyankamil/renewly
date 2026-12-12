@@ -10,6 +10,9 @@ abstract interface class ItemRepository {
   /// The ids of every saved document, whatever its status. Deleted ones are left out.
   Future<Set<String>> savedIds();
 
+  /// Every document that isn't deleted, whatever its status (for Export, issue #74).
+  Future<List<Item>> all();
+
   /// Inserts or updates. Throws [InvalidItemException] if the rules aren't met.
   Future<void> save(Item item);
 

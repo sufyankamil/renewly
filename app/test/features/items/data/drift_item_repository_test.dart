@@ -84,4 +84,13 @@ void main() {
       throwsA(isA<InvalidItemException>()),
     );
   });
+
+  test('all lists every document that is not deleted, whatever its status (#74)', () async {
+    await repository.save(const Item(id: 'a', title: 'Active'));
+    await repository.save(const Item(id: 'r', title: 'Renewed', status: ItemStatus.renewed));
+    await repository.save(const Item(id: 'd', title: 'Deleted'));
+    await repository.delete('d');
+
+    expect((await repository.all()).map((i) => i.id), unorderedEquals(['a', 'r']));
+  });
 }

@@ -7,11 +7,13 @@ import 'package:renewly/core/database/app_database.dart';
 import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/core/services/app_info.dart';
 import 'package:renewly/core/services/backup_service.dart';
+import 'package:renewly/core/services/file_sharer.dart';
 import 'package:renewly/core/services/locale_currency.dart';
 import 'package:renewly/features/auth/data/unavailable_auth_repository.dart';
 import 'package:renewly/features/auth/domain/auth_repository.dart';
 import 'package:renewly/features/auth/presentation/views/auth_view.dart';
 import 'package:renewly/features/backup/data/backup_controller.dart';
+import 'package:renewly/features/export/data/data_exporter.dart';
 import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/data/drift_settings_repository.dart';
 import 'package:renewly/features/settings/domain/app_settings.dart';
@@ -56,12 +58,56 @@ void main() {
   testWidgets('rows that are not built yet are disabled and say so', (tester) async {
     await pumpSettings(tester);
 
-    for (final title in ['Export data']) {
+    for (final title in ['App lock']) {
       await tester.scrollUntilVisible(find.text(title), 100);
       final tile = tester.widget<ListTile>(find.widgetWithText(ListTile, title));
       expect(tile.enabled, isFalse, reason: title);
     }
     expect(find.textContaining('Coming soon'), findsWidgets);
+  });
+
+  group('export (#74)', () {
+    late _FakeSharer sharer;
+
+    setUp(() => sharer = _FakeSharer());
+
+    Future<void> pumpExport(WidgetTester tester, {bool failing = false}) async {
+      await pumpRouterApp(
+        tester,
+        location: AppRoutes.settings,
+        overrides: [
+          deviceCurrencyProvider.overrideWithValue('AED'),
+          appVersionProvider.overrideWithValue(const AsyncData('1.0.0 (1)')),
+          fileSharerProvider.overrideWithValue(sharer),
+          dataExporterProvider.overrideWithValue(_FakeExporter(failing: failing)),
+        ],
+      );
+      await tester.scrollUntilVisible(find.text('Export data'), 100);
+      await tester.ensureVisible(find.text('Export data'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Export data shares a zip of the CSV files', (tester) async {
+      await pumpExport(tester);
+
+      expect(find.text('Documents and subscriptions as spreadsheets (CSV)'), findsOneWidget);
+      await tester.tap(find.text('Export data'));
+      await tester.pumpAndSettle();
+
+      expect(sharer.shared.single.$1.path, 'renewly-export.zip');
+      expect(sharer.shared.single.$2, 'application/zip');
+      expect(find.textContaining("Couldn't export"), findsNothing);
+    });
+
+    testWidgets('says so when the export fails', (tester) async {
+      await pumpExport(tester, failing: true);
+
+      await tester.tap(find.text('Export data'));
+      await tester.pumpAndSettle();
+
+      expect(find.text("Couldn't export your data. Try again."), findsOneWidget);
+      expect(sharer.shared, isEmpty);
+    });
   });
 
   testWidgets('the account row opens Create account', (tester) async {
@@ -346,4 +392,24 @@ class _FakeAuthRepository extends UnavailableAuthRepository {
 
   @override
   Future<void> logOut() async => loggedOut = true;
+}
+
+class _FakeSharer implements FileSharer {
+  final shared = <(File, String)>[];
+
+  @override
+  Future<void> share(File file, {required String mimeType, Rect? origin}) async =>
+      shared.add((file, mimeType));
+}
+
+class _FakeExporter extends Fake implements DataExporter {
+  new({required this.failing});
+
+  final bool failing;
+
+  @override
+  Future<File> export({required DateTime today}) async {
+    if (failing) throw const FileSystemException('disk full');
+    return File('renewly-export.zip');
+  }
 }

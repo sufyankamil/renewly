@@ -40,6 +40,12 @@ class DriftItemRepository implements ItemRepository {
   }
 
   @override
+  Future<List<Item>> all() async {
+    final query = _db.select(_db.items)..where((i) => i.deletedAt.isNull());
+    return (await query.get()).map(_toDomain).toList();
+  }
+
+  @override
   Future<void> save(Item item) async {
     final problems = ItemRules.validate(item);
     if (problems.isNotEmpty) throw InvalidItemException(problems);

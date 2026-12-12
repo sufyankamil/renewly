@@ -1,12 +1,17 @@
+import 'dart:ui' show Rect;
+
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:renewly/core/services/app_info.dart';
 import 'package:renewly/core/services/backup_service.dart';
+import 'package:renewly/core/services/clock.dart';
+import 'package:renewly/core/services/file_sharer.dart';
 import 'package:renewly/core/services/locale_currency.dart';
 import 'package:renewly/features/auth/data/unavailable_auth_repository.dart';
 import 'package:renewly/features/auth/domain/auth_repository.dart';
 import 'package:renewly/features/backup/data/backup_controller.dart';
 import 'package:renewly/features/backup/domain/backup_manifest.dart';
 import 'package:renewly/features/backup/domain/backup_status.dart';
+import 'package:renewly/features/export/data/data_exporter.dart';
 import 'package:renewly/features/reminders/data/notification_access.dart';
 import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/data/drift_settings_repository.dart';
@@ -152,6 +157,13 @@ class SettingsViewModel extends _$SettingsViewModel {
   /// Turns the daily backup on or off.
   Future<void> setAutoBackup({required bool on}) =>
       ref.read(backupControllerProvider.notifier).setAutoBackup(on: on);
+
+  /// Writes documents and subscriptions to a zip of CSV files and opens the share sheet
+  /// (issue #74). [origin] is where the sheet points from on iPad. Returns false if it failed.
+  Future<bool> exportData({Rect? origin}) => _guard(() async {
+    final file = await ref.read(dataExporterProvider).export(today: ref.read(todayProvider));
+    await ref.read(fileSharerProvider).share(file, mimeType: 'application/zip', origin: origin);
+  });
 
   static Future<BackupOutcome> _backup(Future<BackupManifest> Function() action) async {
     try {

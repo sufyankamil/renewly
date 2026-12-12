@@ -165,6 +165,17 @@ Backup copies this device's data and scans to the user's *own* cloud, never to o
 - **With sync:** restored rows are marked pending, and the next sync pulls everything again (`SyncEngine.restartPull`). The server keeps whichever copy of each row is newer (`keep_newer_rows`), so a restore can't overwrite newer changes made on another device. Reminders follow by themselves, since `ReminderSync` watches the data.
 - **Setup outside the repo:** the App ID needs the iCloud capability with the container above (a paid Apple Developer team; `ios/Runner/Runner.entitlements`). Google Drive needs a Google Cloud project with the Drive API enabled and an Android OAuth client for `com.sufyankamil.renewly` and each signing key's SHA-1. See `app/README.md`.
 
+### Export (#74)
+
+Settings → Export data works without an account and sends nothing anywhere itself. `DataExporter` (`features/export/data/`) writes `renewly-export-YYYY-MM-DD.zip` to the temporary folder, holding `documents.csv` (every document not deleted, whatever its status) and `subscriptions.csv`. `ExportCsv` (`features/export/domain/`) builds the files:
+
+- column names and values such as `identity` or `app_store` are the stored names, so a later import can read them back;
+- dates as `YYYY-MM-DD`, money as a plain decimal in the currency's own minor digits plus its ISO code;
+- RFC 4180 quoting, a UTF-8 byte order mark and CRLF lines so Excel reads non-ASCII text, and a leading `'` on text a spreadsheet would run as a formula;
+- no scans, no scan text, no ids of other rows.
+
+`FileSharer` (`core/services/file_sharer.dart`, `share_plus`) opens the system share sheet; the user picks where the file goes.
+
 ## 7. Environments and configuration
 
 One Supabase project, `renewly`, serves local builds and production ([ADR 0002](decisions/0002-single-supabase-project.md)). Schema changes are tried on the local stack (`supabase start`) before they reach it.
