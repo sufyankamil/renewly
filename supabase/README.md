@@ -43,9 +43,6 @@ CI (`.github/workflows/supabase-ci.yml`) runs migrations, lint, advisors and tes
 
 ## Environments
 
-| | Project | Used by |
-|---|---|---|
-| Development | `renewly-dev` | Local builds (`app/env/dev.json`) |
-| Production | `renewly-prod` | Store builds only |
+There is one hosted project, `renewly`, used by local builds (`app/env/dev.json`) and store builds alike ([ADR 0002](../docs/decisions/0002-single-supabase-project.md)). It holds real user data.
 
-Apply migrations to a hosted project with `supabase link` and then `supabase db push`, dev first. Never change the hosted schema by hand in the dashboard.
+Try every migration on the local stack first (`supabase start`, then `supabase db reset` and `supabase test db`). Then apply it to the hosted project with `supabase link` and `supabase db push`. Never change the hosted schema by hand in the dashboard, and never run destructive SQL against it.

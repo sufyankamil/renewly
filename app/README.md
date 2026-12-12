@@ -7,11 +7,13 @@ Developed and built in CI with **Flutter 3.50.2** (stable, Dart 3.14). When upgr
 ## Run
 
 ```bash
-cp env/dev.json.example env/dev.json   # fill in values once the Supabase issue lands
+cp env/dev.json.example env/dev.json   # the `renewly` project's URL and publishable key
 flutter pub get
 dart run build_runner build && dart format .
 flutter run --dart-define-from-file=env/dev.json
 ```
+
+Without `--dart-define-from-file` the app runs offline only, and sign-in says accounts are coming soon. Local builds use the production project, so test with your own account ([ADR 0002](../docs/decisions/0002-single-supabase-project.md)).
 
 ## Check before pushing
 

@@ -17,7 +17,7 @@ flowchart LR
     SV --> BK[Backup:<br/>iCloud / Google Drive]
     SY[Sync service] <--> DB
   end
-  subgraph Supabase["Supabase (renewly-dev / renewly-prod)"]
+  subgraph Supabase["Supabase (renewly)"]
     AU[Auth]
     PG[(Postgres + RLS<br/>item details only)]
     EF[Edge Function<br/>extract-fields]
@@ -139,10 +139,12 @@ flowchart LR
 
 ## 7. Environments and configuration
 
-| | Dev | Prod |
-|---|---|---|
-| Supabase project | `renewly-dev` | `renewly-prod` |
-| App config | `app/env/dev.json` (git-ignored) | `app/env/prod.json` (CI secret) |
-| Bundle ID | `com.sufyankamil.renewly.dev` | `com.sufyankamil.renewly` |
+One Supabase project, `renewly`, serves local builds and production ([ADR 0002](decisions/0002-single-supabase-project.md)). Schema changes are tried on the local stack (`supabase start`) before they reach it.
 
-Config is passed with `--dart-define-from-file`. Only the Supabase URL and publishable key go into the app.
+| | Local builds | Store builds |
+|---|---|---|
+| Supabase project | `renewly` | `renewly` |
+| App config | `app/env/dev.json` (git-ignored, copied from `dev.json.example`) | the same values, from a CI secret once releases are automated |
+| Bundle ID | `com.sufyankamil.renewly` | `com.sufyankamil.renewly` |
+
+Config is passed with `--dart-define-from-file`. Only the Supabase URL and publishable key go into the app. A build without it runs offline only, and sign-in says accounts are coming soon.
