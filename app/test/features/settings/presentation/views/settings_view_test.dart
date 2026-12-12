@@ -143,17 +143,21 @@ void main() {
     expect(tester.widget<SwitchListTile>(row).value, isTrue);
   });
 
-  testWidgets('the account row opens Create account', (tester) async {
+  testWidgets('signed out, the account card offers Sign up', (tester) async {
     await pumpSettings(tester);
 
-    await tester.tap(find.text('Using Renewly without an account'));
+    expect(find.text('Using Renewly without an account'), findsOneWidget);
+    expect(find.byIcon(Icons.person_outline), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign up'));
     await tester.pumpAndSettle();
 
     expect(find.byType(AuthView), findsOneWidget);
     expect(find.text('Create your account'), findsOneWidget);
   });
 
-  testWidgets('signed in, the account row shows the email, and Log out asks first', (tester) async {
+  testWidgets('signed in, the account card shows the email, and Log out asks first', (
+    tester,
+  ) async {
     final auth = _FakeAuthRepository();
     await pumpRouterApp(
       tester,
@@ -166,7 +170,11 @@ void main() {
     );
 
     expect(find.text('me@mail.org'), findsOneWidget);
-    await tester.tap(find.widgetWithText(ListTile, 'Log out'));
+    expect(find.text('Signed in as'), findsOneWidget);
+    // The avatar shows the email's first letter.
+    expect(find.text('M'), findsOneWidget);
+    expect(find.byTooltip('Sync now'), findsOneWidget);
+    await tester.tap(find.text('Log out'));
     // It syncs once more and counts unsynced changes (real drift queries) first.
     await settleDatabase(tester);
     expect(find.text('Log out?'), findsOneWidget);

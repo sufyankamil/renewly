@@ -274,6 +274,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authOffline => 'Can\'t reach Renewly. Check your connection and try again.';
 
   @override
+  String get settingsAccountSignedIn => 'Signed in as';
+
+  @override
+  String get settingsSignUp => 'Sign up';
+
+  @override
   String get settingsAccountNoEmail => 'Your account';
 
   @override

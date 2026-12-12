@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/core/services/backup_service.dart';
 import 'package:renewly/core/theme/app_colors.dart';
+import 'package:renewly/core/theme/app_theme.dart';
 import 'package:renewly/core/utils/money.dart';
 import 'package:renewly/features/app_lock/domain/app_lock_policy.dart';
 import 'package:renewly/features/backup/domain/backup_status.dart';
@@ -100,43 +101,11 @@ class _Settings extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(AppSpace.page, 0, AppSpace.page, AppSpace.xxl),
       children: [
         const SizedBox(height: AppSpace.sm),
-        _Group(
-          children: [
-            if (state.account case final account?) ...[
-              ListTile(
-                leading: const _Badge(Icons.verified_user_outlined),
-                title: Text(account.email ?? l10n.settingsAccountNoEmail),
-                subtitle: Text(_syncText(context, state.sync)),
-                trailing: state.sync.phase == SyncPhase.syncing
-                    ? const SizedBox.square(
-                        dimension: 48,
-                        child: Center(
-                          child: SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                        ),
-                      )
-                    : IconButton(
-                        icon: const Icon(Icons.sync),
-                        tooltip: l10n.settingsSyncNow,
-                        onPressed: () => unawaited(viewModel.syncNow()),
-                      ),
-              ),
-              ListTile(
-                leading: const _Badge(Icons.logout),
-                title: Text(l10n.settingsLogOut),
-                onTap: () => unawaited(logOut()),
-              ),
-            ] else
-              ListTile(
-                leading: const _Badge(Icons.person_outline),
-                title: Text(l10n.settingsAccount),
-                subtitle: Text(l10n.settingsAccountHint),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => unawaited(context.push(AppRoutes.signUp)),
-              ),
-          ],
+        _AccountCard(
+          state: state,
+          onSyncNow: () => unawaited(viewModel.syncNow()),
+          onLogOut: () => unawaited(logOut()),
+          onSignUp: () => unawaited(context.push(AppRoutes.signUp)),
         ),
         _Section(l10n.settingsSectionReminders),
         _Group(
@@ -360,6 +329,202 @@ class _CurrencySheet extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The profile card at the top (#90), on the app's teal gradient like the Home summary.
+/// Signed in: an avatar with the email's first letter, the email, the sync status with Sync now,
+/// and Log out. Signed out: what an account adds, and Sign up.
+class _AccountCard extends StatelessWidget {
+  const new({
+    required this.state,
+    required this.onSyncNow,
+    required this.onLogOut,
+    required this.onSignUp,
+  });
+
+  final SettingsState state;
+  final VoidCallback onSyncNow;
+  final VoidCallback onLogOut;
+  final VoidCallback onSignUp;
+
+  static const Color _onHero = Colors.white;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final account = state.account;
+    final muted = _onHero.withValues(alpha: 0.85);
+
+    final Widget content;
+    if (account == null) {
+      content = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const _Avatar(),
+              const SizedBox(width: AppSpace.md),
+              Expanded(
+                child: Text(
+                  l10n.settingsAccount,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: _onHero,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.sm),
+          Text(l10n.settingsAccountHint, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
+          const SizedBox(height: AppSpace.md),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: _onHero,
+              foregroundColor: AppColors.tealDeep,
+              minimumSize: const Size(0, 48),
+            ),
+            onPressed: onSignUp,
+            child: Text(l10n.settingsSignUp),
+          ),
+        ],
+      );
+    } else {
+      final email = account.email;
+      final syncing = state.sync.phase == SyncPhase.syncing;
+      final problem = switch (state.sync.phase) {
+        SyncPhase.offline || SyncPhase.failed => true,
+        _ => false,
+      };
+      content = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _Avatar(letter: email == null || email.isEmpty ? null : email[0].toUpperCase()),
+              const SizedBox(width: AppSpace.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.settingsAccountSignedIn,
+                      style: theme.textTheme.labelMedium?.copyWith(color: muted),
+                    ),
+                    Text(
+                      email ?? l10n.settingsAccountNoEmail,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: _onHero,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (syncing)
+                const SizedBox.square(
+                  dimension: 48,
+                  child: Center(
+                    child: SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: _onHero),
+                    ),
+                  ),
+                )
+              else
+                IconButton(
+                  icon: const Icon(Icons.sync, color: _onHero),
+                  tooltip: l10n.settingsSyncNow,
+                  onPressed: onSyncNow,
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.md),
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: _onHero.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        problem ? Icons.cloud_off_outlined : Icons.cloud_done_outlined,
+                        size: 18,
+                        color: _onHero,
+                      ),
+                      const SizedBox(width: AppSpace.sm),
+                      Flexible(
+                        child: Text(
+                          _syncText(context, state.sync),
+                          style: theme.textTheme.bodyMedium?.copyWith(color: _onHero),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpace.sm),
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  foregroundColor: _onHero,
+                  minimumSize: const Size(48, 48),
+                ),
+                onPressed: onLogOut,
+                icon: const Icon(Icons.logout, size: 18),
+                label: Text(l10n.settingsLogOut),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpace.lg),
+      decoration: BoxDecoration(
+        gradient: AppTones.of(context).heroGradient,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      child: content,
+    );
+  }
+}
+
+/// A round avatar: the email's first letter, or a person icon.
+class _Avatar extends StatelessWidget {
+  const new({this.letter});
+
+  final String? letter;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Container(
+        width: 52,
+        height: 52,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white.withValues(alpha: 0.2),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.4), width: 1.5),
+        ),
+        child: letter == null
+            ? const Icon(Icons.person_outline, color: Colors.white, size: 26)
+            : Text(
+                letter!,
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+              ),
       ),
     );
   }
