@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/core/services/clock.dart';
@@ -33,7 +34,7 @@ class HomeView extends ConsumerWidget {
         child: switch (state) {
           AsyncData(:final value) when value.hasNothing => Column(
             children: [
-              _Header(dayPart: value.dayPart),
+              _Header(state: value),
               Expanded(
                 child: EmptyState(
                   icon: Icons.event_available_outlined,
@@ -57,36 +58,212 @@ class HomeView extends ConsumerWidget {
   }
 }
 
-/// Greeting and app name at the top of Home.
+/// Today's date and the greeting at the top of Home, with search beside them (#98).
 class _Header extends StatelessWidget {
-  const new({required this.dayPart});
+  const new({required this.state});
 
-  final DayPart dayPart;
+  final HomeState state;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final greeting = switch (dayPart) {
+    final greeting = switch (state.dayPart) {
       DayPart.morning => l10n.homeGreetingMorning,
       DayPart.afternoon => l10n.homeGreetingAfternoon,
       DayPart.evening => l10n.homeGreetingEvening,
     };
+    final name = state.name;
+    final today = state.today;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpace.page, AppSpace.lg, AppSpace.page, AppSpace.sm),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.fromLTRB(AppSpace.page, AppSpace.lg, AppSpace.sm, AppSpace.sm),
+      child: Row(
         children: [
-          Text(
-            greeting,
-            style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (today != null)
+                  Text(
+                    DateFormat.MMMMEEEEd(Localizations.localeOf(context).toString()).format(today),
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    name == null ? greeting : l10n.homeGreetingNamed(greeting, name),
+                    style: theme.textTheme.headlineMedium,
+                  ),
+                ),
+              ],
+            ),
           ),
-          Semantics(
-            header: true,
-            child: Text(l10n.appTitle, style: theme.textTheme.headlineMedium),
+          IconButton(
+            tooltip: l10n.homeSearch,
+            iconSize: 26,
+            icon: const Icon(Icons.search),
+            onPressed: () => unawaited(context.push(AppRoutes.search)),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Today and the next 6 days, with a dot on days something is due. Tapping a day shows only
+/// what's due on it; tapping it again shows everything (#98).
+class _WeekStrip extends StatelessWidget {
+  const new({required this.week, required this.selected, required this.onSelected});
+
+  final List<WeekDay> week;
+  final DateTime? selected;
+  final ValueChanged<DateTime> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final locale = Localizations.localeOf(context).toString();
+    final weekday = DateFormat.E(locale);
+    final spoken = DateFormat.MMMMEEEEd(locale);
+    return Row(
+      children: [
+        for (final (index, entry) in week.indexed)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              child: Semantics(
+                button: true,
+                selected: entry.day == selected,
+                label: l10n.homeWeekDayDue(spoken.format(entry.day), entry.count),
+                excludeSemantics: true,
+                child: _DayBubble(
+                  weekday: weekday.format(entry.day),
+                  day: '${entry.day.day}',
+                  isToday: index == 0,
+                  selected: entry.day == selected,
+                  count: entry.count,
+                  colors: colors,
+                  onTap: () => onSelected(entry.day),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _DayBubble extends StatelessWidget {
+  const new({
+    required this.weekday,
+    required this.day,
+    required this.isToday,
+    required this.selected,
+    required this.count,
+    required this.colors,
+    required this.onTap,
+  });
+
+  final String weekday;
+  final String day;
+  final bool isToday;
+  final bool selected;
+  final int count;
+  final ColorScheme colors;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final foreground = selected ? colors.onPrimary : colors.onSurface;
+    return Material(
+      color: selected
+          ? colors.primary
+          : isToday
+          ? colors.primaryContainer.withValues(alpha: 0.5)
+          : colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        side: BorderSide(color: selected ? colors.primary : colors.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 72),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  weekday,
+                  maxLines: 1,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: foreground.withValues(alpha: selected ? 0.9 : 0.6),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  day,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: foreground,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                // One dot per thing due, up to three.
+                SizedBox(
+                  height: 6,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var i = 0; i < count.clamp(0, 3); i++)
+                        Container(
+                          width: 5,
+                          height: 5,
+                          margin: const EdgeInsets.symmetric(horizontal: 1),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: selected ? colors.onPrimary : colors.primary,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Fades and slides a row in when it first appears, a little after the one before (#98). Still
+/// when the phone asks for less motion.
+class _EaseIn extends StatelessWidget {
+  const new({required this.index, required this.child, super.key});
+
+  final int index;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: 260 + 45 * index.clamp(0, 8)),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, child) => Opacity(
+        opacity: t,
+        child: Transform.translate(offset: Offset(0, 14 * (1 - t)), child: child),
+      ),
+      child: child,
     );
   }
 }
@@ -100,17 +277,26 @@ class _Timeline extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final viewModel = ref.read(homeViewModelProvider.notifier);
-    final sections = [
-      (l10n.homeSectionOverdue, state.overdue),
-      (l10n.homeSectionThisWeek, state.thisWeek),
-      (l10n.homeSectionThisMonth, state.thisMonth),
-      (l10n.homeSectionLater, state.later),
-    ].where((section) => section.$2.isNotEmpty);
+    final day = state.selectedDay;
+    final sections = day != null
+        ? [
+            (
+              DateFormat.MMMMEEEEd(Localizations.localeOf(context).toString()).format(day),
+              state.onDay,
+            ),
+          ]
+        : [
+            (l10n.homeSectionOverdue, state.overdue),
+            (l10n.homeSectionThisWeek, state.thisWeek),
+            (l10n.homeSectionThisMonth, state.thisMonth),
+            (l10n.homeSectionLater, state.later),
+          ].where((section) => section.$2.isNotEmpty);
+    var row = 0;
 
     return ListView(
       padding: const EdgeInsets.only(bottom: 112),
       children: [
-        _Header(dayPart: state.dayPart),
+        _Header(state: state),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.page),
           child: Column(
@@ -123,8 +309,25 @@ class _Timeline extends ConsumerWidget {
                 _NotificationsOffCard(onTurnOn: () => unawaited(viewModel.turnOnNotifications())),
               ],
               const SizedBox(height: AppSpace.lg),
+              _WeekStrip(week: state.week, selected: day, onSelected: viewModel.selectDay),
+              const SizedBox(height: AppSpace.md),
               _FilterChips(selected: state.filter, onSelected: viewModel.selectFilter),
-              if (state.isEmpty)
+              if (day != null && state.onDay.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpace.xl),
+                  child: Column(
+                    children: [
+                      Text(
+                        l10n.homeDayEmpty,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyLarge
+                            ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      ),
+                      TextButton(onPressed: viewModel.clearDay, child: Text(l10n.homeShowAll)),
+                    ],
+                  ),
+                )
+              else if (day == null && state.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: AppSpace.xxl),
                   child: Text(
@@ -134,23 +337,33 @@ class _Timeline extends ConsumerWidget {
                         ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ),
-              for (final (title, items) in sections) ...[
-                SectionHeader(title, trailing: _Count(items.length)),
-                for (final item in items)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpace.sm),
-                    child: DueItemTile(
-                      item: item,
-                      onTap: () => unawaited(
-                        context.push(
-                          item.kind == DueItemKind.subscription
-                              ? AppRoutes.subscriptionDetail(item.id)
-                              : AppRoutes.documentDetail(item.id),
+              for (final (title, items) in sections)
+                if (items.isNotEmpty) ...[
+                  SectionHeader(
+                    title,
+                    trailing: day == null
+                        ? _Count(items.length)
+                        : TextButton(onPressed: viewModel.clearDay, child: Text(l10n.homeShowAll)),
+                  ),
+                  for (final item in items)
+                    _EaseIn(
+                      key: ValueKey(item.id),
+                      index: row++,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpace.sm),
+                        child: DueItemTile(
+                          item: item,
+                          onTap: () => unawaited(
+                            context.push(
+                              item.kind == DueItemKind.subscription
+                                  ? AppRoutes.subscriptionDetail(item.id)
+                                  : AppRoutes.documentDetail(item.id),
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
             ],
           ),
         ),

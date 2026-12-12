@@ -18,6 +18,13 @@ abstract class DueItem with _$DueItem {
     required DateTime dueOn,
     String? subtitle,
 
+    /// A subscription's price, in minor units of [currency] (#98).
+    int? amountMinor,
+    String? currency,
+
+    /// Where a document's original is kept (#98).
+    String? location,
+
     /// Shared by another family member (ADR 0004): read-only, marked on the row.
     @Default(false) bool shared,
   }) = _DueItem;

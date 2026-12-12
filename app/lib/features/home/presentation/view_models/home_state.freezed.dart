@@ -18,7 +18,12 @@ mixin _$HomeState {
  List<DueItem> get overdue; List<DueItem> get thisWeek; List<DueItem> get thisMonth; List<DueItem> get later; HomeFilter get filter; DayPart get dayPart;/// How many items there are before filtering, so an empty filter isn't mistaken for an
 /// empty app.
  int get totalCount;/// The user said no to notifications and has something to be reminded about.
- bool get notificationsOff;
+ bool get notificationsOff;/// Today, for the date line at the top.
+ DateTime? get today;/// The user's display name in their family, for "Good evening, Sara"; null when not in
+/// one. Never guessed from the email.
+ String? get name;/// Today and the next 6 days, with what's due on each (#98).
+ List<WeekDay> get week;/// The day picked in the week strip; the list then shows only [onDay].
+ DateTime? get selectedDay; List<DueItem> get onDay;
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +35,20 @@ $HomeStateCopyWith<HomeState> get copyWith => _$HomeStateCopyWithImpl<HomeState>
 @override
 bool operator ==(Object other) {
   final _this = this as HomeState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeState&&const DeepCollectionEquality().equals(other.overdue, _this.overdue)&&const DeepCollectionEquality().equals(other.thisWeek, _this.thisWeek)&&const DeepCollectionEquality().equals(other.thisMonth, _this.thisMonth)&&const DeepCollectionEquality().equals(other.later, _this.later)&&(identical(other.filter, _this.filter) || other.filter == _this.filter)&&(identical(other.dayPart, _this.dayPart) || other.dayPart == _this.dayPart)&&(identical(other.totalCount, _this.totalCount) || other.totalCount == _this.totalCount)&&(identical(other.notificationsOff, _this.notificationsOff) || other.notificationsOff == _this.notificationsOff));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeState&&const DeepCollectionEquality().equals(other.overdue, _this.overdue)&&const DeepCollectionEquality().equals(other.thisWeek, _this.thisWeek)&&const DeepCollectionEquality().equals(other.thisMonth, _this.thisMonth)&&const DeepCollectionEquality().equals(other.later, _this.later)&&(identical(other.filter, _this.filter) || other.filter == _this.filter)&&(identical(other.dayPart, _this.dayPart) || other.dayPart == _this.dayPart)&&(identical(other.totalCount, _this.totalCount) || other.totalCount == _this.totalCount)&&(identical(other.notificationsOff, _this.notificationsOff) || other.notificationsOff == _this.notificationsOff)&&(identical(other.today, _this.today) || other.today == _this.today)&&(identical(other.name, _this.name) || other.name == _this.name)&&const DeepCollectionEquality().equals(other.week, _this.week)&&(identical(other.selectedDay, _this.selectedDay) || other.selectedDay == _this.selectedDay)&&const DeepCollectionEquality().equals(other.onDay, _this.onDay));
 }
 
 
 @override
 int get hashCode {
   final _this = this as HomeState;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.overdue),const DeepCollectionEquality().hash(_this.thisWeek),const DeepCollectionEquality().hash(_this.thisMonth),const DeepCollectionEquality().hash(_this.later),_this.filter,_this.dayPart,_this.totalCount,_this.notificationsOff);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.overdue),const DeepCollectionEquality().hash(_this.thisWeek),const DeepCollectionEquality().hash(_this.thisMonth),const DeepCollectionEquality().hash(_this.later),_this.filter,_this.dayPart,_this.totalCount,_this.notificationsOff,_this.today,_this.name,const DeepCollectionEquality().hash(_this.week),_this.selectedDay,const DeepCollectionEquality().hash(_this.onDay));
 }
 
 @override
 String toString() {
   final _this = this as HomeState;
-  return 'HomeState(overdue: ${_this.overdue}, thisWeek: ${_this.thisWeek}, thisMonth: ${_this.thisMonth}, later: ${_this.later}, filter: ${_this.filter}, dayPart: ${_this.dayPart}, totalCount: ${_this.totalCount}, notificationsOff: ${_this.notificationsOff})';
+  return 'HomeState(overdue: ${_this.overdue}, thisWeek: ${_this.thisWeek}, thisMonth: ${_this.thisMonth}, later: ${_this.later}, filter: ${_this.filter}, dayPart: ${_this.dayPart}, totalCount: ${_this.totalCount}, notificationsOff: ${_this.notificationsOff}, today: ${_this.today}, name: ${_this.name}, week: ${_this.week}, selectedDay: ${_this.selectedDay}, onDay: ${_this.onDay})';
 }
 
 
@@ -54,7 +59,7 @@ abstract mixin class $HomeStateCopyWith<$Res>  {
   factory $HomeStateCopyWith(HomeState value, $Res Function(HomeState) _then) = _$HomeStateCopyWithImpl;
 @useResult
 $Res call({
- List<DueItem> overdue, List<DueItem> thisWeek, List<DueItem> thisMonth, List<DueItem> later, HomeFilter filter, DayPart dayPart, int totalCount, bool notificationsOff
+ List<DueItem> overdue, List<DueItem> thisWeek, List<DueItem> thisMonth, List<DueItem> later, HomeFilter filter, DayPart dayPart, int totalCount, bool notificationsOff, DateTime? today, String? name, List<WeekDay> week, DateTime? selectedDay, List<DueItem> onDay
 });
 
 
@@ -71,7 +76,7 @@ class _$HomeStateCopyWithImpl<$Res>
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? overdue = null,Object? thisWeek = null,Object? thisMonth = null,Object? later = null,Object? filter = null,Object? dayPart = null,Object? totalCount = null,Object? notificationsOff = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? overdue = null,Object? thisWeek = null,Object? thisMonth = null,Object? later = null,Object? filter = null,Object? dayPart = null,Object? totalCount = null,Object? notificationsOff = null,Object? today = freezed,Object? name = freezed,Object? week = null,Object? selectedDay = freezed,Object? onDay = null,}) {
   return _then(HomeState(
 overdue: null == overdue ? _self.overdue : overdue // ignore: cast_nullable_to_non_nullable
 as List<DueItem>,thisWeek: null == thisWeek ? _self.thisWeek : thisWeek // ignore: cast_nullable_to_non_nullable
@@ -81,7 +86,12 @@ as List<DueItem>,filter: null == filter ? _self.filter : filter // ignore: cast_
 as HomeFilter,dayPart: null == dayPart ? _self.dayPart : dayPart // ignore: cast_nullable_to_non_nullable
 as DayPart,totalCount: null == totalCount ? _self.totalCount : totalCount // ignore: cast_nullable_to_non_nullable
 as int,notificationsOff: null == notificationsOff ? _self.notificationsOff : notificationsOff // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,today: freezed == today ? _self.today : today // ignore: cast_nullable_to_non_nullable
+as DateTime?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String?,week: null == week ? _self.week : week // ignore: cast_nullable_to_non_nullable
+as List<WeekDay>,selectedDay: freezed == selectedDay ? _self.selectedDay : selectedDay // ignore: cast_nullable_to_non_nullable
+as DateTime?,onDay: null == onDay ? _self.onDay : onDay // ignore: cast_nullable_to_non_nullable
+as List<DueItem>,
   ));
 }
 
@@ -166,10 +176,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<DueItem> overdue,  List<DueItem> thisWeek,  List<DueItem> thisMonth,  List<DueItem> later,  HomeFilter filter,  DayPart dayPart,  int totalCount,  bool notificationsOff)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<DueItem> overdue,  List<DueItem> thisWeek,  List<DueItem> thisMonth,  List<DueItem> later,  HomeFilter filter,  DayPart dayPart,  int totalCount,  bool notificationsOff,  DateTime? today,  String? name,  List<WeekDay> week,  DateTime? selectedDay,  List<DueItem> onDay)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HomeState() when $default != null:
-return $default(_that.overdue,_that.thisWeek,_that.thisMonth,_that.later,_that.filter,_that.dayPart,_that.totalCount,_that.notificationsOff);case _:
+return $default(_that.overdue,_that.thisWeek,_that.thisMonth,_that.later,_that.filter,_that.dayPart,_that.totalCount,_that.notificationsOff,_that.today,_that.name,_that.week,_that.selectedDay,_that.onDay);case _:
   return orElse();
 
 }
@@ -187,10 +197,10 @@ return $default(_that.overdue,_that.thisWeek,_that.thisMonth,_that.later,_that.f
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<DueItem> overdue,  List<DueItem> thisWeek,  List<DueItem> thisMonth,  List<DueItem> later,  HomeFilter filter,  DayPart dayPart,  int totalCount,  bool notificationsOff)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<DueItem> overdue,  List<DueItem> thisWeek,  List<DueItem> thisMonth,  List<DueItem> later,  HomeFilter filter,  DayPart dayPart,  int totalCount,  bool notificationsOff,  DateTime? today,  String? name,  List<WeekDay> week,  DateTime? selectedDay,  List<DueItem> onDay)  $default,) {final _that = this;
 switch (_that) {
 case _HomeState():
-return $default(_that.overdue,_that.thisWeek,_that.thisMonth,_that.later,_that.filter,_that.dayPart,_that.totalCount,_that.notificationsOff);case _:
+return $default(_that.overdue,_that.thisWeek,_that.thisMonth,_that.later,_that.filter,_that.dayPart,_that.totalCount,_that.notificationsOff,_that.today,_that.name,_that.week,_that.selectedDay,_that.onDay);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +217,10 @@ return $default(_that.overdue,_that.thisWeek,_that.thisMonth,_that.later,_that.f
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<DueItem> overdue,  List<DueItem> thisWeek,  List<DueItem> thisMonth,  List<DueItem> later,  HomeFilter filter,  DayPart dayPart,  int totalCount,  bool notificationsOff)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<DueItem> overdue,  List<DueItem> thisWeek,  List<DueItem> thisMonth,  List<DueItem> later,  HomeFilter filter,  DayPart dayPart,  int totalCount,  bool notificationsOff,  DateTime? today,  String? name,  List<WeekDay> week,  DateTime? selectedDay,  List<DueItem> onDay)?  $default,) {final _that = this;
 switch (_that) {
 case _HomeState() when $default != null:
-return $default(_that.overdue,_that.thisWeek,_that.thisMonth,_that.later,_that.filter,_that.dayPart,_that.totalCount,_that.notificationsOff);case _:
+return $default(_that.overdue,_that.thisWeek,_that.thisMonth,_that.later,_that.filter,_that.dayPart,_that.totalCount,_that.notificationsOff,_that.today,_that.name,_that.week,_that.selectedDay,_that.onDay);case _:
   return null;
 
 }
@@ -222,7 +232,7 @@ return $default(_that.overdue,_that.thisWeek,_that.thisMonth,_that.later,_that.f
 
 
 class _HomeState extends HomeState {
-  const _HomeState({ List<DueItem> overdue = const [],  List<DueItem> thisWeek = const [],  List<DueItem> thisMonth = const [],  List<DueItem> later = const [], this.filter = HomeFilter.all, this.dayPart = DayPart.morning, this.totalCount = 0, this.notificationsOff = false}): _overdue = overdue,_thisWeek = thisWeek,_thisMonth = thisMonth,_later = later,super._();
+  const _HomeState({ List<DueItem> overdue = const [],  List<DueItem> thisWeek = const [],  List<DueItem> thisMonth = const [],  List<DueItem> later = const [], this.filter = HomeFilter.all, this.dayPart = DayPart.morning, this.totalCount = 0, this.notificationsOff = false, this.today, this.name,  List<WeekDay> week = const [], this.selectedDay,  List<DueItem> onDay = const []}): _overdue = overdue,_thisWeek = thisWeek,_thisMonth = thisMonth,_later = later,_week = week,_onDay = onDay,super._();
   
 
  final  List<DueItem> _overdue;
@@ -260,6 +270,29 @@ class _HomeState extends HomeState {
 @override@JsonKey() final  int totalCount;
 /// The user said no to notifications and has something to be reminded about.
 @override@JsonKey() final  bool notificationsOff;
+/// Today, for the date line at the top.
+@override final  DateTime? today;
+/// The user's display name in their family, for "Good evening, Sara"; null when not in
+/// one. Never guessed from the email.
+@override final  String? name;
+/// Today and the next 6 days, with what's due on each (#98).
+ final  List<WeekDay> _week;
+/// Today and the next 6 days, with what's due on each (#98).
+@override@JsonKey() List<WeekDay> get week {
+  if (_week is EqualUnmodifiableListView) return _week;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_week);
+}
+
+/// The day picked in the week strip; the list then shows only [onDay].
+@override final  DateTime? selectedDay;
+ final  List<DueItem> _onDay;
+@override@JsonKey() List<DueItem> get onDay {
+  if (_onDay is EqualUnmodifiableListView) return _onDay;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_onDay);
+}
+
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
@@ -271,18 +304,18 @@ _$HomeStateCopyWith<_HomeState> get copyWith => __$HomeStateCopyWithImpl<_HomeSt
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeState&&const DeepCollectionEquality().equals(other.overdue, _overdue)&&const DeepCollectionEquality().equals(other.thisWeek, _thisWeek)&&const DeepCollectionEquality().equals(other.thisMonth, _thisMonth)&&const DeepCollectionEquality().equals(other.later, _later)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.dayPart, dayPart) || other.dayPart == dayPart)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&(identical(other.notificationsOff, notificationsOff) || other.notificationsOff == notificationsOff));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeState&&const DeepCollectionEquality().equals(other.overdue, _overdue)&&const DeepCollectionEquality().equals(other.thisWeek, _thisWeek)&&const DeepCollectionEquality().equals(other.thisMonth, _thisMonth)&&const DeepCollectionEquality().equals(other.later, _later)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.dayPart, dayPart) || other.dayPart == dayPart)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&(identical(other.notificationsOff, notificationsOff) || other.notificationsOff == notificationsOff)&&(identical(other.today, today) || other.today == today)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.week, _week)&&(identical(other.selectedDay, selectedDay) || other.selectedDay == selectedDay)&&const DeepCollectionEquality().equals(other.onDay, _onDay));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_overdue),const DeepCollectionEquality().hash(_thisWeek),const DeepCollectionEquality().hash(_thisMonth),const DeepCollectionEquality().hash(_later),filter,dayPart,totalCount,notificationsOff);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_overdue),const DeepCollectionEquality().hash(_thisWeek),const DeepCollectionEquality().hash(_thisMonth),const DeepCollectionEquality().hash(_later),filter,dayPart,totalCount,notificationsOff,today,name,const DeepCollectionEquality().hash(_week),selectedDay,const DeepCollectionEquality().hash(_onDay));
 }
 
 @override
 String toString() {
-    return 'HomeState(overdue: $overdue, thisWeek: $thisWeek, thisMonth: $thisMonth, later: $later, filter: $filter, dayPart: $dayPart, totalCount: $totalCount, notificationsOff: $notificationsOff)';
+    return 'HomeState(overdue: $overdue, thisWeek: $thisWeek, thisMonth: $thisMonth, later: $later, filter: $filter, dayPart: $dayPart, totalCount: $totalCount, notificationsOff: $notificationsOff, today: $today, name: $name, week: $week, selectedDay: $selectedDay, onDay: $onDay)';
 }
 
 
@@ -293,7 +326,7 @@ abstract mixin class _$HomeStateCopyWith<$Res> implements $HomeStateCopyWith<$Re
   factory _$HomeStateCopyWith(_HomeState value, $Res Function(_HomeState) _then) = __$HomeStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<DueItem> overdue, List<DueItem> thisWeek, List<DueItem> thisMonth, List<DueItem> later, HomeFilter filter, DayPart dayPart, int totalCount, bool notificationsOff
+ List<DueItem> overdue, List<DueItem> thisWeek, List<DueItem> thisMonth, List<DueItem> later, HomeFilter filter, DayPart dayPart, int totalCount, bool notificationsOff, DateTime? today, String? name, List<WeekDay> week, DateTime? selectedDay, List<DueItem> onDay
 });
 
 
@@ -310,7 +343,7 @@ class __$HomeStateCopyWithImpl<$Res>
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? overdue = null,Object? thisWeek = null,Object? thisMonth = null,Object? later = null,Object? filter = null,Object? dayPart = null,Object? totalCount = null,Object? notificationsOff = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? overdue = null,Object? thisWeek = null,Object? thisMonth = null,Object? later = null,Object? filter = null,Object? dayPart = null,Object? totalCount = null,Object? notificationsOff = null,Object? today = freezed,Object? name = freezed,Object? week = null,Object? selectedDay = freezed,Object? onDay = null,}) {
   return _then(_HomeState(
 overdue: null == overdue ? _self._overdue : overdue // ignore: cast_nullable_to_non_nullable
 as List<DueItem>,thisWeek: null == thisWeek ? _self._thisWeek : thisWeek // ignore: cast_nullable_to_non_nullable
@@ -320,7 +353,12 @@ as List<DueItem>,filter: null == filter ? _self.filter : filter // ignore: cast_
 as HomeFilter,dayPart: null == dayPart ? _self.dayPart : dayPart // ignore: cast_nullable_to_non_nullable
 as DayPart,totalCount: null == totalCount ? _self.totalCount : totalCount // ignore: cast_nullable_to_non_nullable
 as int,notificationsOff: null == notificationsOff ? _self.notificationsOff : notificationsOff // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,today: freezed == today ? _self.today : today // ignore: cast_nullable_to_non_nullable
+as DateTime?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String?,week: null == week ? _self._week : week // ignore: cast_nullable_to_non_nullable
+as List<WeekDay>,selectedDay: freezed == selectedDay ? _self.selectedDay : selectedDay // ignore: cast_nullable_to_non_nullable
+as DateTime?,onDay: null == onDay ? _self._onDay : onDay // ignore: cast_nullable_to_non_nullable
+as List<DueItem>,
   ));
 }
 

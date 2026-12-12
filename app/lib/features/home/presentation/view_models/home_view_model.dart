@@ -1,5 +1,6 @@
 import 'package:renewly/core/services/clock.dart';
 import 'package:renewly/core/utils/due_date.dart';
+import 'package:renewly/features/family/data/supabase_family_repository.dart';
 import 'package:renewly/features/home/data/drift_due_item_repository.dart';
 import 'package:renewly/features/home/domain/due_item.dart';
 import 'package:renewly/features/home/presentation/view_models/home_state.dart';
@@ -21,6 +22,21 @@ class HomeFilterSelection extends _$HomeFilterSelection {
   set selected(HomeFilter filter) => state = filter;
 }
 
+/// The day picked in the Home week strip, or null for every day.
+@riverpod
+class HomeDaySelection extends _$HomeDaySelection {
+  @override
+  DateTime? build() => null;
+
+  DateTime? get selected => state;
+  set selected(DateTime? day) => state = day;
+}
+
+/// The user's display name in their family, for the Home greeting. Listeners hear only when
+/// the name itself changes.
+@riverpod
+String? homeName(Ref ref) => ref.watch(currentFamilyProvider).value?.you?.displayName;
+
 /// ViewModel for the Home timeline (`s-home`).
 ///
 /// Watches the repository, applies the filter chip, and groups items into Overdue / This week
@@ -34,17 +50,25 @@ class HomeViewModel extends _$HomeViewModel {
     final filter = ref.watch(homeFilterSelectionProvider);
     final dayPart = dayPartAt(ref.watch(clockProvider)().hour);
     final denied = ref.watch(notificationAccessProvider).value == NotificationAccess.denied;
-    return ref
-        .watch(dueItemRepositoryProvider)
-        .watchDueItems()
-        .map(
-          (items) => _group(items.where((item) => _shows(filter, item)), today).copyWith(
-            filter: filter,
-            dayPart: dayPart,
-            totalCount: items.length,
-            notificationsOff: denied && items.isNotEmpty,
-          ),
-        );
+    final name = ref.watch(homeNameProvider);
+    final selectedDay = ref.watch(homeDaySelectionProvider);
+    return ref.watch(dueItemRepositoryProvider).watchDueItems().map((items) {
+      final shown = items.where((item) => _shows(filter, item)).toList();
+      return _group(shown, today).copyWith(
+        filter: filter,
+        dayPart: dayPart,
+        totalCount: items.length,
+        notificationsOff: denied && items.isNotEmpty,
+        today: today,
+        name: name,
+        week: weekOf(shown, today),
+        selectedDay: selectedDay,
+        onDay: selectedDay == null
+            ? const []
+            : (shown.where((i) => i.dueOn == selectedDay).toList()
+                ..sort((a, b) => a.title.compareTo(b.title))),
+      );
+    });
   }
 
   /// Shows only documents, only subscriptions, or everything.
@@ -52,6 +76,26 @@ class HomeViewModel extends _$HomeViewModel {
   // ignore: use_setters_to_change_properties
   void selectFilter(HomeFilter filter) =>
       ref.read(homeFilterSelectionProvider.notifier).selected = filter;
+
+  /// Shows only what's due on [day], or everything again when it's already picked.
+  void selectDay(DateTime day) {
+    final selection = ref.read(homeDaySelectionProvider.notifier);
+    selection.selected = selection.selected == day ? null : day;
+  }
+
+  /// Shows every day again.
+  void clearDay() => ref.read(homeDaySelectionProvider.notifier).selected = null;
+
+  /// Today and the next 6 days, each with how many of [items] are due on it.
+  static List<WeekDay> weekOf(List<DueItem> items, DateTime today) => [
+    for (var i = 0; i < 7; i++)
+      (
+        day: DateTime(today.year, today.month, today.day + i),
+        count: items
+            .where((item) => item.dueOn == DateTime(today.year, today.month, today.day + i))
+            .length,
+      ),
+  ];
 
   /// Sends the user to turn notifications back on.
   Future<void> turnOnNotifications() => ref.read(notificationAccessProvider.notifier).turnOn();

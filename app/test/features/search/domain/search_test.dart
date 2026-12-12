@@ -113,4 +113,81 @@ void main() {
       expect(run('samsung', SearchFilter.subscriptions), isEmpty);
     });
   });
+
+  group('relevance (#98)', () {
+    final pool = [
+      doc('Indian passport', inDays: 40),
+      doc('Passport', inDays: 200),
+      doc('Car papers', inDays: 10, notes: 'Keep with the passport copy'),
+      doc('Expired passport', inDays: -30),
+      doc('Warranty', category: ItemCategory.warranty, inDays: 300),
+    ];
+    final scans = {'warranty': 'Bought with passport no. AB1234567 at Sharaf DG on 12/03/2026'};
+
+    List<SearchHit> run(String query) => Search.run(
+      query: query,
+      filter: SearchFilter.all,
+      items: pool,
+      subscriptions: const [],
+      today: testToday,
+      categoryLabel: (c) => c.wire,
+      scanTexts: scans,
+    );
+
+    test('the name beats the details, which beat the scan; the whole name comes first', () {
+      expect(run('passport').map((hit) => hit.title), [
+        'Passport',
+        'Indian passport',
+        'Expired passport',
+        'Car papers',
+        'Warranty',
+      ]);
+    });
+
+    test('the start of the name beats the start of a word, which beats anywhere', () {
+      final titles = run('pa').map((hit) => hit.title).toList();
+      expect(titles.indexOf('Passport'), lessThan(titles.indexOf('Indian passport')));
+      expect(titles.indexOf('Car papers'), lessThan(titles.indexOf('Indian passport')));
+    });
+
+    test('ties go to what is still active, then the soonest date', () {
+      final titles = run('passport').map((hit) => hit.title).toList();
+      expect(titles.indexOf('Indian passport'), lessThan(titles.indexOf('Expired passport')));
+    });
+
+    test('the top result is the best match only when it clearly beats the next', () {
+      final hits = run('passport');
+      expect(hits.first.best, isTrue, reason: 'only it starts with what was typed');
+      expect(hits.skip(1).where((hit) => hit.best), isEmpty);
+
+      // Every match is inside a name, none at its start: nothing stands out.
+      expect(run('port').where((hit) => hit.best), isEmpty);
+      // One result has nothing to beat.
+      expect(run('sharaf').single.best, isFalse);
+    });
+
+    test('marks the matched letters in the name, preferring the start of a word', () {
+      final hit = run('passport').firstWhere((hit) => hit.title == 'Indian passport');
+      expect(hit.titleMatches, [(start: 7, end: 15)]);
+      final both = run('car pap').single;
+      expect(both.titleMatches, [(start: 0, end: 3), (start: 4, end: 7)]);
+    });
+
+    test('a scan match shows an excerpt with numbers hidden', () {
+      final hit = run('sharaf').single;
+      expect(hit.onScan, isTrue);
+      expect(hit.excerpt, isNot(contains('1234567')));
+      expect(hit.excerpt, isNot(contains('2026')));
+      expect(hit.excerpt, contains('•••'));
+      expect(hit.excerpt, contains('Sharaf'));
+      final match = hit.excerptMatches.single;
+      expect(hit.excerpt!.substring(match.start, match.end), 'Sharaf');
+    });
+
+    test('one character does not search the scans', () {
+      // "g" is only on the warranty's scan ("Bought", "DG").
+      expect(run('g'), isEmpty);
+      expect(run('dg').map((hit) => hit.title), ['Warranty']);
+    });
+  });
 }
