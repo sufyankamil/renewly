@@ -55,6 +55,8 @@ void main() {
           title: 'Netflix',
           kind: DueItemKind.subscription,
           dueOn: DateTime(2026, 12, 9),
+          amountMinor: 5600,
+          currency: 'AED',
         ),
       ]),
     );

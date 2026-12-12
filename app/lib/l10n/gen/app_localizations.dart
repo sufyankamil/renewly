@@ -2725,6 +2725,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'First name'**
   String get familyYourNameHint;
+
+  /// Label on the search result that best matches what was typed (#98).
+  ///
+  /// In en, this message translates to:
+  /// **'Best match'**
+  String get searchBestMatch;
+
+  /// Home greeting with the user's family display name, e.g. 'Good evening, Sara'.
+  ///
+  /// In en, this message translates to:
+  /// **'{greeting}, {name}'**
+  String homeGreetingNamed(String greeting, String name);
+
+  /// Tooltip of the search icon at the top of Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get homeSearch;
+
+  /// Screen reader label of a day in the Home week strip.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}: {count, plural, =0{nothing due} =1{1 thing due} other{{count} things due}}'**
+  String homeWeekDayDue(String date, int count);
+
+  /// Home list when the day picked in the week strip has nothing due.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due that day.'**
+  String get homeDayEmpty;
+
+  /// Clears the day picked in the Home week strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get homeShowAll;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

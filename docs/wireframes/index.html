@@ -191,10 +191,11 @@
         <div class="phone" id="s-home">
           <div class="status"><span>9:41</span><span>●●●</span></div>
           <div class="body">
-            <div class="bar"><div><div class="sub">Good morning</div><div class="h">Renewly</div></div><div style="display:flex;gap:8px"><span class="icon" data-go="s-search">⌕</span><span class="icon" data-go="s-settings">◯</span></div></div>
+            <div class="bar"><div><div class="sub">Wednesday, 9 December</div><div class="h">Good morning, Sara</div></div><div style="display:flex;gap:8px"><span class="icon" data-go="s-search">⌕</span></div></div>
             <div class="card dark">
               <div class="bar"><div><div class="t">3 things due this week</div><div class="sub">AED 214 / month on subscriptions</div></div><span class="badge warn">1 overdue</span></div>
             </div>
+            <div class="chips"><span class="chip on">Wed 9</span><span class="chip">Thu 10 ·</span><span class="chip">Fri 11</span><span class="chip">Sat 12 ··</span><span class="chip">Sun 13</span><span class="chip">Mon 14</span><span class="chip">Tue 15 ·</span></div>
             <div class="chips"><span class="chip on">All</span><span class="chip">Documents</span><span class="chip">Subscriptions</span></div>
             <div class="sec">Overdue</div>
             <div class="item" data-go="s-doc-detail"><div class="thumb"></div><div class="grow"><div class="t">Car insurance</div><div class="sub">Expired 2 days ago</div></div><span class="badge warn">Overdue</span></div>
@@ -213,6 +214,9 @@
           <li>Empty state: "Add your first item" pointing at +.</li>
           <li>If the user said no to notifications and something is due, a "Reminders are off" card sits at the top with <em>Turn on</em>, which opens the system settings (#46).</li>
           <li>Built so far (#49): the summary card counts what is overdue or due within a week ("You're all caught up" when nothing is), names the next item and shows overdue / tracked counts. Monthly spend lives on the Subscriptions tab for now. The All / Documents / Subscriptions chips filter the timeline. Search and the profile icon are not in the header yet.</li>
+          <li>Header (#98): a small date line ("Wednesday, 9 December") above "Good morning", with the family display name when the user has one ("Good morning, Sara"; never guessed from the email). The app name isn't repeated here. Search is an icon at the top right.</li>
+          <li>Week strip (#98): today and the next 6 days as day bubbles, with up to three dots for what's due on each (following the filter chips). Tapping a day lists only that day under its date, with "Show all"; tapping it again, or Show all, brings the timeline back. A day with nothing due says "Nothing due that day."</li>
+          <li>Rows (#98): a subscription shows its price, a document where its original is kept. Rows ease in one after another when Home opens; nothing moves when the phone asks for reduced motion.</li>
           <li>Summary card (#82): the icon sits in a soft circle beside the headline, with "1 overdue · 6 tracked" as plain text under it (not pills, so nothing looks tappable that isn't). Under that, a "Next up" row shows the next item with its countdown and a chevron, and opens it. With nothing coming up, there is no row.</li>
         </ul></div>
       </div>
@@ -508,6 +512,9 @@
           <li>Before anything is typed: an empty state, "Search Renewly", with the reminder that it all stays on this phone.</li>
           <li>No results: an empty state with the search text ("No matches for “passs”") and a hint. Under a chip it says which one is searched and offers "Search everything". A chip on its own with nothing in it says so ("Nothing has expired").</li>
           <li>Scan text (#75): a document whose words are only on its scan shows its category followed by "· Found on the scan".</li>
+          <li>Relevance (#98): a match in the name beats one in the other details, which beats one on the scan. Within a field: the whole name, then the start of the name, then the start of a word, then anywhere. Ties go to what's still active, then the soonest date, then A to Z. A chip on its own, with nothing typed, lists by date.</li>
+          <li>The matched letters are bold in each name. The top result is labelled "Best match" with a tinted border only when it clearly beats the next one (it matched in a better place, or only it starts with what was typed).</li>
+          <li>A scan match shows a short excerpt around the match, in italics, with any word holding 3 or more digits shown as "•••", so no document number appears. Scans are searched from 2 characters.</li>
         </ul></div>
       </div>
 

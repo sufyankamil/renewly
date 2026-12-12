@@ -209,4 +209,58 @@ void main() {
 
     expect(find.text('Reminders are off'), findsNothing);
   });
+
+  group('#98', () {
+    testWidgets('the header shows the date and greeting, not the app name, and search', (
+      tester,
+    ) async {
+      await pumpHome(tester, [dueItem('Passport', inDays: 6)]);
+
+      expect(find.text('Sunday, December 6'), findsOneWidget);
+      expect(find.text('Good morning'), findsOneWidget);
+      expect(find.text('Renewly'), findsNothing);
+      expect(find.byTooltip('Search'), findsOneWidget);
+    });
+
+    testWidgets('tapping a day in the week strip lists only what is due that day', (tester) async {
+      await pumpHome(tester, [
+        dueItem('Netflix', inDays: 3, kind: DueItemKind.subscription),
+        dueItem('Passport', inDays: 5),
+      ]);
+
+      expect(find.bySemanticsLabel('Wednesday, December 9: 1 thing due'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Wednesday, December 9: 1 thing due'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Wednesday, December 9'), findsOneWidget);
+      expect(find.text('Netflix'), findsWidgets);
+      expect(find.text('Passport'), findsNothing);
+
+      await tester.tap(find.text('Show all'));
+      await tester.pumpAndSettle();
+      expect(find.text('Passport'), findsOneWidget);
+    });
+
+    testWidgets('a day with nothing due says so', (tester) async {
+      await pumpHome(tester, [dueItem('Passport', inDays: 5)]);
+
+      await tester.tap(find.bySemanticsLabel('Monday, December 7: nothing due'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nothing due that day.'), findsOneWidget);
+    });
+
+    testWidgets('rows show a subscription price and where a document is kept', (tester) async {
+      await pumpHome(tester, [
+        dueItem(
+          'Netflix',
+          inDays: 3,
+          kind: DueItemKind.subscription,
+        ).copyWith(amountMinor: 5600, currency: 'USD'),
+        dueItem('Passport', inDays: 5).copyWith(location: 'Bedroom drawer'),
+      ]);
+
+      expect(find.text(r'$56.00'), findsOneWidget);
+      expect(find.text('Bedroom drawer'), findsOneWidget);
+    });
+  });
 }

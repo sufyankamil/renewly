@@ -4,6 +4,7 @@ import 'package:renewly/core/services/clock.dart';
 import 'package:renewly/core/theme/app_colors.dart';
 import 'package:renewly/core/theme/app_theme.dart';
 import 'package:renewly/core/utils/due_date.dart';
+import 'package:renewly/core/utils/money.dart';
 import 'package:renewly/features/home/domain/due_item.dart';
 import 'package:renewly/shared/widgets/countdown_pill.dart';
 import 'package:renewly/shared/widgets/icon_badge.dart';
@@ -22,6 +23,16 @@ class DueItemTile extends ConsumerWidget {
     final tones = AppTones.of(context);
     final days = daysBetween(ref.watch(todayProvider), item.dueOn);
     final document = item.kind == DueItemKind.document;
+    // A subscription shows its price, a document where its original is kept (#98).
+    final amount = item.amountMinor;
+    final currency = item.currency;
+    final subtitle =
+        item.subtitle ??
+        (document
+            ? item.location
+            : amount == null || currency == null
+            ? null
+            : formatMoney(amount, currency));
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -34,9 +45,9 @@ class DueItemTile extends ConsumerWidget {
           background: document ? tones.documentSoft : tones.subscriptionSoft,
         ),
         title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: item.subtitle == null
+        subtitle: subtitle == null
             ? null
-            : Text(item.subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis),
+            : Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
         trailing: CountdownPill(days: days),
       ),
     );

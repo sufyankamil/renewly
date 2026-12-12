@@ -1557,5 +1557,17 @@
   "subsNotConverted": "Each currency is totalled on its own: Renewly doesn't convert between them.",
   "@subsNotConverted": {"description": "Note in the Spend by currency sheet."},
   "familyYourNameHint": "First name",
-  "@familyYourNameHint": {"description": "Example in the empty Your name field."}
+  "@familyYourNameHint": {"description": "Example in the empty Your name field."},
+  "searchBestMatch": "Best match",
+  "@searchBestMatch": {"description": "Label on the search result that best matches what was typed (#98)."},
+  "homeGreetingNamed": "{greeting}, {name}",
+  "@homeGreetingNamed": {"description": "Home greeting with the user's family display name, e.g. 'Good evening, Sara'.", "placeholders": {"greeting": {"type": "String"}, "name": {"type": "String"}}},
+  "homeSearch": "Search",
+  "@homeSearch": {"description": "Tooltip of the search icon at the top of Home."},
+  "homeWeekDayDue": "{date}: {count, plural, =0{nothing due} =1{1 thing due} other{{count} things due}}",
+  "@homeWeekDayDue": {"description": "Screen reader label of a day in the Home week strip.", "placeholders": {"date": {"type": "String"}, "count": {"type": "int"}}},
+  "homeDayEmpty": "Nothing due that day.",
+  "@homeDayEmpty": {"description": "Home list when the day picked in the week strip has nothing due."},
+  "homeShowAll": "Show all",
+  "@homeShowAll": {"description": "Clears the day picked in the Home week strip."}
 }

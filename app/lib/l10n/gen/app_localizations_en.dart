@@ -1626,4 +1626,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get familyYourNameHint => 'First name';
+
+  @override
+  String get searchBestMatch => 'Best match';
+
+  @override
+  String homeGreetingNamed(String greeting, String name) {
+    return '$greeting, $name';
+  }
+
+  @override
+  String get homeSearch => 'Search';
+
+  @override
+  String homeWeekDayDue(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count things due',
+      one: '1 thing due',
+      zero: 'nothing due',
+    );
+    return '$date: $_temp0';
+  }
+
+  @override
+  String get homeDayEmpty => 'Nothing due that day.';
+
+  @override
+  String get homeShowAll => 'Show all';
 }

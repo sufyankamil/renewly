@@ -6,6 +6,9 @@ part 'home_state.freezed.dart';
 /// Which rows the Home timeline shows.
 enum HomeFilter { all, documents, subscriptions }
 
+/// One day of the week strip on Home: the date and how many shown items are due on it.
+typedef WeekDay = ({DateTime day, int count});
+
 /// Part of the day, for the greeting at the top of Home.
 enum DayPart { morning, afternoon, evening }
 
@@ -26,6 +29,20 @@ abstract class HomeState with _$HomeState {
 
     /// The user said no to notifications and has something to be reminded about.
     @Default(false) bool notificationsOff,
+
+    /// Today, for the date line at the top.
+    DateTime? today,
+
+    /// The user's display name in their family, for "Good evening, Sara"; null when not in
+    /// one. Never guessed from the email.
+    String? name,
+
+    /// Today and the next 6 days, with what's due on each (#98).
+    @Default([]) List<WeekDay> week,
+
+    /// The day picked in the week strip; the list then shows only [onDay].
+    DateTime? selectedDay,
+    @Default([]) List<DueItem> onDay,
   }) = _HomeState;
 
   const new _();

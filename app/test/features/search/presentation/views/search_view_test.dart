@@ -108,4 +108,35 @@ void main() {
     expect(find.text('Warranty'), findsOneWidget);
     expect(find.text('Warranties & receipts · Found on the scan'), findsOneWidget);
   });
+
+  testWidgets('the clearly best result comes first, marked Best match (#98)', (tester) async {
+    final db = testDatabase();
+    addTearDown(db.close);
+    final warranty = doc('Warranty', category: ItemCategory.warranty, inDays: 90);
+    await tester.runAsync(() async {
+      await DriftItemRepository(db).save(doc('Indian passport', inDays: 10));
+      await DriftItemRepository(db).save(doc('Passport', inDays: 40));
+      await DriftItemRepository(db).save(warranty);
+    });
+    await pumpRouterApp(
+      tester,
+      database: db,
+      location: AppRoutes.search,
+      overrides: [
+        scanStoreProvider.overrideWithValue(
+          InMemoryScanStore()..texts[warranty.id] = 'Paid with passport AB1234567 at Sharaf DG',
+        ),
+      ],
+    );
+
+    await type(tester, 'passport');
+
+    expect(find.text('3 results'), findsOneWidget);
+    expect(find.text('Best match'), findsOneWidget);
+    final best = tester.getTopLeft(find.text('Best match')).dy;
+    expect(best, lessThan(tester.getTopLeft(find.text('Indian passport')).dy));
+    // The scan match explains itself, without the number.
+    expect(find.textContaining('Sharaf'), findsOneWidget);
+    expect(find.textContaining('1234567'), findsNothing);
+  });
 }

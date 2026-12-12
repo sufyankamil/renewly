@@ -168,10 +168,25 @@ class _HitRow extends StatelessWidget {
     final isDocument = hit.kind == SearchHitKind.document;
 
     final tones = AppTones.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final subtitle = Text(
+      hit.onScan && category != null
+          ? l10n.searchFoundOnScan(category.label(l10n))
+          : category?.label(l10n) ?? l10n.searchSubscription,
+    );
+    final excerpt = hit.excerpt;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.sm),
       child: Card(
         clipBehavior: Clip.antiAlias,
+        // The best match gets a tinted border, so it stands out from the rest (#98).
+        shape: hit.best
+            ? RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                side: BorderSide(color: colors.primary, width: 1.5),
+              )
+            : null,
+        color: hit.best ? colors.primaryContainer.withValues(alpha: 0.25) : null,
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: 6),
           onTap: () => unawaited(
@@ -184,12 +199,44 @@ class _HitRow extends StatelessWidget {
             foreground: isDocument ? tones.document : tones.subscription,
             background: isDocument ? tones.documentSoft : tones.subscriptionSoft,
           ),
-          title: Text(hit.title),
-          subtitle: Text(
-            hit.onScan && category != null
-                ? l10n.searchFoundOnScan(category.label(l10n))
-                : category?.label(l10n) ?? l10n.searchSubscription,
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (hit.best)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  child: Text(
+                    l10n.searchBestMatch,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: colors.primary,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                ),
+              _Highlighted(hit.title, hit.titleMatches),
+            ],
           ),
+          subtitle: excerpt == null
+              ? subtitle
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    subtitle,
+                    const SizedBox(height: 2),
+                    _Highlighted(
+                      excerpt,
+                      hit.excerptMatches,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                        fontStyle: FontStyle.italic,
+                      ),
+                      maxLines: 2,
+                    ),
+                  ],
+                ),
           trailing: hit.expired
               ? Text(
                   l10n.searchExpired,
@@ -200,6 +247,38 @@ class _HitRow extends StatelessWidget {
               : Text(format.format(date)),
         ),
       ),
+    );
+  }
+}
+
+/// [text] with the matched [ranges] in bold.
+class _Highlighted extends StatelessWidget {
+  const new(this.text, this.ranges, {this.style, this.maxLines});
+
+  final String text;
+  final List<SearchRange> ranges;
+  final TextStyle? style;
+  final int? maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final bold = (style ?? const TextStyle()).copyWith(
+      fontWeight: FontWeight.w800,
+      color: Theme.of(context).colorScheme.primary,
+    );
+    var at = 0;
+    final spans = <TextSpan>[];
+    for (final range in ranges) {
+      if (range.start > at) spans.add(TextSpan(text: text.substring(at, range.start)));
+      spans.add(TextSpan(text: text.substring(range.start, range.end), style: bold));
+      at = range.end;
+    }
+    if (at < text.length) spans.add(TextSpan(text: text.substring(at)));
+    return Text.rich(
+      TextSpan(children: spans),
+      style: style,
+      maxLines: maxLines,
+      overflow: maxLines == null ? null : TextOverflow.ellipsis,
     );
   }
 }

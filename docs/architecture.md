@@ -142,6 +142,7 @@ flowchart LR
 - No field ever holds text copied from the scan. The suggested name is the kind of document in the user's language, so a document or ID number can't reach a field, and nothing from the scan syncs.
 - `ScanText.redact` removes machine-readable zone lines, long digit runs and letter-digit codes (passport, ID and card numbers) before the text is kept in `scans/<item id>/text.txt` beside the pages. It is deleted with the pages and never logged.
 - **Search (#75)** matches that text too. `searchableScanTextsProvider` reads it from the scan folder into memory whenever the documents change, and `Search.run` takes it as `scanTexts`. A document found only because of its scan is marked "Found on the scan". A scan that can't be read is skipped, so search keeps working. The text is read on the device only: it is never sent anywhere or logged.
+- **Ranking (#98):** `Search.run` scores each result (name > other details > scan; whole name > start > start of a word > anywhere), sorts by score, then active, date and name, and marks a clear best match. It also returns the matched character ranges for bold text and, for scan matches, an excerpt in which any word with 3 or more digits is replaced by "•••".
 - Reading is a help: if reading fails, or the platform has no reader (tests, desktop), the form is simply left to fill in. Server-side AI extraction (#63, #64) builds on the same marks.
 
 ## 5. Reminders
