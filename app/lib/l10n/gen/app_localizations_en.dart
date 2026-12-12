@@ -1036,7 +1036,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultError => 'Something went wrong loading your documents.';
 
   @override
-  String get searchHint => 'Search names, notes and categories';
+  String get searchHint => 'Search names, notes, categories and scans';
 
   @override
   String get searchAll => 'All';
@@ -1130,7 +1130,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get searchNoMatchHint => 'Check the spelling, or try a name, a note or a category.';
+  String get searchNoMatchHint =>
+      'Check the spelling, or try a name, a note, a category or a word on a scan.';
 
   @override
   String searchNoMatchInFilter(String filter) {
@@ -1157,6 +1158,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchNothingExpiredHint => 'Everything you keep in Renewly is still valid.';
+
+  @override
+  String searchFoundOnScan(String category) {
+    return '$category · Found on the scan';
+  }
 
   @override
   String get searchPromptTitle => 'Search Renewly';

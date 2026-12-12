@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:renewly/core/services/clock.dart';
 import 'package:renewly/features/items/data/drift_item_repository.dart';
+import 'package:renewly/features/items/data/local_scan_store.dart';
 import 'package:renewly/features/items/domain/item.dart';
 import 'package:renewly/features/search/domain/search.dart';
 import 'package:renewly/features/subscriptions/data/drift_subscription_repository.dart';
@@ -29,6 +30,27 @@ abstract class SearchState with _$SearchState {
 @riverpod
 Stream<List<Item>> searchableItems(Ref ref) => ref.watch(itemRepositoryProvider).watchActive();
 
+/// The text read from each active document's scan, by item id, for search (#75). Read from the
+/// device again when documents change; never leaves the device.
+@riverpod
+Future<Map<String, String>> searchableScanTexts(Ref ref) async {
+  final items = await ref.watch(searchableItemsProvider.future);
+  final store = ref.watch(scanStoreProvider);
+  Future<(String, String?)> read(String id) async {
+    try {
+      return (id, await store.text(id));
+    } on Object {
+      return (id, null); // A scan that can't be read just isn't searched.
+    }
+  }
+
+  final texts = await Future.wait([for (final item in items) read(item.id)]);
+  return {
+    for (final (id, text) in texts)
+      if (text != null && text.trim().isNotEmpty) id: text,
+  };
+}
+
 /// Every subscription, cancelled ones included, for search.
 @riverpod
 Stream<List<Subscription>> searchableSubscriptions(Ref ref) =>
@@ -49,6 +71,7 @@ class SearchViewModel extends _$SearchViewModel {
   Future<SearchState> build() async {
     final items = await ref.watch(searchableItemsProvider.future);
     final subscriptions = await ref.watch(searchableSubscriptionsProvider.future);
+    final scanTexts = await ref.watch(searchableScanTextsProvider.future);
     final today = ref.watch(todayProvider);
     return SearchState(
       query: _query,
@@ -60,6 +83,7 @@ class SearchViewModel extends _$SearchViewModel {
         subscriptions: subscriptions,
         today: today,
         categoryLabel: _categoryLabel,
+        scanTexts: scanTexts,
       ),
     );
   }
@@ -78,6 +102,7 @@ class SearchViewModel extends _$SearchViewModel {
   void _refresh() {
     final items = ref.read(searchableItemsProvider).value;
     final subscriptions = ref.read(searchableSubscriptionsProvider).value;
+    final scanTexts = ref.read(searchableScanTextsProvider).value ?? const {};
     if (items == null || subscriptions == null) return;
     state = AsyncData(
       SearchState(
@@ -90,6 +115,7 @@ class SearchViewModel extends _$SearchViewModel {
           subscriptions: subscriptions,
           today: ref.read(todayProvider),
           categoryLabel: _categoryLabel,
+          scanTexts: scanTexts,
         ),
       ),
     );

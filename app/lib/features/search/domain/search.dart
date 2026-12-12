@@ -7,7 +7,8 @@ enum SearchFilter { all, documents, subscriptions, expired }
 
 enum SearchHitKind { document, subscription }
 
-/// One search result. Its `category` is set for documents only.
+/// One search result. Its `category` is set for documents only. `onScan` is true for a
+/// document found only through the text read from its scan.
 typedef SearchHit = ({
   SearchHitKind kind,
   String id,
@@ -15,6 +16,7 @@ typedef SearchHit = ({
   ItemCategory? category,
   DateTime? dueOn,
   bool expired,
+  bool onScan,
 });
 
 /// Offline search over documents and subscriptions (`s-search`). Pure Dart.
@@ -25,6 +27,9 @@ abstract final class Search {
   /// or where its original is kept, or in a subscription's name or payment label. An empty
   /// query finds nothing under [SearchFilter.all] and everything under the other filters, so
   /// a chip on its own lists what it names. Results come soonest date first, then A to Z.
+  ///
+  /// A document also matches on the text read from its scan, from [scanTexts] by item id
+  /// (#75). That text was redacted before it was kept and stays on the device.
   static List<SearchHit> run({
     required String query,
     required SearchFilter filter,
@@ -32,6 +37,7 @@ abstract final class Search {
     required List<Subscription> subscriptions,
     required DateTime today,
     required String Function(ItemCategory) categoryLabel,
+    Map<String, String> scanTexts = const {},
   }) {
     final words = query.toLowerCase().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
     if (words.isEmpty && filter == SearchFilter.all) return const [];
@@ -40,24 +46,27 @@ abstract final class Search {
       return words.every(text.contains);
     }
 
+    SearchHit? document(Item item) {
+      final details = [item.title, item.notes, item.originalLocation, categoryLabel(item.category)];
+      final onDetails = matches(details);
+      if (!onDetails && !(words.isNotEmpty && matches([...details, scanTexts[item.id]]))) {
+        return null;
+      }
+      return (
+        kind: SearchHitKind.document,
+        id: item.id,
+        title: item.title,
+        category: item.category,
+        dueOn: item.expiresOn,
+        expired: _expired(item.expiresOn, today),
+        onScan: !onDetails,
+      );
+    }
+
     final hits = <SearchHit>[
       if (filter != SearchFilter.subscriptions)
         for (final item in items)
-          if (_expired(item.expiresOn, today) || filter != SearchFilter.expired)
-            if (matches([
-              item.title,
-              item.notes,
-              item.originalLocation,
-              categoryLabel(item.category),
-            ]))
-              (
-                kind: SearchHitKind.document,
-                id: item.id,
-                title: item.title,
-                category: item.category,
-                dueOn: item.expiresOn,
-                expired: _expired(item.expiresOn, today),
-              ),
+          if (_expired(item.expiresOn, today) || filter != SearchFilter.expired) ?document(item),
       if (filter == SearchFilter.all || filter == SearchFilter.subscriptions)
         for (final sub in subscriptions)
           if (matches([sub.name, sub.paymentLabel]))
@@ -68,6 +77,7 @@ abstract final class Search {
               category: null,
               dueOn: sub.isTrial ? (sub.trialEndsOn ?? sub.nextRenewalOn) : sub.nextRenewalOn,
               expired: false,
+              onScan: false,
             ),
     ];
     return hits..sort(_byDateThenTitle);

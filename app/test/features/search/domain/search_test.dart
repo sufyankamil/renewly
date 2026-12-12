@@ -72,4 +72,45 @@ void main() {
     expect(hits.single.expired, isTrue);
     expect(hits.single.kind, SearchHitKind.document);
   });
+
+  group('scan text (#75)', () {
+    final scanned = doc('Warranty', category: ItemCategory.warranty, inDays: 300);
+    final texts = {scanned.id: 'SAMSUNG\nWARRANTY CARD\nQLED 4K Smart TV\nSharaf DG, Dubai Mall'};
+
+    List<SearchHit> run(String query, [SearchFilter filter = SearchFilter.all]) => Search.run(
+      query: query,
+      filter: filter,
+      items: [...items, scanned],
+      subscriptions: subscriptions,
+      today: testToday,
+      categoryLabel: (c) => c.wire,
+      scanTexts: texts,
+    );
+
+    test('finds a document by words only on its scan, and says so', () {
+      final hit = run('samsung tv').single;
+      expect(hit.title, 'Warranty');
+      expect(hit.onScan, isTrue);
+    });
+
+    test('words can be split between the details and the scan', () {
+      final hit = run('warranty dubai').single;
+      expect(hit.title, 'Warranty');
+      expect(hit.onScan, isTrue, reason: 'it took the scan to match every word');
+    });
+
+    test('a match on the details is not marked as found on the scan', () {
+      expect(run('warranty').map((hit) => hit.onScan), everyElement(isFalse));
+      expect(run('passport').single.onScan, isFalse);
+    });
+
+    test('a chip on its own lists documents without marking them', () {
+      expect(run('', SearchFilter.documents).where((hit) => hit.onScan), isEmpty);
+    });
+
+    test('documents without a scan and subscriptions never match on scan text', () {
+      expect(run('sharaf').map((hit) => hit.title), ['Warranty']);
+      expect(run('samsung', SearchFilter.subscriptions), isEmpty);
+    });
+  });
 }

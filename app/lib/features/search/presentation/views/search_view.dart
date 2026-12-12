@@ -185,7 +185,11 @@ class _HitRow extends StatelessWidget {
             background: isDocument ? tones.documentSoft : tones.subscriptionSoft,
           ),
           title: Text(hit.title),
-          subtitle: Text(category?.label(l10n) ?? l10n.searchSubscription),
+          subtitle: Text(
+            hit.onScan && category != null
+                ? l10n.searchFoundOnScan(category.label(l10n))
+                : category?.label(l10n) ?? l10n.searchSubscription,
+          ),
           trailing: hit.expired
               ? Text(
                   l10n.searchExpired,
