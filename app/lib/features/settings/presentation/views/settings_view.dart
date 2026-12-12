@@ -195,10 +195,18 @@ class _Settings extends ConsumerWidget {
               },
             ),
             ListTile(
-              leading: const _Badge(Icons.family_restroom, enabled: false),
+              leading: const _Badge(Icons.family_restroom),
               title: Text(l10n.settingsFamily),
-              subtitle: Text(l10n.comingSoon),
-              enabled: false,
+              subtitle: Text(switch (state) {
+                SettingsState(account: null) => l10n.settingsFamilySignedOut,
+                SettingsState(:final family?) => l10n.settingsFamilySummary(
+                  family.name,
+                  family.members.length,
+                ),
+                _ => l10n.settingsFamilyHint,
+              }),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(AppRoutes.family),
             ),
             ListTile(
               leading: const _Badge(Icons.workspace_premium_outlined, enabled: false),

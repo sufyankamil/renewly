@@ -18,6 +18,15 @@ abstract final class AppRoutes {
   /// Settings tab (`s-settings`), the last tab.
   static const settings = '/settings';
 
+  /// Family sharing (`s-family`), opened over Settings.
+  static const family = '$settings/family';
+
+  /// Invite someone to the family (`s-family-invite`).
+  static const familyInvite = '$family/invite';
+
+  /// Join a family with a code (`s-family-join`).
+  static const familyJoin = '$family/join';
+
   /// Service picker for a new subscription (`s-sub-pick`), opened over the tabs.
   static const newSubscription = '$subscriptions/new';
 

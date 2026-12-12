@@ -48,7 +48,7 @@ final class SettingsViewModelProvider
   SettingsViewModel create() => SettingsViewModel();
 }
 
-String _$settingsViewModelHash() => r'33653aa449958f60ef939075857f1bb95d05ab09';
+String _$settingsViewModelHash() => r'97bbb1a06d82318991a5f07ae48674a58a5bc509';
 
 /// ViewModel for the Settings tab (`s-settings`). No Flutter UI imports allowed here
 /// (AGENTS.md §4).

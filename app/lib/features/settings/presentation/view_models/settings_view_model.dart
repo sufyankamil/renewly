@@ -14,6 +14,8 @@ import 'package:renewly/features/backup/data/backup_controller.dart';
 import 'package:renewly/features/backup/domain/backup_manifest.dart';
 import 'package:renewly/features/backup/domain/backup_status.dart';
 import 'package:renewly/features/export/data/data_exporter.dart';
+import 'package:renewly/features/family/data/supabase_family_repository.dart';
+import 'package:renewly/features/family/domain/family.dart';
 import 'package:renewly/features/reminders/data/notification_access.dart';
 import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/data/drift_settings_repository.dart';
@@ -62,6 +64,9 @@ abstract class SettingsState with _$SettingsState {
 
     /// Whether App lock is on (#76). Kept on this device only.
     @Default(false) bool appLock,
+
+    /// The user's family, for the Family sharing row (#93); null when not in one.
+    Family? family,
   }) = _SettingsState;
 
   const new _();
@@ -87,6 +92,7 @@ class SettingsViewModel extends _$SettingsViewModel {
     final sync = ref.watch(syncControllerProvider);
     final backup = ref.watch(backupControllerProvider);
     final appLock = ref.watch(appLockEnabledProvider);
+    final family = ref.watch(currentFamilyProvider).value;
     return ref
         .watch(settingsRepositoryProvider)
         .watch()
@@ -103,6 +109,7 @@ class SettingsViewModel extends _$SettingsViewModel {
             sync: sync,
             backup: backup,
             appLock: appLock,
+            family: family,
           ),
         );
   }

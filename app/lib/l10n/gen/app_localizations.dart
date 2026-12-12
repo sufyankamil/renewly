@@ -2365,6 +2365,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t finish. Please try again.'**
   String get backupFailed;
+
+  /// Settings → Family sharing subtitle when not in a family.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with up to 5 people'**
+  String get settingsFamilyHint;
+
+  /// Settings → Family sharing subtitle: the family's name and size.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {count, plural, =1{1 member} other{{count} members}}'**
+  String settingsFamilySummary(String name, int count);
+
+  /// Settings → Family sharing subtitle when signed out.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to share with your family'**
+  String get settingsFamilySignedOut;
+
+  /// Title of the Family screen (s-family).
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get familyTitle;
+
+  /// Family screen heading when not in a family.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with your family'**
+  String get familyEmptyTitle;
+
+  /// Family screen explainer when not in a family.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the documents and subscriptions you choose with up to 5 people. Nothing is shared until you turn on Share with family on an item.'**
+  String get familyEmptyBody;
+
+  /// Button: start a family, and the title of its sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a family'**
+  String get familyCreate;
+
+  /// Button: open Join a family.
+  ///
+  /// In en, this message translates to:
+  /// **'Join with a code'**
+  String get familyJoinWithCode;
+
+  /// Family card: members so far out of the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max} members'**
+  String familyMemberCount(int count, int max);
+
+  /// Family card: how many items the user shares.
+  ///
+  /// In en, this message translates to:
+  /// **'you share {count, plural, =0{nothing yet} =1{1 item} other{{count} items}}'**
+  String familyYouShare(int count);
+
+  /// Family card, after familyYouShare: how many items the others share.
+  ///
+  /// In en, this message translates to:
+  /// **'they share {count, plural, =0{nothing yet} =1{1} other{{count}}}'**
+  String familyTheyShare(int count);
+
+  /// Family screen section header.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get familyMembers;
+
+  /// The user's own row in the member list.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (you)'**
+  String familyYou(String name);
+
+  /// Member row: this member owns the family.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get familyOwner;
+
+  /// Member row: when they joined.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined {date}'**
+  String familyJoined(String date);
+
+  /// Member row: how many items they share.
+  ///
+  /// In en, this message translates to:
+  /// **'shares {count, plural, =0{nothing yet} =1{1 item} other{{count} items}}'**
+  String familyMemberShares(int count);
+
+  /// Tooltip of the owner's menu button on a member row.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for {name}'**
+  String familyMemberOptions(String name);
+
+  /// Owner's menu on a member, and the confirm button.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from family'**
+  String get familyRemove;
+
+  /// Confirm dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String familyRemoveTitle(String name);
+
+  /// Confirm dialog text.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will stop seeing what the family shares, and the family will stop seeing what {name} shares.'**
+  String familyRemoveBody(String name);
+
+  /// Button on the Family screen and title of s-family-invite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite someone'**
+  String get familyInvite;
+
+  /// Button and confirm button.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave family'**
+  String get familyLeave;
+
+  /// Confirm dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the family?'**
+  String get familyLeaveTitle;
+
+  /// Confirm dialog text; names like "Sara and Adam".
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll stop seeing what {names} share, and they\'ll stop seeing what you share. Your items stay on this phone and stop being shared.'**
+  String familyLeaveBody(String names);
+
+  /// Confirm dialog text when the user is the only member.
+  ///
+  /// In en, this message translates to:
+  /// **'The family will be deleted. Your items stay on this phone and stop being shared.'**
+  String get familyLeaveBodyAlone;
+
+  /// Joins the last two names in a list: "Sara and Adam".
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {last}'**
+  String familyAnd(String first, String last);
+
+  /// Create a family: field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Family name'**
+  String get familyNameLabel;
+
+  /// Create a family: example in the empty field.
+  ///
+  /// In en, this message translates to:
+  /// **'The Kamil family'**
+  String get familyNameHint;
+
+  /// Create a family: error when the name is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the family a name'**
+  String get familyNameRequired;
+
+  /// Create and join: field label for the name the family sees.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get familyYourName;
+
+  /// Help under the Your name field.
+  ///
+  /// In en, this message translates to:
+  /// **'What your family sees, as in \"Shared by Sara\"'**
+  String get familyYourNameHelp;
+
+  /// Error when Your name is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the name your family will see'**
+  String get familyYourNameRequired;
+
+  /// Create a family sheet: confirm button.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get familyCreateAction;
+
+  /// Invite screen explainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this code to someone you trust. They enter it in Renewly → Settings → Family sharing → Join with a code.'**
+  String get familyInviteBody;
+
+  /// Under the invite code.
+  ///
+  /// In en, this message translates to:
+  /// **'Works once · expires {date}'**
+  String familyInviteExpiry(String date);
+
+  /// Invite screen: opens the share sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Share code'**
+  String get familyInviteShare;
+
+  /// Invite screen: cancels the code.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this code'**
+  String get familyInviteCancel;
+
+  /// Text sent through the share sheet with an invite code.
+  ///
+  /// In en, this message translates to:
+  /// **'Join my family on Renewly. Open Settings → Family sharing → Join with a code and enter {code}. It works once and expires in 7 days.'**
+  String familyInviteMessage(String code);
+
+  /// Privacy note heading on the invite and join screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Only what you choose'**
+  String get familyPrivacyTitle;
+
+  /// Privacy note text.
+  ///
+  /// In en, this message translates to:
+  /// **'Your family sees only the items you turn on Share with family for, and can\'t change them. Scans stay on the phone that took them.'**
+  String get familyPrivacyBody;
+
+  /// Title of s-family-join.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a family'**
+  String get familyJoinTitle;
+
+  /// Join screen: code field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite code'**
+  String get familyCodeLabel;
+
+  /// Join screen: the family a valid code belongs to.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining {name}'**
+  String familyJoining(String name);
+
+  /// Join screen text; names like "Sufyan, Sara and Adam".
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll see what {names} share. They\'ll see only the items you choose to share, and can\'t change them. Your scans stay on this phone.'**
+  String familyJoinBody(String names);
+
+  /// Join screen: confirm button.
+  ///
+  /// In en, this message translates to:
+  /// **'Join family'**
+  String get familyJoinAction;
+
+  /// Join screen: leave without joining.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get familyNotNow;
+
+  /// Family error.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Try again when you\'re connected.'**
+  String get familyProblemOffline;
+
+  /// Family error.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is wrong or has expired.'**
+  String get familyProblemInvite;
+
+  /// Family error.
+  ///
+  /// In en, this message translates to:
+  /// **'That family already has 6 members.'**
+  String get familyProblemFull;
+
+  /// Family error.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re already in a family. Leave it first.'**
+  String get familyProblemAlreadyIn;
+
+  /// Family error.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the family\'s owner can do that.'**
+  String get familyProblemNotOwner;
+
+  /// Family error.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to share with your family.'**
+  String get familyProblemSignedOut;
+
+  /// Family error.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work. Try again.'**
+  String get familyProblemFailed;
+
+  /// Button: retry loading the invite code.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get familyTryAgain;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
