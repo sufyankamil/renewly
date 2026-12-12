@@ -1081,10 +1081,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get docFormScanTitle => 'Check details';
 
   @override
-  String get docFormScanNote =>
-      'Your scan is kept with this document, on this phone only. Fill in the details below.';
-
-  @override
   String get docFormSkipScan => 'Skip scan';
 
   @override
@@ -1164,4 +1160,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchPromptTitle => 'Search Renewly';
+
+  @override
+  String get docFormReading => 'Reading your scan…';
+
+  @override
+  String get docFormReadTitle => 'We read these from your scan';
+
+  @override
+  String get docFormReadBody => 'Please check them before saving. Your scan stays on this phone.';
+
+  @override
+  String get docFormNotReadTitle => 'We couldn\'t read the details';
+
+  @override
+  String get docFormNotReadBody => 'Fill them in below. Your scan stays on this phone.';
+
+  @override
+  String get docFormFromScan => 'From your scan';
+
+  @override
+  String get docFormNotFound => 'Not found on the scan';
+
+  @override
+  String get kindPassport => 'Passport';
+
+  @override
+  String get kindEmiratesId => 'Emirates ID';
+
+  @override
+  String get kindNationalId => 'ID card';
+
+  @override
+  String get kindDrivingLicence => 'Driving licence';
+
+  @override
+  String get kindResidencePermit => 'Residence permit';
+
+  @override
+  String get kindVisa => 'Visa';
+
+  @override
+  String get kindVehicleRegistration => 'Vehicle registration';
+
+  @override
+  String get kindInsurancePolicy => 'Insurance policy';
+
+  @override
+  String get kindHealthCard => 'Health card';
+
+  @override
+  String get kindWarranty => 'Warranty';
+
+  @override
+  String get kindReceipt => 'Receipt';
+
+  @override
+  String get kindTenancyContract => 'Tenancy contract';
 }

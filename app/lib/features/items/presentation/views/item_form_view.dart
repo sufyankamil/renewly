@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/core/services/document_scanner.dart';
 import 'package:renewly/core/theme/app_colors.dart';
+import 'package:renewly/core/theme/app_theme.dart';
 import 'package:renewly/features/items/domain/item.dart';
 import 'package:renewly/features/items/presentation/view_models/item_form_state.dart';
 import 'package:renewly/features/items/presentation/view_models/item_form_view_model.dart';
@@ -51,9 +52,9 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
 
   /// Opens the scanner over the form. Cancelling it closes the form too: nothing was added.
   Future<void> _scan() async {
-    final outcome = await ref.read(_provider.notifier).scan();
-    if (!mounted) return;
     final l10n = AppLocalizations.of(context);
+    final outcome = await ref.read(_provider.notifier).scan(nameFor: (kind) => kind.label(l10n));
+    if (!mounted) return;
     void tell(String message) =>
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
     switch (outcome) {
@@ -89,6 +90,37 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
     final errors = state.visibleErrors;
     final dateFormat = DateFormat.yMMMd(Localizations.localeOf(context).toString());
     final theme = Theme.of(context);
+    final tones = AppTones.of(context);
+
+    // The scan can fill the name in after the field was built.
+    ref.listen(provider.select((s) => s.title), (_, title) {
+      if (_title.text != title) _title.text = title;
+    });
+
+    /// Marks a field the scan filled in, or highlights one it couldn't.
+    InputDecoration fromScan(InputDecoration decoration, ScanField field) {
+      if (state.fromScan.contains(field)) {
+        return decoration.copyWith(
+          helper: _ScanHint(
+            icon: Icons.auto_awesome,
+            text: l10n.docFormFromScan,
+            color: theme.colorScheme.primary,
+          ),
+        );
+      }
+      if (state.notFound.contains(field)) {
+        final border = theme.inputDecorationTheme.enabledBorder ?? const OutlineInputBorder();
+        return decoration.copyWith(
+          helper: _ScanHint(
+            icon: Icons.help_outline,
+            text: l10n.docFormNotFound,
+            color: tones.soon,
+          ),
+          enabledBorder: border.copyWith(borderSide: BorderSide(color: tones.soon, width: 1.5)),
+        );
+      }
+      return decoration;
+    }
 
     Future<DateTime?> pickDate(DateTime? initial) {
       final now = DateTime.now();
@@ -147,18 +179,15 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
           if (state.hasScan) ...[
             _ScanStrip(pages: state.pages),
             const SizedBox(height: AppSpace.md),
-            Text(
-              l10n.docFormScanNote,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
+            _ScanBanner(reading: state.reading, readSomething: state.fromScan.isNotEmpty),
             const SizedBox(height: AppSpace.xl),
           ],
           DropdownButtonFormField<ItemCategory>(
+            // Rebuilt when the scan picks the type.
+            key: ValueKey(state.category),
             initialValue: state.category,
             isExpanded: true,
-            decoration: InputDecoration(labelText: l10n.docFormType),
+            decoration: fromScan(InputDecoration(labelText: l10n.docFormType), ScanField.type),
             items: [
               for (final category in ItemCategory.values)
                 DropdownMenuItem(
@@ -181,13 +210,16 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
             maxLength: 120,
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.next,
-            decoration: InputDecoration(
-              labelText: l10n.docFormName,
-              hintText: l10n.docFormNameHint,
-              counterText: '',
-              errorText: errors.contains(ItemFormError.titleRequired)
-                  ? l10n.docFormNameError
-                  : null,
+            decoration: fromScan(
+              InputDecoration(
+                labelText: l10n.docFormName,
+                hintText: l10n.docFormNameHint,
+                counterText: '',
+                errorText: errors.contains(ItemFormError.titleRequired)
+                    ? l10n.docFormNameError
+                    : null,
+              ),
+              ScanField.name,
             ),
           ),
           const SizedBox(height: 16),
@@ -204,6 +236,7 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
                     if (date != null) viewModel.setIssued(date);
                   },
                   onClear: () => viewModel.setIssued(null),
+                  decorate: (decoration) => fromScan(decoration, ScanField.issued),
                 ),
               ),
               const SizedBox(width: 12),
@@ -217,6 +250,7 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
                     if (date != null) viewModel.setExpires(date);
                   },
                   onClear: () => viewModel.setExpires(null),
+                  decorate: (decoration) => fromScan(decoration, ScanField.expires),
                 ),
               ),
             ],
@@ -308,6 +342,94 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
   }
 }
 
+/// What happened to the scan's text: being read, read, or not readable.
+class _ScanBanner extends StatelessWidget {
+  const new({required this.reading, required this.readSomething});
+
+  final bool reading;
+  final bool readSomething;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final tones = AppTones.of(context);
+    final (title, body) = reading
+        ? (l10n.docFormReading, null)
+        : readSomething
+        ? (l10n.docFormReadTitle, l10n.docFormReadBody)
+        : (l10n.docFormNotReadTitle, l10n.docFormNotReadBody);
+    return Semantics(
+      liveRegion: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: readSomething || reading ? tones.documentSoft : tones.soonSoft,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.lg),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (reading)
+                const SizedBox.square(
+                  dimension: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              else
+                Icon(
+                  readSomething ? Icons.auto_awesome : Icons.edit_note,
+                  size: 20,
+                  color: readSomething ? tones.document : tones.soon,
+                ),
+              const SizedBox(width: AppSpace.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: theme.textTheme.titleSmall),
+                    if (body != null) ...[
+                      const SizedBox(height: AppSpace.xs),
+                      Text(
+                        body,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A small line under a field: "From your scan" or "Not found on the scan".
+class _ScanHint extends StatelessWidget {
+  const new({required this.icon, required this.text, required this.color});
+
+  final IconData icon;
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodySmall?.copyWith(color: color);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: color),
+        const SizedBox(width: AppSpace.xs),
+        Flexible(child: Text(text, style: style)),
+      ],
+    );
+  }
+}
+
 /// Thumbnails of the scanned pages, side by side.
 class _ScanStrip extends StatelessWidget {
   const new({required this.pages});
@@ -353,6 +475,7 @@ class _DateField extends StatelessWidget {
     required this.format,
     required this.onPick,
     required this.onClear,
+    required this.decorate,
   });
 
   final String label;
@@ -360,6 +483,9 @@ class _DateField extends StatelessWidget {
   final DateFormat format;
   final VoidCallback onPick;
   final VoidCallback onClear;
+
+  /// Adds the scan's mark or highlight, if any.
+  final InputDecoration Function(InputDecoration) decorate;
 
   @override
   Widget build(BuildContext context) {
@@ -371,15 +497,17 @@ class _DateField extends StatelessWidget {
         onTap: onPick,
         borderRadius: BorderRadius.circular(4),
         child: InputDecorator(
-          decoration: InputDecoration(
-            labelText: label,
-            suffixIcon: date == null
-                ? const Icon(Icons.calendar_today_outlined)
-                : IconButton(
-                    tooltip: l10n.docFormClearDate,
-                    icon: const Icon(Icons.close),
-                    onPressed: onClear,
-                  ),
+          decoration: decorate(
+            InputDecoration(
+              labelText: label,
+              suffixIcon: date == null
+                  ? const Icon(Icons.calendar_today_outlined)
+                  : IconButton(
+                      tooltip: l10n.docFormClearDate,
+                      icon: const Icon(Icons.close),
+                      onPressed: onClear,
+                    ),
+            ),
           ),
           child: Text(date == null ? l10n.docFormNoDate : format.format(date)),
         ),

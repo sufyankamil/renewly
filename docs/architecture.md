@@ -127,6 +127,12 @@ flowchart LR
 - The form picks the new document's id before scanning, so the pages are stored under it. Saving keeps them. Leaving without saving, or "Skip scan", deletes them.
 - Deleting a document deletes its pages. Pages whose document is gone (deleted on another device, never saved because the app closed) are removed by `ScanCleanup` on app start. When another account signs in (§3.6), `SyncEngine` clears the scans with the rows.
 
+**Reading scans on the device (#62).** After the pages are stored, `OcrService` (`core/services/`, Google ML Kit text recognition, Latin script, offline) reads them. The pure `ScanReader` (`features/items/domain/scan_reading.dart`) turns the text into a `ScanReading`: the kind of document from its wording, and the issue and expiry dates from their labels ("Date of expiry", "Valid until", "Invoice date"; dates of birth are skipped), each a `ScanGuess` with a confidence. `ItemFormViewModel` fills in only guesses at or above `ScanReading.threshold` (0.5), and only in fields the user hasn't changed. It records them in `fromScan`, which the form marks, and the empty ones in `notFound`, which it highlights.
+
+- No field ever holds text copied from the scan. The suggested name is the kind of document in the user's language, so a document or ID number can't reach a field, and nothing from the scan syncs.
+- `ScanText.redact` removes machine-readable zone lines, long digit runs and letter-digit codes (passport, ID and card numbers) before the text is kept in `scans/<item id>/text.txt` beside the pages, for search later. It is deleted with the pages and never logged.
+- Reading is a help: if ML Kit fails, the form is simply left to fill in. Server-side AI extraction (#63, #64) builds on the same marks.
+
 ## 5. Reminders
 
 - Each item has reminder offsets (documents default to 60/30/7 days, subscriptions to 3 days). Every reminder fires at the reminder time the user picks in Settings (`s-settings`, default 09:00 local). It is stored on the device in `user_settings.reminder_time` (`HH:mm`). The same table holds the default currency for new subscriptions (null follows the device's region, `defaultCurrencyProvider`).

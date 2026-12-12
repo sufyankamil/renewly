@@ -1106,10 +1106,6 @@
   "@docFormScanTitle": {
     "description": "Title of the document form after a scan."
   },
-  "docFormScanNote": "Your scan is kept with this document, on this phone only. Fill in the details below.",
-  "@docFormScanNote": {
-    "description": "Above the form after a scan."
-  },
   "docFormSkipScan": "Skip scan",
   "@docFormSkipScan": {
     "description": "App bar action on the form after a scan: drops the scan and keeps the form."
@@ -1213,5 +1209,81 @@
   "searchPromptTitle": "Search Renewly",
   "@searchPromptTitle": {
     "description": "Search screen before anything is typed. Above searchPrompt."
+  },
+  "docFormReading": "Reading your scan…",
+  "@docFormReading": {
+    "description": "Banner on the form while the scan's text is read on the device."
+  },
+  "docFormReadTitle": "We read these from your scan",
+  "@docFormReadTitle": {
+    "description": "Banner title when some fields were filled in from the scan."
+  },
+  "docFormReadBody": "Please check them before saving. Your scan stays on this phone.",
+  "@docFormReadBody": {
+    "description": "Under docFormReadTitle."
+  },
+  "docFormNotReadTitle": "We couldn't read the details",
+  "@docFormNotReadTitle": {
+    "description": "Banner title when nothing could be read from the scan."
+  },
+  "docFormNotReadBody": "Fill them in below. Your scan stays on this phone.",
+  "@docFormNotReadBody": {
+    "description": "Under docFormNotReadTitle."
+  },
+  "docFormFromScan": "From your scan",
+  "@docFormFromScan": {
+    "description": "Under a field filled in from the scan, until the user changes it."
+  },
+  "docFormNotFound": "Not found on the scan",
+  "@docFormNotFound": {
+    "description": "Under an empty field the scan couldn't fill in."
+  },
+  "kindPassport": "Passport",
+  "@kindPassport": {
+    "description": "Suggested document name when a scan looks like a passport."
+  },
+  "kindEmiratesId": "Emirates ID",
+  "@kindEmiratesId": {
+    "description": "Suggested document name for an Emirates ID card."
+  },
+  "kindNationalId": "ID card",
+  "@kindNationalId": {
+    "description": "Suggested document name for a national identity card."
+  },
+  "kindDrivingLicence": "Driving licence",
+  "@kindDrivingLicence": {
+    "description": "Suggested document name for a driving licence."
+  },
+  "kindResidencePermit": "Residence permit",
+  "@kindResidencePermit": {
+    "description": "Suggested document name for a residence permit."
+  },
+  "kindVisa": "Visa",
+  "@kindVisa": {
+    "description": "Suggested document name for a visa."
+  },
+  "kindVehicleRegistration": "Vehicle registration",
+  "@kindVehicleRegistration": {
+    "description": "Suggested document name for a vehicle registration card."
+  },
+  "kindInsurancePolicy": "Insurance policy",
+  "@kindInsurancePolicy": {
+    "description": "Suggested document name for an insurance policy."
+  },
+  "kindHealthCard": "Health card",
+  "@kindHealthCard": {
+    "description": "Suggested document name for a health or medical card."
+  },
+  "kindWarranty": "Warranty",
+  "@kindWarranty": {
+    "description": "Suggested document name for a warranty."
+  },
+  "kindReceipt": "Receipt",
+  "@kindReceipt": {
+    "description": "Suggested document name for a receipt or invoice."
+  },
+  "kindTenancyContract": "Tenancy contract",
+  "@kindTenancyContract": {
+    "description": "Suggested document name for a tenancy contract."
   }
 }

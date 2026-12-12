@@ -1844,12 +1844,6 @@ abstract class AppLocalizations {
   /// **'Check details'**
   String get docFormScanTitle;
 
-  /// Above the form after a scan.
-  ///
-  /// In en, this message translates to:
-  /// **'Your scan is kept with this document, on this phone only. Fill in the details below.'**
-  String get docFormScanNote;
-
   /// App bar action on the form after a scan: drops the scan and keeps the form.
   ///
   /// In en, this message translates to:
@@ -1963,6 +1957,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search Renewly'**
   String get searchPromptTitle;
+
+  /// Banner on the form while the scan's text is read on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading your scan…'**
+  String get docFormReading;
+
+  /// Banner title when some fields were filled in from the scan.
+  ///
+  /// In en, this message translates to:
+  /// **'We read these from your scan'**
+  String get docFormReadTitle;
+
+  /// Under docFormReadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check them before saving. Your scan stays on this phone.'**
+  String get docFormReadBody;
+
+  /// Banner title when nothing could be read from the scan.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t read the details'**
+  String get docFormNotReadTitle;
+
+  /// Under docFormNotReadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill them in below. Your scan stays on this phone.'**
+  String get docFormNotReadBody;
+
+  /// Under a field filled in from the scan, until the user changes it.
+  ///
+  /// In en, this message translates to:
+  /// **'From your scan'**
+  String get docFormFromScan;
+
+  /// Under an empty field the scan couldn't fill in.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found on the scan'**
+  String get docFormNotFound;
+
+  /// Suggested document name when a scan looks like a passport.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport'**
+  String get kindPassport;
+
+  /// Suggested document name for an Emirates ID card.
+  ///
+  /// In en, this message translates to:
+  /// **'Emirates ID'**
+  String get kindEmiratesId;
+
+  /// Suggested document name for a national identity card.
+  ///
+  /// In en, this message translates to:
+  /// **'ID card'**
+  String get kindNationalId;
+
+  /// Suggested document name for a driving licence.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving licence'**
+  String get kindDrivingLicence;
+
+  /// Suggested document name for a residence permit.
+  ///
+  /// In en, this message translates to:
+  /// **'Residence permit'**
+  String get kindResidencePermit;
+
+  /// Suggested document name for a visa.
+  ///
+  /// In en, this message translates to:
+  /// **'Visa'**
+  String get kindVisa;
+
+  /// Suggested document name for a vehicle registration card.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle registration'**
+  String get kindVehicleRegistration;
+
+  /// Suggested document name for an insurance policy.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance policy'**
+  String get kindInsurancePolicy;
+
+  /// Suggested document name for a health or medical card.
+  ///
+  /// In en, this message translates to:
+  /// **'Health card'**
+  String get kindHealthCard;
+
+  /// Suggested document name for a warranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty'**
+  String get kindWarranty;
+
+  /// Suggested document name for a receipt or invoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get kindReceipt;
+
+  /// Suggested document name for a tenancy contract.
+  ///
+  /// In en, this message translates to:
+  /// **'Tenancy contract'**
+  String get kindTenancyContract;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

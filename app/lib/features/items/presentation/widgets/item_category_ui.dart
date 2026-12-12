@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/features/items/domain/item.dart';
+import 'package:renewly/features/items/domain/scan_reading.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
 
 /// How a document category is shown: its name and icon.
@@ -22,5 +23,23 @@ extension ItemCategoryUi on ItemCategory {
     ItemCategory.home => Icons.home_outlined,
     ItemCategory.health => Icons.health_and_safety_outlined,
     ItemCategory.other => Icons.folder_outlined,
+  };
+}
+
+extension DocumentKindUi on DocumentKind {
+  /// The suggested name of a scanned document of this kind.
+  String label(AppLocalizations l10n) => switch (this) {
+    DocumentKind.passport => l10n.kindPassport,
+    DocumentKind.emiratesId => l10n.kindEmiratesId,
+    DocumentKind.nationalId => l10n.kindNationalId,
+    DocumentKind.drivingLicence => l10n.kindDrivingLicence,
+    DocumentKind.residencePermit => l10n.kindResidencePermit,
+    DocumentKind.visa => l10n.kindVisa,
+    DocumentKind.vehicleRegistration => l10n.kindVehicleRegistration,
+    DocumentKind.insurancePolicy => l10n.kindInsurancePolicy,
+    DocumentKind.healthCard => l10n.kindHealthCard,
+    DocumentKind.warranty => l10n.kindWarranty,
+    DocumentKind.receipt => l10n.kindReceipt,
+    DocumentKind.tenancyContract => l10n.kindTenancyContract,
   };
 }

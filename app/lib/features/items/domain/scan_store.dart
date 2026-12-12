@@ -10,7 +10,14 @@ abstract interface class ScanStore {
   /// Document [itemId]'s page images in order, or none.
   Future<List<String>> pages(String itemId);
 
-  /// Deletes document [itemId]'s pages. Does nothing if it has none.
+  /// Keeps the text read from document [itemId]'s pages, replacing any kept before. Callers
+  /// pass it through `ScanText.redact` first, so no document number is stored.
+  Future<void> saveText(String itemId, String text);
+
+  /// The text kept for document [itemId], or null.
+  Future<String?> text(String itemId);
+
+  /// Deletes document [itemId]'s pages and text. Does nothing if it has none.
   Future<void> deletePages(String itemId);
 
   /// Deletes the pages of every document whose id isn't in [keep]: documents deleted here,
