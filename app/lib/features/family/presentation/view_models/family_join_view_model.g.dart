@@ -47,7 +47,7 @@ final class FamilyJoinViewModelProvider
   }
 }
 
-String _$familyJoinViewModelHash() => r'ef81596ed63692f1c878f994e37fb703bc41b240';
+String _$familyJoinViewModelHash() => r'163b2d8a06c1b8804c07eceeeb69693b94b4f53e';
 
 /// ViewModel for Join a family (`s-family-join`): looks the code up as soon as it has 8
 /// characters, shows who's in the family, then joins.

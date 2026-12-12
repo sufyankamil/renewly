@@ -114,18 +114,7 @@ abstract final class InviteCodes {
   static bool looksValid(String typed) => _valid.hasMatch(normalize(typed));
 }
 
-/// A first guess at the name the family sees, from the account's email: "sara.k@mail.com"
-/// gives "Sara". The user can change it before creating or joining.
+/// The name a member shows the family ("Shared by Sara"), typed by the user.
 abstract final class DisplayNames {
   static const maxLength = 40;
-
-  static String suggest(String? email) {
-    final local = (email ?? '').split('@').first;
-    final first = local
-        .split(RegExp(r'[._\-+0-9]'))
-        .firstWhere((part) => part.isNotEmpty, orElse: () => '');
-    if (first.isEmpty) return '';
-    final name = first[0].toUpperCase() + first.substring(1).toLowerCase();
-    return name.length > maxLength ? name.substring(0, maxLength) : name;
-  }
 }

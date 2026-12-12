@@ -2531,7 +2531,7 @@ abstract class AppLocalizations {
   /// Create a family: example in the empty field.
   ///
   /// In en, this message translates to:
-  /// **'The Kamil family'**
+  /// **'e.g. Home, or The Smiths'**
   String get familyNameHint;
 
   /// Create a family: error when the name is empty.
@@ -2719,6 +2719,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Each currency is totalled on its own: Renewly doesn\'t convert between them.'**
   String get subsNotConverted;
+
+  /// Example in the empty Your name field.
+  ///
+  /// In en, this message translates to:
+  /// **'First name'**
+  String get familyYourNameHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

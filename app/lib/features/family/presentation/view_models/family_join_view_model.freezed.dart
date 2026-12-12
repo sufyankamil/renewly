@@ -17,8 +17,7 @@ mixin _$FamilyJoinState {
 
 /// The family behind the code typed so far: data(null) until it looks like a code, then
 /// loading, then the preview or a [FamilyException].
- AsyncValue<InvitePreview?> get preview;/// A first guess at the name the family sees, from the account's email.
- String get suggestedName;
+ AsyncValue<InvitePreview?> get preview;
 /// Create a copy of FamilyJoinState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +29,20 @@ $FamilyJoinStateCopyWith<FamilyJoinState> get copyWith => _$FamilyJoinStateCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as FamilyJoinState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FamilyJoinState&&(identical(other.preview, _this.preview) || other.preview == _this.preview)&&(identical(other.suggestedName, _this.suggestedName) || other.suggestedName == _this.suggestedName));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FamilyJoinState&&(identical(other.preview, _this.preview) || other.preview == _this.preview));
 }
 
 
 @override
 int get hashCode {
   final _this = this as FamilyJoinState;
-  return Object.hash(runtimeType,_this.preview,_this.suggestedName);
+  return Object.hash(runtimeType,_this.preview);
 }
 
 @override
 String toString() {
   final _this = this as FamilyJoinState;
-  return 'FamilyJoinState(preview: ${_this.preview}, suggestedName: ${_this.suggestedName})';
+  return 'FamilyJoinState(preview: ${_this.preview})';
 }
 
 
@@ -54,7 +53,7 @@ abstract mixin class $FamilyJoinStateCopyWith<$Res>  {
   factory $FamilyJoinStateCopyWith(FamilyJoinState value, $Res Function(FamilyJoinState) _then) = _$FamilyJoinStateCopyWithImpl;
 @useResult
 $Res call({
- AsyncValue<InvitePreview?> preview, String suggestedName
+ AsyncValue<InvitePreview?> preview
 });
 
 
@@ -71,11 +70,10 @@ class _$FamilyJoinStateCopyWithImpl<$Res>
 
 /// Create a copy of FamilyJoinState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? preview = null,Object? suggestedName = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? preview = null,}) {
   return _then(FamilyJoinState(
 preview: null == preview ? _self.preview : preview // ignore: cast_nullable_to_non_nullable
-as AsyncValue<InvitePreview?>,suggestedName: null == suggestedName ? _self.suggestedName : suggestedName // ignore: cast_nullable_to_non_nullable
-as String,
+as AsyncValue<InvitePreview?>,
   ));
 }
 
@@ -160,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AsyncValue<InvitePreview?> preview,  String suggestedName)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AsyncValue<InvitePreview?> preview)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _FamilyJoinState() when $default != null:
-return $default(_that.preview,_that.suggestedName);case _:
+return $default(_that.preview);case _:
   return orElse();
 
 }
@@ -181,10 +179,10 @@ return $default(_that.preview,_that.suggestedName);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AsyncValue<InvitePreview?> preview,  String suggestedName)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AsyncValue<InvitePreview?> preview)  $default,) {final _that = this;
 switch (_that) {
 case _FamilyJoinState():
-return $default(_that.preview,_that.suggestedName);case _:
+return $default(_that.preview);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +199,10 @@ return $default(_that.preview,_that.suggestedName);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AsyncValue<InvitePreview?> preview,  String suggestedName)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AsyncValue<InvitePreview?> preview)?  $default,) {final _that = this;
 switch (_that) {
 case _FamilyJoinState() when $default != null:
-return $default(_that.preview,_that.suggestedName);case _:
+return $default(_that.preview);case _:
   return null;
 
 }
@@ -216,14 +214,12 @@ return $default(_that.preview,_that.suggestedName);case _:
 
 
 class _FamilyJoinState implements FamilyJoinState {
-  const _FamilyJoinState({this.preview = const AsyncData<InvitePreview?>(null), this.suggestedName = ''});
+  const _FamilyJoinState({this.preview = const AsyncData<InvitePreview?>(null)});
   
 
 /// The family behind the code typed so far: data(null) until it looks like a code, then
 /// loading, then the preview or a [FamilyException].
 @override@JsonKey() final  AsyncValue<InvitePreview?> preview;
-/// A first guess at the name the family sees, from the account's email.
-@override@JsonKey() final  String suggestedName;
 
 /// Create a copy of FamilyJoinState
 /// with the given fields replaced by the non-null parameter values.
@@ -235,18 +231,18 @@ _$FamilyJoinStateCopyWith<_FamilyJoinState> get copyWith => __$FamilyJoinStateCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FamilyJoinState&&(identical(other.preview, preview) || other.preview == preview)&&(identical(other.suggestedName, suggestedName) || other.suggestedName == suggestedName));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FamilyJoinState&&(identical(other.preview, preview) || other.preview == preview));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,preview,suggestedName);
+    return Object.hash(runtimeType,preview);
 }
 
 @override
 String toString() {
-    return 'FamilyJoinState(preview: $preview, suggestedName: $suggestedName)';
+    return 'FamilyJoinState(preview: $preview)';
 }
 
 
@@ -257,7 +253,7 @@ abstract mixin class _$FamilyJoinStateCopyWith<$Res> implements $FamilyJoinState
   factory _$FamilyJoinStateCopyWith(_FamilyJoinState value, $Res Function(_FamilyJoinState) _then) = __$FamilyJoinStateCopyWithImpl;
 @override @useResult
 $Res call({
- AsyncValue<InvitePreview?> preview, String suggestedName
+ AsyncValue<InvitePreview?> preview
 });
 
 
@@ -274,11 +270,10 @@ class __$FamilyJoinStateCopyWithImpl<$Res>
 
 /// Create a copy of FamilyJoinState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? preview = null,Object? suggestedName = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? preview = null,}) {
   return _then(_FamilyJoinState(
 preview: null == preview ? _self.preview : preview // ignore: cast_nullable_to_non_nullable
-as AsyncValue<InvitePreview?>,suggestedName: null == suggestedName ? _self.suggestedName : suggestedName // ignore: cast_nullable_to_non_nullable
-as String,
+as AsyncValue<InvitePreview?>,
   ));
 }
 

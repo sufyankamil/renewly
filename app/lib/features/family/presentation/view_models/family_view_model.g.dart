@@ -38,7 +38,7 @@ final class FamilyViewModelProvider extends $StreamNotifierProvider<FamilyViewMo
   FamilyViewModel create() => FamilyViewModel();
 }
 
-String _$familyViewModelHash() => r'0c57c2de184871813ff02da6f49be14a1e30ee13';
+String _$familyViewModelHash() => r'c7df3d9e7dbdc45a3b8fe4000d361e89f6d27cbf';
 
 /// ViewModel for the Family screen (`s-family`): no family yet (create or join), or the
 /// members with invite, remove and leave.

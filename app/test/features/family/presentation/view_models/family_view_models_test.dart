@@ -40,10 +40,10 @@ void main() {
   );
 
   group('FamilyViewModel', () {
-    test('signed in without a family: suggests a name from the email', () async {
+    test('signed in without a family', () async {
       final c = container()..listen(familyViewModelProvider, (_, _) {});
       final state = await c.read(familyViewModelProvider.future);
-      expect((state.signedIn, state.family, state.suggestedName), (true, null, 'Sara'));
+      expect((state.signedIn, state.family), (true, null));
       verify(() => repository.watch('me')).called(1);
     });
 
@@ -111,7 +111,6 @@ void main() {
       when(() => repository.join(code: 'K7QM4XPA', displayName: 'Sara')).thenAnswer((_) async {});
       final c = container()..listen(familyJoinViewModelProvider, (_, _) {});
       final viewModel = c.read(familyJoinViewModelProvider.notifier);
-      expect(c.read(familyJoinViewModelProvider).suggestedName, 'Sara');
 
       await viewModel.codeChanged('K7QM');
       expect(c.read(familyJoinViewModelProvider).preview, const AsyncData<InvitePreview?>(null));

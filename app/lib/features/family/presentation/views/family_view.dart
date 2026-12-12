@@ -78,7 +78,7 @@ class _NoFamily extends ConsumerWidget {
         const SizedBox(height: AppSpace.xl),
         FilledButton.icon(
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-          onPressed: () => _CreateSheet.show(context, state.suggestedName),
+          onPressed: () => _CreateSheet.show(context),
           icon: const Icon(Icons.add),
           label: Text(l10n.familyCreate),
         ),
@@ -303,17 +303,14 @@ class _MemberRow extends StatelessWidget {
 
 /// Create a family: its name and the user's own name.
 class _CreateSheet extends ConsumerStatefulWidget {
-  const new(this.suggestedName);
+  const new();
 
-  final String suggestedName;
-
-  static Future<void> show(BuildContext context, String suggestedName) =>
-      showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        showDragHandle: true,
-        builder: (context) => _CreateSheet(suggestedName),
-      );
+  static Future<void> show(BuildContext context) => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (context) => const _CreateSheet(),
+  );
 
   @override
   ConsumerState<_CreateSheet> createState() => _CreateSheetState();
@@ -322,7 +319,7 @@ class _CreateSheet extends ConsumerStatefulWidget {
 class _CreateSheetState extends ConsumerState<_CreateSheet> {
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
-  late final _you = TextEditingController(text: widget.suggestedName);
+  final _you = TextEditingController();
   bool _busy = false;
   FamilyProblem? _problem;
 

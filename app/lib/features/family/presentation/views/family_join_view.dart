@@ -23,12 +23,6 @@ class _FamilyJoinViewState extends ConsumerState<FamilyJoinView> {
   FamilyProblem? _problem;
 
   @override
-  void initState() {
-    super.initState();
-    _you.text = ref.read(familyJoinViewModelProvider).suggestedName;
-  }
-
-  @override
   void dispose() {
     _code.dispose();
     _you.dispose();

@@ -1514,7 +1514,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get familyNameLabel => 'Family name';
 
   @override
-  String get familyNameHint => 'The Kamil family';
+  String get familyNameHint => 'e.g. Home, or The Smiths';
 
   @override
   String get familyNameRequired => 'Give the family a name';
@@ -1623,4 +1623,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get subsNotConverted =>
       'Each currency is totalled on its own: Renewly doesn\'t convert between them.';
+
+  @override
+  String get familyYourNameHint => 'First name';
 }

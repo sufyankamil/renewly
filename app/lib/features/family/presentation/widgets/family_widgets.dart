@@ -81,6 +81,7 @@ class DisplayNameField extends StatelessWidget {
       autofillHints: const [AutofillHints.givenName],
       decoration: InputDecoration(
         labelText: l10n.familyYourName,
+        hintText: l10n.familyYourNameHint,
         helperText: l10n.familyYourNameHelp,
         counterText: '',
       ),

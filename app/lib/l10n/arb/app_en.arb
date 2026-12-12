@@ -1492,7 +1492,7 @@
   "@familyAnd": {"description": "Joins the last two names in a list: \"Sara and Adam\".", "placeholders": {"first": {"type": "String"}, "last": {"type": "String"}}},
   "familyNameLabel": "Family name",
   "@familyNameLabel": {"description": "Create a family: field label."},
-  "familyNameHint": "The Kamil family",
+  "familyNameHint": "e.g. Home, or The Smiths",
   "@familyNameHint": {"description": "Create a family: example in the empty field."},
   "familyNameRequired": "Give the family a name",
   "@familyNameRequired": {"description": "Create a family: error when the name is empty."},
@@ -1555,5 +1555,7 @@
   "subsSpendShowAll": "Show spending in every currency",
   "@subsSpendShowAll": {"description": "Semantic hint on the You spend card: opens the sheet with all currencies."},
   "subsNotConverted": "Each currency is totalled on its own: Renewly doesn't convert between them.",
-  "@subsNotConverted": {"description": "Note in the Spend by currency sheet."}
+  "@subsNotConverted": {"description": "Note in the Spend by currency sheet."},
+  "familyYourNameHint": "First name",
+  "@familyYourNameHint": {"description": "Example in the empty Your name field."}
 }

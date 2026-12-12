@@ -144,13 +144,16 @@ void main() {
 
       await tester.tap(find.text('Create a family'));
       await tester.pumpAndSettle();
-      // The name the family sees starts from the email.
-      expect(find.widgetWithText(TextFormField, 'Sufyan'), findsOneWidget);
+      // Nothing is guessed: both fields start empty.
+      expect(find.text('e.g. Home, or The Smiths'), findsOneWidget);
+      expect(find.text('First name'), findsOneWidget);
       await tester.tap(find.text('Create'));
       await tester.pumpAndSettle();
       expect(find.text('Give the family a name'), findsOneWidget);
+      expect(find.text('Add the name your family will see'), findsOneWidget);
 
       await tester.enterText(find.widgetWithText(TextFormField, 'Family name'), 'The Kamils');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Your name'), 'Sufyan');
       await tester.tap(find.text('Create'));
       await tester.pumpAndSettle();
 
@@ -262,9 +265,10 @@ void main() {
       expect(find.text('Joining The Kamil family'), findsOneWidget);
       expect(find.textContaining('what Sufyan, Sara and Adam share'), findsOneWidget);
 
+      await tester.enterText(find.widgetWithText(TextFormField, 'Your name'), 'Sara');
       await tester.tap(find.text('Join family'));
       await tester.pumpAndSettle();
-      expect(families.calls.last, 'join K7QM4XPA / Sufyan');
+      expect(families.calls.last, 'join K7QM4XPA / Sara');
     });
 
     testWidgets('a wrong code says so', (tester) async {

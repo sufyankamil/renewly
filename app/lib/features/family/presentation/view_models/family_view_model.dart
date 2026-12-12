@@ -16,9 +16,6 @@ abstract class FamilyState with _$FamilyState {
 
     /// Family sharing needs an account.
     @Default(false) bool signedIn,
-
-    /// A first guess at the name the family sees, from the account's email.
-    @Default('') String suggestedName,
   }) = _FamilyState;
 }
 
@@ -32,13 +29,7 @@ class FamilyViewModel extends _$FamilyViewModel {
     return ref
         .watch(familyRepositoryProvider)
         .watch(user?.id)
-        .map(
-          (family) => FamilyState(
-            family: family,
-            signedIn: user != null,
-            suggestedName: DisplayNames.suggest(user?.email),
-          ),
-        );
+        .map((family) => FamilyState(family: family, signedIn: user != null));
   }
 
   /// Starts a family with the user as owner. Null when it worked.

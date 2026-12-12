@@ -12,7 +12,6 @@ import 'package:renewly/features/subscriptions/presentation/view_models/subscrip
 
 import '../../../../helpers/due_items.dart';
 
-
 import '../../domain/subscription_overview_test.dart' show sub;
 
 class _FakeRepository implements SubscriptionRepository {

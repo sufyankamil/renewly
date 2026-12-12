@@ -22,13 +22,6 @@ void main() {
     expect(FamilyInvite(code: 'K7QM4XPA', expiresAt: DateTime.utc(2026)).display, 'K7QM-4XPA');
   });
 
-  test('the suggested name comes from the email', () {
-    expect(DisplayNames.suggest('sara.k@mail.com'), 'Sara');
-    expect(DisplayNames.suggest('ADAM_99@mail.com'), 'Adam');
-    expect(DisplayNames.suggest('42@mail.com'), '');
-    expect(DisplayNames.suggest(null), '');
-  });
-
   test('a family knows who owns it, who is in it and when it is full', () {
     FamilyMember member(String id, {bool owner = false, bool you = false}) => FamilyMember(
       userId: id,

@@ -17,8 +17,7 @@ mixin _$FamilyState {
 
 /// The user's family, or null when they aren't in one.
  Family? get family;/// Family sharing needs an account.
- bool get signedIn;/// A first guess at the name the family sees, from the account's email.
- String get suggestedName;
+ bool get signedIn;
 /// Create a copy of FamilyState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +29,20 @@ $FamilyStateCopyWith<FamilyState> get copyWith => _$FamilyStateCopyWithImpl<Fami
 @override
 bool operator ==(Object other) {
   final _this = this as FamilyState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FamilyState&&(identical(other.family, _this.family) || other.family == _this.family)&&(identical(other.signedIn, _this.signedIn) || other.signedIn == _this.signedIn)&&(identical(other.suggestedName, _this.suggestedName) || other.suggestedName == _this.suggestedName));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FamilyState&&(identical(other.family, _this.family) || other.family == _this.family)&&(identical(other.signedIn, _this.signedIn) || other.signedIn == _this.signedIn));
 }
 
 
 @override
 int get hashCode {
   final _this = this as FamilyState;
-  return Object.hash(runtimeType,_this.family,_this.signedIn,_this.suggestedName);
+  return Object.hash(runtimeType,_this.family,_this.signedIn);
 }
 
 @override
 String toString() {
   final _this = this as FamilyState;
-  return 'FamilyState(family: ${_this.family}, signedIn: ${_this.signedIn}, suggestedName: ${_this.suggestedName})';
+  return 'FamilyState(family: ${_this.family}, signedIn: ${_this.signedIn})';
 }
 
 
@@ -54,7 +53,7 @@ abstract mixin class $FamilyStateCopyWith<$Res>  {
   factory $FamilyStateCopyWith(FamilyState value, $Res Function(FamilyState) _then) = _$FamilyStateCopyWithImpl;
 @useResult
 $Res call({
- Family? family, bool signedIn, String suggestedName
+ Family? family, bool signedIn
 });
 
 
@@ -71,12 +70,11 @@ class _$FamilyStateCopyWithImpl<$Res>
 
 /// Create a copy of FamilyState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? family = freezed,Object? signedIn = null,Object? suggestedName = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? family = freezed,Object? signedIn = null,}) {
   return _then(FamilyState(
 family: freezed == family ? _self.family : family // ignore: cast_nullable_to_non_nullable
 as Family?,signedIn: null == signedIn ? _self.signedIn : signedIn // ignore: cast_nullable_to_non_nullable
-as bool,suggestedName: null == suggestedName ? _self.suggestedName : suggestedName // ignore: cast_nullable_to_non_nullable
-as String,
+as bool,
   ));
 }
 
@@ -161,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Family? family,  bool signedIn,  String suggestedName)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Family? family,  bool signedIn)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _FamilyState() when $default != null:
-return $default(_that.family,_that.signedIn,_that.suggestedName);case _:
+return $default(_that.family,_that.signedIn);case _:
   return orElse();
 
 }
@@ -182,10 +180,10 @@ return $default(_that.family,_that.signedIn,_that.suggestedName);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Family? family,  bool signedIn,  String suggestedName)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Family? family,  bool signedIn)  $default,) {final _that = this;
 switch (_that) {
 case _FamilyState():
-return $default(_that.family,_that.signedIn,_that.suggestedName);case _:
+return $default(_that.family,_that.signedIn);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +200,10 @@ return $default(_that.family,_that.signedIn,_that.suggestedName);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Family? family,  bool signedIn,  String suggestedName)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Family? family,  bool signedIn)?  $default,) {final _that = this;
 switch (_that) {
 case _FamilyState() when $default != null:
-return $default(_that.family,_that.signedIn,_that.suggestedName);case _:
+return $default(_that.family,_that.signedIn);case _:
   return null;
 
 }
@@ -217,15 +215,13 @@ return $default(_that.family,_that.signedIn,_that.suggestedName);case _:
 
 
 class _FamilyState implements FamilyState {
-  const _FamilyState({this.family, this.signedIn = false, this.suggestedName = ''});
+  const _FamilyState({this.family, this.signedIn = false});
   
 
 /// The user's family, or null when they aren't in one.
 @override final  Family? family;
 /// Family sharing needs an account.
 @override@JsonKey() final  bool signedIn;
-/// A first guess at the name the family sees, from the account's email.
-@override@JsonKey() final  String suggestedName;
 
 /// Create a copy of FamilyState
 /// with the given fields replaced by the non-null parameter values.
@@ -237,18 +233,18 @@ _$FamilyStateCopyWith<_FamilyState> get copyWith => __$FamilyStateCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FamilyState&&(identical(other.family, family) || other.family == family)&&(identical(other.signedIn, signedIn) || other.signedIn == signedIn)&&(identical(other.suggestedName, suggestedName) || other.suggestedName == suggestedName));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FamilyState&&(identical(other.family, family) || other.family == family)&&(identical(other.signedIn, signedIn) || other.signedIn == signedIn));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,family,signedIn,suggestedName);
+    return Object.hash(runtimeType,family,signedIn);
 }
 
 @override
 String toString() {
-    return 'FamilyState(family: $family, signedIn: $signedIn, suggestedName: $suggestedName)';
+    return 'FamilyState(family: $family, signedIn: $signedIn)';
 }
 
 
@@ -259,7 +255,7 @@ abstract mixin class _$FamilyStateCopyWith<$Res> implements $FamilyStateCopyWith
   factory _$FamilyStateCopyWith(_FamilyState value, $Res Function(_FamilyState) _then) = __$FamilyStateCopyWithImpl;
 @override @useResult
 $Res call({
- Family? family, bool signedIn, String suggestedName
+ Family? family, bool signedIn
 });
 
 
@@ -276,12 +272,11 @@ class __$FamilyStateCopyWithImpl<$Res>
 
 /// Create a copy of FamilyState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? family = freezed,Object? signedIn = null,Object? suggestedName = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? family = freezed,Object? signedIn = null,}) {
   return _then(_FamilyState(
 family: freezed == family ? _self.family : family // ignore: cast_nullable_to_non_nullable
 as Family?,signedIn: null == signedIn ? _self.signedIn : signedIn // ignore: cast_nullable_to_non_nullable
-as bool,suggestedName: null == suggestedName ? _self.suggestedName : suggestedName // ignore: cast_nullable_to_non_nullable
-as String,
+as bool,
   ));
 }
 
