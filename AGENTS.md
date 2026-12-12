@@ -98,7 +98,7 @@ app/lib/
 ## 6. Privacy and security (non-negotiable)
 
 - Never store full card numbers, CVVs, document or ID numbers, or passwords. Payment method is a free-text label such as "Visa ending 4821".
-- Document images and OCR text stay on the device. Only item details sync. In a family ([ADR 0004](docs/decisions/0004-family-sharing-shares-everything.md)), those details reach every member's phone; images and OCR text still don't. Cloud image storage, if ever added, must be end-to-end encrypted and opt-in.
+- Document images and OCR text stay on the device. Only item details sync. In a family ([ADR 0004](docs/decisions/0004-family-sharing-chosen-items.md)), the details of items their owner chose to share reach the other members' phones, read-only; images and OCR text still don't. Cloud image storage, if ever added, must be end-to-end encrypted and opt-in.
 - The one exception is AI reading ([ADR 0003](docs/decisions/0003-ai-reading-sends-redacted-text.md)): when the user asks for it on a scan, its *redacted* text, never its images, goes through the `extract-fields` Edge Function to Google's Gemini API (free tier, so Google may use it to improve its products; users are told first). Nothing about it is stored or logged on our server, apart from a per-user daily count.
 - **No secrets in the repo or in the app binary.** The AI provider key lives only in a Supabase Edge Function secret. The app ships with the Supabase URL and publishable (anon) key via `--dart-define-from-file`. That file is git-ignored, with a committed `*.example`.
 - **Every Supabase table has Row Level Security enabled** with policies scoped to `auth.uid()`. A table without RLS fails review.

@@ -178,12 +178,14 @@ Settings → Export data works without an account and sends nothing anywhere its
 
 ## 8. Family sharing (planned, #78)
 
-[ADR 0004](decisions/0004-family-sharing-shares-everything.md): a family of up to 6 accounts shares **everything**. Every member reads, edits and deletes every other member's documents, subscriptions and people. Settings, scans and scan text are not shared.
+[ADR 0004](decisions/0004-family-sharing-chosen-items.md): a family has up to 6 accounts, and each person chooses what to share. A document or subscription is visible to the family only after its owner turns on **Share with family**. Members can see it but not change it. Settings, scans and scan text are never shared.
 
 - **Tables:** `families` (name, owner), `family_members` (family, user, joined at; one family per user) and `family_invites` (code, expires at, used by). All have RLS.
-- **Access:** `people`, `items` and `subscriptions` let a row's owner, or anyone who `public.shares_family_with(user_id)`, select, update and delete it. Inserts stay `user_id = auth.uid()`, so a row's owner is always the person who added it.
-- **Sync:** pulls accept rows owned by family members. Joining, leaving or being removed resets the pull cursor, and rows owned by someone outside the family are dropped from drift.
-- **Reminders:** planned from every row in drift. A Settings switch, Family members' items, leaves out rows the user doesn't own.
+- **Columns:** `items.shared_with_family` and `subscriptions.shared_with_family`, `boolean not null default false`, set by the owner and synced like any other column. drift mirrors them, plus the owner's id and name for display.
+- **Access:** members can select a shared row when `shared_with_family and public.shares_family_with(user_id)`. Insert, update and delete stay owner-only. A person referenced by a shared item can be read for its name and kind.
+- **Sync:** pulls accept other members' shared rows and keep them read-only in drift. Joining, leaving, being removed, or an item stopping being shared resets the pull from others, and rows no longer shared with the user are dropped.
+- **App:** edit actions are hidden on rows the user doesn't own. Detail screens say "Shared by Sara" and "Scan on Sara's phone".
+- **Reminders:** planned from every row in drift. A Settings switch, Shared by family, leaves out rows the user doesn't own.
 - **Backup and export:** only rows the user owns.
 
 ## 7. Environments and configuration
