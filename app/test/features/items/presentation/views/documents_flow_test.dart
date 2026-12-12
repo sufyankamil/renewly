@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/database/app_database.dart';
 import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/core/services/document_scanner.dart';
+import 'package:renewly/core/services/ocr_service.dart';
 import 'package:renewly/features/items/data/drift_item_repository.dart';
 import 'package:renewly/features/items/data/local_scan_store.dart';
 import 'package:renewly/features/items/domain/item.dart';
@@ -27,6 +28,7 @@ void main() {
     String location = AppRoutes.home,
     DocumentScanner? scanner,
     InMemoryScanStore? scans,
+    FakeOcrService? ocr,
   }) async {
     final db = testDatabase();
     addTearDown(db.close);
@@ -42,6 +44,7 @@ void main() {
       overrides: [
         documentScannerProvider.overrideWithValue(scanner ?? FakeDocumentScanner()),
         scanStoreProvider.overrideWithValue(scans ?? InMemoryScanStore()),
+        ocrServiceProvider.overrideWithValue(ocr ?? FakeOcrService()),
       ],
     );
     return db;
@@ -314,6 +317,75 @@ void main() {
       await settleDatabase(tester);
 
       expect(find.bySemanticsLabel(RegExp('Document image')), findsNothing);
+    });
+  });
+
+  group('reading the scan (#62)', () {
+    const captured = ['/cache/DOCUMENT_SCAN_1.jpg'];
+
+    Future<void> scan(WidgetTester tester) async {
+      await tester.tap(find.byTooltip('Add item'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Scan a document or receipt'));
+      await settleDatabase(tester);
+    }
+
+    testWidgets('fills in what it read, marks it, and saves it', (tester) async {
+      final db = await pumpWith(
+        tester,
+        scanner: FakeDocumentScanner(pages: captured),
+        ocr: FakeOcrService(
+          text:
+              'PASSPORT\nPassport No. N1234567\nDate of issue 27 APR 2017\n'
+              'Date of expiry 26 APR 2027',
+        ),
+      );
+
+      await scan(tester);
+
+      expect(find.text('We read these from your scan'), findsOneWidget);
+      expect(
+        find.text('Please check them before saving. Your scan stays on this phone.'),
+        findsOneWidget,
+      );
+      expect(find.text('From your scan'), findsNWidgets(4));
+      expect(find.text('Not found on the scan'), findsNothing);
+      expect(find.widgetWithText(TextField, 'Passport'), findsOneWidget);
+      expect(find.text('Identity'), findsOneWidget);
+      expect(find.text('Apr 26, 2027'), findsOneWidget);
+      expect(find.textContaining('N1234567'), findsNothing);
+
+      // Changing the name takes its mark away.
+      await tester.enterText(find.widgetWithText(TextField, 'Passport'), 'My passport');
+      await tester.pump();
+      expect(find.text('From your scan'), findsNWidgets(3));
+
+      await tester.tap(find.text('Save'));
+      await settleDatabase(tester);
+
+      final saved = (await tester.runAsync(() => DriftItemRepository(db).watchActive().first))!;
+      expect(saved.single.title, 'My passport');
+      expect(saved.single.category, ItemCategory.identity);
+      expect(saved.single.issuedOn, DateTime(2017, 4, 27));
+      expect(saved.single.expiresOn, DateTime(2027, 4, 26));
+    });
+
+    testWidgets('highlights the fields it could not read', (tester) async {
+      await pumpWith(
+        tester,
+        scanner: FakeDocumentScanner(pages: captured),
+        ocr: FakeOcrService(text: 'blurry'),
+      );
+
+      await scan(tester);
+
+      expect(find.text("We couldn't read the details"), findsOneWidget);
+      expect(find.text('From your scan'), findsNothing);
+      expect(find.text('Not found on the scan'), findsNWidgets(3));
+
+      await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Gym card');
+      await tester.pump();
+      expect(find.text('Not found on the scan'), findsNWidgets(2));
     });
   });
 }

@@ -1,4 +1,5 @@
 import 'package:renewly/core/services/document_scanner.dart';
+import 'package:renewly/core/services/ocr_service.dart';
 import 'package:renewly/features/items/domain/scan_store.dart';
 
 /// Returns [pages] (null: the user cancelled) or throws [error], without a camera.
@@ -18,9 +19,16 @@ class FakeDocumentScanner implements DocumentScanner {
   }
 }
 
-/// Pages per document id, in memory. A moved page keeps its source path.
+/// Pages and text per document id, in memory. A moved page keeps its source path.
 class InMemoryScanStore implements ScanStore {
   final byItem = <String, List<String>>{};
+  final texts = <String, String>{};
+
+  @override
+  Future<void> saveText(String itemId, String text) async => texts[itemId] = text;
+
+  @override
+  Future<String?> text(String itemId) async => texts[itemId];
 
   @override
   Future<List<String>> addPages(String itemId, List<String> sourcePaths) async =>
@@ -30,9 +38,31 @@ class InMemoryScanStore implements ScanStore {
   Future<List<String>> pages(String itemId) async => List.of(byItem[itemId] ?? const []);
 
   @override
-  Future<void> deletePages(String itemId) async => byItem.remove(itemId);
+  Future<void> deletePages(String itemId) async {
+    byItem.remove(itemId);
+    texts.remove(itemId);
+  }
 
   @override
-  Future<void> deleteAllExcept(Set<String> keep) async =>
-      byItem.removeWhere((id, _) => !keep.contains(id));
+  Future<void> deleteAllExcept(Set<String> keep) async {
+    byItem.removeWhere((id, _) => !keep.contains(id));
+    texts.removeWhere((id, _) => !keep.contains(id));
+  }
+}
+
+/// Returns [text] for any pages, or throws [error], without ML Kit.
+class FakeOcrService implements OcrService {
+  new({this.text = '', this.error});
+
+  String text;
+  Exception? error;
+  final calls = <List<String>>[];
+
+  @override
+  Future<String> readText(List<String> imagePaths) async {
+    calls.add(imagePaths);
+    final failure = error;
+    if (failure != null) throw failure;
+    return text;
+  }
 }

@@ -286,7 +286,9 @@
           <li>Document numbers are <strong>not</strong> stored by default (privacy).</li>
           <li>Default reminder offsets come from Settings.</li>
           <li>"Add manually" opens this form empty, without the photo. Belongs to is left out until people exist. Saving opens the new document's detail screen.</li>
-          <li>Until the text is read (#62): after a scan the form shows the page thumbnails and empty fields, with "Your scan is kept with this document, on this phone only". "Skip scan" drops the pages. Leaving without saving deletes them.</li>
+          <li>On-device reading (#62): the scan is read on the phone, offline. While it is read the banner says "Reading your scan…". Then it says "We read these from your scan" with a "From your scan" line under each filled field (the AI marker), or "We couldn't read the details". An empty field the scan couldn't fill shows "Not found on the scan" with an amber outline. Changing a field takes its mark away.</li>
+          <li>The name is the kind of document ("Passport", "Warranty"), never text copied from the scan, so a number can't reach it. The person's name in the mock comes with AI extraction (#64).</li>
+          <li>"Skip scan" drops the pages and what was filled in from them, and keeps what the user typed. Leaving without saving deletes the pages.</li>
         </ul></div>
       </div>
 

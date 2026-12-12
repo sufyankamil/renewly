@@ -22,6 +22,9 @@ enum ScanOutcome {
   permissionDenied,
 }
 
+/// Form fields a scan can fill in (issue #62).
+enum ScanField { type, name, issued, expires }
+
 /// Reminder chips offered on the form, in days before the expiry date.
 const itemReminderChoices = [90, 60, 30, 14, 7, 1];
 
@@ -48,6 +51,15 @@ abstract class ItemFormState with _$ItemFormState {
 
     /// True while the scanner is open.
     @Default(false) bool scanning,
+
+    /// True while the scan's text is being read.
+    @Default(false) bool reading,
+
+    /// Fields filled in from the scan and not changed since: marked for the user to check.
+    @Default(<ScanField>{}) Set<ScanField> fromScan,
+
+    /// Fields the scan couldn't fill in, still empty: highlighted for the user to add.
+    @Default(<ScanField>{}) Set<ScanField> notFound,
 
     /// Errors stay hidden until the first save attempt.
     @Default(false) bool showErrors,

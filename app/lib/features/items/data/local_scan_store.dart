@@ -7,6 +7,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'local_scan_store.g.dart';
 
 /// Keeps page images in `<app documents>/scans/<item id>/page-001.jpg`, `page-002.jpg`, ...
+/// and the text read from them in `text.txt` beside them.
 ///
 /// The app's documents folder is private to the app and is what a backup copies
 /// (`docs/architecture.md` §6). Paths are worked out from the root every time, because iOS
@@ -47,6 +48,21 @@ class LocalScanStore implements ScanStore {
   Future<List<String>> pages(String itemId) async {
     final files = await _pageFiles(await _folder(itemId));
     return [for (final file in files) file.path];
+  }
+
+  static const _textFile = 'text.txt';
+
+  @override
+  Future<void> saveText(String itemId, String text) async {
+    final folder = await _folder(itemId);
+    await folder.create(recursive: true);
+    await File('${folder.path}${Platform.pathSeparator}$_textFile').writeAsString(text);
+  }
+
+  @override
+  Future<String?> text(String itemId) async {
+    final file = File('${(await _folder(itemId)).path}${Platform.pathSeparator}$_textFile');
+    return file.existsSync() ? await file.readAsString() : null;
   }
 
   @override
