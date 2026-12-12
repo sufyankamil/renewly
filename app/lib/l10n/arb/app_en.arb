@@ -231,6 +231,14 @@
   "@authOffline": {
     "description": "Snack bar when the server can't be reached."
   },
+  "settingsAccountSignedIn": "Signed in as",
+  "@settingsAccountSignedIn": {
+    "description": "Small label above the email on the Settings account card."
+  },
+  "settingsSignUp": "Sign up",
+  "@settingsSignUp": {
+    "description": "Button on the Settings account card when signed out; opens Create account."
+  },
   "settingsAccountNoEmail": "Your account",
   "@settingsAccountNoEmail": {
     "description": "Account row title when the account has no email."

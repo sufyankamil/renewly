@@ -506,6 +506,18 @@ abstract class AppLocalizations {
   /// **'Can\'t reach Renewly. Check your connection and try again.'**
   String get authOffline;
 
+  /// Small label above the email on the Settings account card.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as'**
+  String get settingsAccountSignedIn;
+
+  /// Button on the Settings account card when signed out; opens Create account.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up'**
+  String get settingsSignUp;
+
   /// Account row title when the account has no email.
   ///
   /// In en, this message translates to:
