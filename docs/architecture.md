@@ -176,6 +176,18 @@ Settings → Export data works without an account and sends nothing anywhere its
 
 `FileSharer` (`core/services/file_sharer.dart`, `share_plus`) opens the system share sheet; the user picks where the file goes.
 
+## 7. Environments and configuration
+
+One Supabase project, `renewly`, serves local builds and production ([ADR 0002](decisions/0002-single-supabase-project.md)). Schema changes are tried on the local stack (`supabase start`) before they reach it.
+
+| | Local builds | Store builds |
+|---|---|---|
+| Supabase project | `renewly` | `renewly` |
+| App config | `app/env/dev.json` (git-ignored, copied from `dev.json.example`) | the same values, from a CI secret once releases are automated |
+| Bundle ID | `com.sufyankamil.renewly` | `com.sufyankamil.renewly` |
+
+Config is passed with `--dart-define-from-file`. Only the Supabase URL and publishable key go into the app. A build without it runs offline only, and sign-in says accounts are coming soon.
+
 ## 8. Family sharing (planned, #78)
 
 [ADR 0004](decisions/0004-family-sharing-chosen-items.md): a family has up to 6 accounts, and each person chooses what to share. A document or subscription is visible to the family only after its owner turns on **Share with family**. Members can see it but not change it. Settings, scans and scan text are never shared.
@@ -188,22 +200,10 @@ Settings → Export data works without an account and sends nothing anywhere its
 - **Reminders:** planned from every row in drift. A Settings switch, Shared by family, leaves out rows the user doesn't own.
 - **Backup and export:** only rows the user owns.
 
-## 8. App lock (#76)
+## 9. App lock (#76)
 
 Settings → App lock asks for Face ID, Touch ID, a fingerprint or the device passcode before Renewly opens. It's kept on the device (`DevicePreferences`) and never syncs.
 
 - `DeviceAuth` (`core/services/device_auth.dart`) wraps `local_auth`. A cancel or any error counts as not passed. Android needs `MainActivity` to be a `FlutterFragmentActivity` and the `USE_BIOMETRIC` permission. iOS needs `NSFaceIDUsageDescription`.
 - `AppLockController` (`features/app_lock/data/`) locks on a cold start, and on return after `AppLockPolicy.grace` (30 seconds) away. The app lifecycle feeds it from `app.dart`: hidden is leaving, inactive covers the screen, and resumed is returning. While the system prompt is up, lifecycle changes don't count as leaving. Turning the switch on or off needs the prompt too.
 - `AppLockGate`, the `MaterialApp.router` builder, puts `LockView` (`s-lock`) over everything while locked, and a plain cover while the app is out of the foreground, so the app switcher snapshot shows no documents.
-
-## 7. Environments and configuration
-
-One Supabase project, `renewly`, serves local builds and production ([ADR 0002](decisions/0002-single-supabase-project.md)). Schema changes are tried on the local stack (`supabase start`) before they reach it.
-
-| | Local builds | Store builds |
-|---|---|---|
-| Supabase project | `renewly` | `renewly` |
-| App config | `app/env/dev.json` (git-ignored, copied from `dev.json.example`) | the same values, from a CI secret once releases are automated |
-| Bundle ID | `com.sufyankamil.renewly` | `com.sufyankamil.renewly` |
-
-Config is passed with `--dart-define-from-file`. Only the Supabase URL and publishable key go into the app. A build without it runs offline only, and sign-in says accounts are coming soon.
