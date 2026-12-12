@@ -75,8 +75,8 @@ void main() {
     await settleDatabase(tester);
 
     expect(find.byType(HomeView), findsOneWidget);
-    expect(find.text('Netflix'), findsOneWidget);
-    expect(find.text('In 31 days'), findsOneWidget);
+    expect(find.text('Netflix'), findsNWidgets(2), reason: 'Next up and the list');
+    expect(find.text('In 31 days'), findsNWidgets(2));
   });
 
   testWidgets('Save stays reachable above an open keyboard', (tester) async {

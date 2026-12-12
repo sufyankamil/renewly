@@ -182,11 +182,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 tracked} other{{count} tracked}}'**
   String homeSummaryTracked(int count);
 
-  /// Summary card line naming the next upcoming item.
+  /// Label above the next upcoming item in the Home summary card; the row opens it.
   ///
   /// In en, this message translates to:
-  /// **'Next: {title}'**
-  String homeSummaryNext(String title);
+  /// **'Next up'**
+  String get homeSummaryNextUp;
 
   /// No description provided for @homeFilterAll.
   ///

@@ -45,7 +45,7 @@ void main() {
     tester,
   ) async {
     final repository = await pumpWith(tester, [netflix]);
-    await tester.tap(find.text('Netflix'));
+    await tester.tap(find.text('Netflix').last);
     await settleDatabase(tester);
 
     await tester.tap(find.widgetWithText(TextButton, 'Edit'));
