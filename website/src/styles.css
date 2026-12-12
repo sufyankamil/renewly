@@ -225,14 +225,6 @@ p {
   text-transform: uppercase;
 }
 
-.soon {
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--soon-soft);
-  color: var(--soon);
-  letter-spacing: 0.04em;
-}
-
 .lead,
 .section-lead {
   color: var(--muted);
