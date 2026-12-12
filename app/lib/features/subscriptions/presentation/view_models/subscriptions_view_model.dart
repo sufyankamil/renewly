@@ -23,8 +23,9 @@ abstract class SubscriptionsState with _$SubscriptionsState {
     /// Cancelled subscriptions, A to Z.
     required List<SubscriptionListItem> archived,
 
-    /// What the active, paid subscriptions cost, one entry per currency, the main one first
-    /// (the default currency, else the one with the most subscriptions).
+    /// What the user's own active, paid subscriptions cost, one entry per currency, the main
+    /// one first (the default currency, else the one with the most subscriptions). What the
+    /// family shares is listed but not counted: someone else pays for it.
     required List<CurrencyTotal> totals,
 
     /// True when an active subscription is in a free trial, which [totals] leave out.
@@ -77,11 +78,12 @@ class SubscriptionsViewModel extends _$SubscriptionsViewModel {
 
     final active = all.where((s) => s.status == SubscriptionStatus.active).toList();
     final archived = all.where((s) => s.status != SubscriptionStatus.active);
+    final own = active.where((s) => s.ownerId == null).toList();
     return SubscriptionsState(
       active: SubscriptionOverview.sorted(active, sort).map(itemOf).toList(),
       archived: SubscriptionOverview.sorted(archived, SubscriptionSort.name).map(itemOf).toList(),
-      totals: SubscriptionOverview.totals(active, main: main),
-      hasTrials: active.any((s) => s.isTrial),
+      totals: SubscriptionOverview.totals(own, main: main),
+      hasTrials: own.any((s) => s.isTrial),
       sort: sort,
     );
   }

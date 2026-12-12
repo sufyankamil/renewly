@@ -87,3 +87,87 @@ final class CurrentFamilyProvider
 }
 
 String _$currentFamilyHash() => r'62d1f13a4a2b616e376a7190c160e1b0554dbcef';
+
+/// The user's family as it is now, null while loading or when not in one. Listeners are told
+/// only when the family itself changes, not when it merely finishes loading.
+
+@ProviderFor(familyNow)
+final familyNowProvider = FamilyNowProvider._();
+
+/// The user's family as it is now, null while loading or when not in one. Listeners are told
+/// only when the family itself changes, not when it merely finishes loading.
+
+final class FamilyNowProvider extends $FunctionalProvider<Family?, Family?, Family?>
+    with $Provider<Family?> {
+  /// The user's family as it is now, null while loading or when not in one. Listeners are told
+  /// only when the family itself changes, not when it merely finishes loading.
+  FamilyNowProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'familyNowProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$familyNowHash();
+
+  @$internal
+  @override
+  $ProviderElement<Family?> $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
+
+  @override
+  Family? create(Ref ref) {
+    return familyNow(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Family? value) {
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<Family?>(value));
+  }
+}
+
+String _$familyNowHash() => r'dc424810b3fa855033be5e1ef976c54f27ea3003';
+
+/// Whether the signed-in user is in a family: the share switches show only then.
+
+@ProviderFor(inFamily)
+final inFamilyProvider = InFamilyProvider._();
+
+/// Whether the signed-in user is in a family: the share switches show only then.
+
+final class InFamilyProvider extends $FunctionalProvider<bool, bool, bool> with $Provider<bool> {
+  /// Whether the signed-in user is in a family: the share switches show only then.
+  InFamilyProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'inFamilyProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$inFamilyHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return inFamily(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(origin: this, providerOverride: $SyncValueProvider<bool>(value));
+  }
+}
+
+String _$inFamilyHash() => r'42e6539b25adf1fea4a207faa39077e222bf09ea';

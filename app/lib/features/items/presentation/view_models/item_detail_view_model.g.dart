@@ -56,7 +56,7 @@ final class ItemDetailViewModelProvider
   }
 }
 
-String _$itemDetailViewModelHash() => r'3467dcab875e3a5ca73b4eb77f5c42738782c7a6';
+String _$itemDetailViewModelHash() => r'cfb2af9720ef395843e665471f12583bf306dc29';
 
 /// ViewModel for the document detail screen (`s-doc-detail`). Emits null when the document
 /// doesn't exist, for example after it was deleted.

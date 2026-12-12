@@ -32,6 +32,10 @@ class Family {
 
   bool get isFull => members.length >= maxMembers;
 
+  /// [userId]'s display name, or null when they aren't (or are no longer) a member.
+  String? nameOf(String userId) =>
+      members.where((m) => m.userId == userId).firstOrNull?.displayName;
+
   /// The others' names, for "You'll stop seeing what Sara and Adam share".
   List<String> get otherNames => [
     for (final m in members)

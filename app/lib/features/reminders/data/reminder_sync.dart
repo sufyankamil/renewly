@@ -5,6 +5,7 @@ import 'package:renewly/features/items/data/drift_item_repository.dart';
 import 'package:renewly/features/items/domain/item.dart';
 import 'package:renewly/features/reminders/data/local_notification_scheduler.dart';
 import 'package:renewly/features/reminders/data/notification_access.dart';
+import 'package:renewly/features/reminders/data/shared_reminders.dart';
 import 'package:renewly/features/reminders/domain/reminder_planner.dart';
 import 'package:renewly/features/reminders/domain/reminder_scheduler.dart';
 import 'package:renewly/features/settings/data/drift_settings_repository.dart';
@@ -26,8 +27,8 @@ ReminderScheduler reminderScheduler(Ref ref) => LocalNotificationScheduler(
 
 /// Keeps scheduled reminders in step with the data (AGENTS.md §5).
 ///
-/// Watches active subscriptions, items and the reminder settings (time, and which kinds are
-/// on); every change (and app start, and [refresh] on
+/// Watches active subscriptions, items and the reminder settings (time, which kinds are on,
+/// and Shared by family); every change (and app start, and [refresh] on
 /// resume) cancels all reminders and schedules them again from the latest data. The state is
 /// how many reminders were scheduled last time.
 @Riverpod(keepAlive: true)
@@ -35,11 +36,18 @@ class ReminderSync extends _$ReminderSync {
   List<Subscription>? _subscriptions;
   List<Item>? _items;
   _Prefs? _prefs;
+  bool _shared = true;
   Future<void> _running = Future.value();
   bool _queued = false;
 
   @override
   int build() {
+    // Kept on this phone; followed without rebuilding, so the data streams stay subscribed.
+    _shared = ref.read(sharedRemindersProvider);
+    ref.listen(sharedRemindersProvider, (_, on) {
+      _shared = on;
+      unawaited(_schedule());
+    });
     final subscriptions = ref
         .watch(subscriptionRepositoryProvider)
         .watchActive()
@@ -95,9 +103,20 @@ class ReminderSync extends _$ReminderSync {
     // Wait until everything has loaded, so a half-loaded start doesn't cancel reminders.
     if (subscriptions == null || items == null || prefs == null || !ref.mounted) return;
 
+    // What other family members share gets reminders only while Shared by family is on.
     final reminders = ReminderPlanner.plan(
-      subscriptions: subscriptions,
-      items: items,
+      subscriptions: _shared
+          ? subscriptions
+          : [
+              for (final s in subscriptions)
+                if (s.ownerId == null) s,
+            ],
+      items: _shared
+          ? items
+          : [
+              for (final i in items)
+                if (i.ownerId == null) i,
+            ],
       now: ref.read(clockProvider)(),
       hour: prefs.time.hour,
       minute: prefs.time.minute,

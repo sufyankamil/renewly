@@ -17,6 +17,7 @@ import 'package:renewly/features/export/data/data_exporter.dart';
 import 'package:renewly/features/family/data/supabase_family_repository.dart';
 import 'package:renewly/features/family/domain/family.dart';
 import 'package:renewly/features/reminders/data/notification_access.dart';
+import 'package:renewly/features/reminders/data/shared_reminders.dart';
 import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/data/drift_settings_repository.dart';
 import 'package:renewly/features/settings/domain/app_settings.dart';
@@ -67,6 +68,9 @@ abstract class SettingsState with _$SettingsState {
 
     /// The user's family, for the Family sharing row (#93); null when not in one.
     Family? family,
+
+    /// Reminders for what the family shares (#94). Kept on this device only.
+    @Default(true) bool sharedReminders,
   }) = _SettingsState;
 
   const new _();
@@ -93,6 +97,7 @@ class SettingsViewModel extends _$SettingsViewModel {
     final backup = ref.watch(backupControllerProvider);
     final appLock = ref.watch(appLockEnabledProvider);
     final family = ref.watch(currentFamilyProvider).value;
+    final sharedReminders = ref.watch(sharedRemindersProvider);
     return ref
         .watch(settingsRepositoryProvider)
         .watch()
@@ -110,6 +115,7 @@ class SettingsViewModel extends _$SettingsViewModel {
             backup: backup,
             appLock: appLock,
             family: family,
+            sharedReminders: sharedReminders,
           ),
         );
   }
@@ -125,6 +131,10 @@ class SettingsViewModel extends _$SettingsViewModel {
   /// Turns subscription reminders on or off. Returns false if it couldn't be saved.
   Future<bool> setSubscriptionReminders({required bool on}) =>
       _guard(() => ref.read(settingsRepositoryProvider).setSubscriptionReminders(on: on));
+
+  /// Turns reminders for what the family shares on or off, on this phone.
+  Future<void> setSharedReminders({required bool on}) =>
+      ref.read(sharedRemindersProvider.notifier).set(on: on);
 
   /// Saves the currency for new subscriptions; null follows the device. Returns false if it
   /// couldn't be saved.

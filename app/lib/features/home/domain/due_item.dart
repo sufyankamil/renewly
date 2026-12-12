@@ -17,5 +17,8 @@ abstract class DueItem with _$DueItem {
     required DueItemKind kind,
     required DateTime dueOn,
     String? subtitle,
+
+    /// Shared by another family member (ADR 0004): read-only, marked on the row.
+    @Default(false) bool shared,
   }) = _DueItem;
 }

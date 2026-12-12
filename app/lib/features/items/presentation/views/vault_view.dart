@@ -9,6 +9,7 @@ import 'package:renewly/core/services/clock.dart';
 import 'package:renewly/core/theme/app_colors.dart';
 import 'package:renewly/core/theme/app_theme.dart';
 import 'package:renewly/core/utils/due_date.dart';
+import 'package:renewly/features/family/presentation/widgets/family_widgets.dart';
 import 'package:renewly/features/items/domain/item.dart';
 import 'package:renewly/features/items/presentation/view_models/vault_view_model.dart';
 import 'package:renewly/features/items/presentation/widgets/item_category_ui.dart';
@@ -128,7 +129,7 @@ class _ItemRow extends ConsumerWidget {
             foreground: tones.document,
             background: tones.documentSoft,
           ),
-          title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+          title: SharedTitle(item.title, shared: item.ownerId != null),
           subtitle: Text(
             [
               if (expires == null)

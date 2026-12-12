@@ -1626,4 +1626,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get familyYourNameHint => 'First name';
+
+  @override
+  String get shareWithFamily => 'Share with family';
+
+  @override
+  String get shareDocumentHint =>
+      'Your family will see this document and get its reminders. The scan stays on this phone.';
+
+  @override
+  String get shareSubscriptionHint =>
+      'Your family will see this subscription and get its reminders.';
+
+  @override
+  String sharedBy(String name) {
+    return 'Shared by $name';
+  }
+
+  @override
+  String sharedScanOnPhone(String name) {
+    return 'Scan on $name\'s phone';
+  }
+
+  @override
+  String sharedReadOnly(String name) {
+    return 'Only $name can change this.';
+  }
+
+  @override
+  String get sharedSomeone => 'a family member';
+
+  @override
+  String get shareSaveFailed => 'Couldn\'t change sharing. Try again.';
+
+  @override
+  String get settingsSharedReminders => 'Shared by family';
+
+  @override
+  String get settingsSharedRemindersHint => 'Reminders for what your family shares';
 }
