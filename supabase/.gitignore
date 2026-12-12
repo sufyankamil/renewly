@@ -7,5 +7,5 @@
 .env.local
 .env.*.local
 
-# Local Edge Function secrets (ANTHROPIC_API_KEY)
+# Local Edge Function secrets (GEMINI_API_KEY)
 functions/.env

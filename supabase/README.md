@@ -46,7 +46,7 @@ CI (`.github/workflows/supabase-ci.yml`) runs migrations, lint, advisors and tes
 
 ### `extract-fields` (#63)
 
-Turns a scan's redacted OCR text into document fields with Claude ([ADR 0003](../docs/decisions/0003-ai-reading-sends-redacted-text.md)).
+Turns a scan's redacted OCR text into document fields with Gemini ([ADR 0003](../docs/decisions/0003-ai-reading-sends-redacted-text.md)).
 
 - **Request:** `POST /functions/v1/extract-fields` with the user's `Authorization: Bearer <access token>` and `{"text": "..."}`. The text can be up to 20,000 characters.
 - **Reply (200):** `{"type", "name", "issued", "expires"}`. Each is `{"value", "confidence"}` or `null`.
@@ -66,7 +66,8 @@ Turns a scan's redacted OCR text into document fields with Claude ([ADR 0003](..
 
 - **Allowance:** `claim_extraction(user)` (migration `extraction_usage`) counts readings per user per UTC day. Only the service role can call it, and the limit is in the function, so changing it takes a migration. A bad request doesn't use the allowance; a reading that fails at the provider does.
 - **Privacy:** the function logs only the outcome (`ok`, `limited`, `provider_error TypeError`, ...), never the text or the reply. Nothing from the text is stored.
-- **Model:** `claude-opus-5-5` at low effort, with structured outputs. Server-side refusal fallbacks are on (`fallbacks: "default"`).
+- **Model:** Gemini on the free tier, `gemini-3.5-flash-lite` by default (set the `GEMINI_MODEL` secret to change it), temperature 0, with structured outputs. If Gemini blocks the text for safety, all four fields come back `null`.
+- **Free tier:** Google may use the text it receives to improve its products. Only billing-enabled projects are excluded (ADR 0003). The free quota belongs to the one key and is shared by all users. When it runs out the function returns 502 and the app keeps its on-device guesses.
 
 ```bash
 cd supabase/functions/extract-fields
@@ -77,12 +78,12 @@ deno task check                 # type-check, lint, format
 Deploy (from the repo root, after `supabase link`):
 
 ```bash
-supabase secrets set ANTHROPIC_API_KEY=...   # from the Claude Console; never commit it
+supabase secrets set GEMINI_API_KEY=...      # from Google AI Studio, free tier; never commit it
 supabase db push                             # applies the extraction_usage migration
 supabase functions deploy extract-fields
 ```
 
-`SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are provided to the function by the platform. To try it locally, run `supabase start`, then `supabase functions serve extract-fields --env-file supabase/functions/.env`, where the git-ignored `.env` holds `ANTHROPIC_API_KEY`. Then call it with a signed-in user's access token.
+`SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are provided to the function by the platform. To try it locally, run `supabase start`, then `supabase functions serve extract-fields --env-file supabase/functions/.env`, where the git-ignored `.env` holds `GEMINI_API_KEY`. Then call it with a signed-in user's access token.
 
 ## Environments
 

@@ -122,10 +122,10 @@ flowchart LR
 - **`extract-fields` (#63)** (`supabase/functions/extract-fields/`):
   - It needs a signed-in user's JWT and checks it with Supabase Auth. Anonymous calls get 401.
   - It claims one reading from the user's daily allowance with `claim_extraction` (migration `extraction_usage`, 20 a day, UTC). Over the limit it returns 429. Only the service role can call that function, so a user can't reset their own count.
-  - It sends the text to Claude (`claude-opus-5-5`, low effort, structured outputs) and checks the reply again on the server. The reply is `{type, name, issued, expires}`, each `{value, confidence}`.
+  - It sends the text to Gemini (free tier, `gemini-3.5-flash-lite` unless `GEMINI_MODEL` says otherwise, temperature 0, structured outputs) and checks the reply again on the server. On the free tier Google may use the text to improve its products (ADR 0003). The reply is `{type, name, issued, expires}`, each `{value, confidence}`.
   - A field below 0.5 confidence, a date that isn't a real `YYYY-MM-DD`, or a name with a long number or a letter-digit code comes back `null`.
   - It logs neither the text nor the reply, only the outcome and status codes.
-- The AI provider key exists only as a Supabase secret (`ANTHROPIC_API_KEY`).
+- The AI provider key exists only as a Supabase secret (`GEMINI_API_KEY`).
 
 **Scan images on the device (#61).** `DocumentScanner` (`core/services/`) wraps `cunning_document_scanner`: VisionKit on iOS, ML Kit on Android, and the same cropper for photos picked from the library. The scanner's files sit in a cache the system may clear, so the document form moves them straight away into `ScanStore` (`features/items/`), whose `LocalScanStore` keeps `<app documents>/scans/<item id>/page-001.jpg`, `page-002.jpg`, ...
 

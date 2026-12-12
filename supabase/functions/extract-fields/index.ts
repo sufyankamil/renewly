@@ -1,10 +1,11 @@
 // extract-fields (issue #63, ADR 0003): turns a scan's redacted OCR text into document fields
-// with Claude. Images never reach it; the text and the reply are neither stored nor logged.
+// with Gemini. Images never reach it; the text and the reply are neither stored nor logged here.
+// On Gemini's free tier, Google may use the text to improve its products (ADR 0003).
 //
-// Secrets: ANTHROPIC_API_KEY (set with `supabase secrets set`). SUPABASE_URL,
-// SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided by the platform.
+// Secrets: GEMINI_API_KEY (set with `supabase secrets set`); optional GEMINI_MODEL.
+// SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided by the platform.
 
-import Anthropic from "@anthropic-ai/sdk";
+import { FinishReason, GoogleGenAI } from "@google/genai";
 import { createClient } from "@supabase/supabase-js";
 import { instructions, prompt, replySchema } from "./fields.ts";
 import { createHandler, ReadingRefused } from "./handler.ts";
@@ -22,13 +23,17 @@ const auth = createClient(supabaseUrl, env("SUPABASE_ANON_KEY"), {
 const service = createClient(supabaseUrl, env("SUPABASE_SERVICE_ROLE_KEY"), {
   auth: { persistSession: false, autoRefreshToken: false },
 });
-const anthropic = new Anthropic({
-  apiKey: env("ANTHROPIC_API_KEY"),
-  timeout: 30_000,
-  maxRetries: 1,
-});
+const gemini = new GoogleGenAI({ apiKey: env("GEMINI_API_KEY") });
 
-const model = "claude-opus-5-5";
+const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
+
+// Reasons Gemini stops without an answer because of its safety rules.
+const refusals = new Set<string>([
+  FinishReason.SAFETY,
+  FinishReason.PROHIBITED_CONTENT,
+  FinishReason.BLOCKLIST,
+  FinishReason.SPII,
+]);
 
 Deno.serve(createHandler({
   async userId(token) {
@@ -43,22 +48,23 @@ Deno.serve(createHandler({
   },
 
   async read(text) {
-    const response = await anthropic.beta.messages.create({
+    const response = await gemini.models.generateContent({
       model,
-      max_tokens: 8000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: {
-        effort: "low",
-        format: { type: "json_schema", schema: replySchema },
+      contents: prompt(text),
+      config: {
+        systemInstruction: instructions,
+        responseMimeType: "application/json",
+        responseJsonSchema: replySchema,
+        temperature: 0,
+        abortSignal: AbortSignal.timeout(30_000),
       },
-      system: instructions,
-      messages: [{ role: "user", content: prompt(text) }],
     });
-    if (response.stop_reason === "refusal") throw new ReadingRefused();
-    const reply = response.content.find((block) => block.type === "text");
-    if (!reply || reply.type !== "text") throw new Error("No text in the reply");
-    return JSON.parse(reply.text);
+    const finish = response.candidates?.[0]?.finishReason;
+    if (response.promptFeedback?.blockReason || (finish && refusals.has(finish))) {
+      throw new ReadingRefused();
+    }
+    if (!response.text) throw new Error("No text in the reply");
+    return JSON.parse(response.text);
   },
 
   log(outcome) {
