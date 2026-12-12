@@ -449,7 +449,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPrivacyBody =>
-      'Document photos and scanned text are stored only on this phone, unless you back up to your own cloud. If you choose Improve with AI on a scan, its text, without document numbers, is sent to Google Gemini, and Google may use it to improve its products.';
+      'Document photos and scanned text are stored only on this phone, unless you back up to your own cloud. If you choose Improve with AI on a scan, its text, without document numbers, is sent to an AI service, which may use it to improve its products.';
 
   @override
   String get addSheetTitle => 'Add to Renewly';
@@ -1190,7 +1190,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get docFormAiNote =>
-      'Sends the scan\'s text, without document numbers, to Google Gemini. The image stays on this phone. Google may use the text to improve its products.';
+      'Sends the scan\'s text, without document numbers, to an AI service. The image stays on this phone. The service may use the text to improve its products.';
 
   @override
   String get docFormAiReading => 'Reading with AI…';

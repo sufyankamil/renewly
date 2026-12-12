@@ -401,7 +401,7 @@
   "@settingsPrivacy": {
     "description": "Privacy line in About."
   },
-  "settingsPrivacyBody": "Document photos and scanned text are stored only on this phone, unless you back up to your own cloud. If you choose Improve with AI on a scan, its text, without document numbers, is sent to Google Gemini, and Google may use it to improve its products.",
+  "settingsPrivacyBody": "Document photos and scanned text are stored only on this phone, unless you back up to your own cloud. If you choose Improve with AI on a scan, its text, without document numbers, is sent to an AI service, which may use it to improve its products.",
   "addSheetTitle": "Add to Renewly",
   "addSheetScan": "Scan a document or receipt",
   "addSheetSubscription": "Add a subscription",
@@ -1246,7 +1246,7 @@
   "@docFormAiAction": {
     "description": "Button on the scan form that asks AI to read the scan's text."
   },
-  "docFormAiNote": "Sends the scan's text, without document numbers, to Google Gemini. The image stays on this phone. Google may use the text to improve its products.",
+  "docFormAiNote": "Sends the scan's text, without document numbers, to an AI service. The image stays on this phone. The service may use the text to improve its products.",
   "@docFormAiNote": {
     "description": "Beside docFormAiAction, before the user asks. Says what is sent and to whom (ADR 0003)."
   },

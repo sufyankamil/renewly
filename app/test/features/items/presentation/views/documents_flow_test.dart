@@ -404,8 +404,8 @@ void main() {
   group('AI reading (#64)', () {
     const captured = ['/cache/DOCUMENT_SCAN_1.jpg'];
     const note =
-        "Sends the scan's text, without document numbers, to Google Gemini. The image stays "
-        'on this phone. Google may use the text to improve its products.';
+        "Sends the scan's text, without document numbers, to an AI service. The image stays "
+        'on this phone. The service may use the text to improve its products.';
 
     Future<void> scan(WidgetTester tester) async {
       await tester.tap(find.byTooltip('Add item'));

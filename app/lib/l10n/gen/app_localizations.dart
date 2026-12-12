@@ -827,7 +827,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsPrivacyBody.
   ///
   /// In en, this message translates to:
-  /// **'Document photos and scanned text are stored only on this phone, unless you back up to your own cloud. If you choose Improve with AI on a scan, its text, without document numbers, is sent to Google Gemini, and Google may use it to improve its products.'**
+  /// **'Document photos and scanned text are stored only on this phone, unless you back up to your own cloud. If you choose Improve with AI on a scan, its text, without document numbers, is sent to an AI service, which may use it to improve its products.'**
   String get settingsPrivacyBody;
 
   /// No description provided for @addSheetTitle.
@@ -2015,7 +2015,7 @@ abstract class AppLocalizations {
   /// Beside docFormAiAction, before the user asks. Says what is sent and to whom (ADR 0003).
   ///
   /// In en, this message translates to:
-  /// **'Sends the scan\'s text, without document numbers, to Google Gemini. The image stays on this phone. Google may use the text to improve its products.'**
+  /// **'Sends the scan\'s text, without document numbers, to an AI service. The image stays on this phone. The service may use the text to improve its products.'**
   String get docFormAiNote;
 
   /// While AI reading runs. The form stays editable.
