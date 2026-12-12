@@ -5,6 +5,7 @@ import 'package:renewly/core/network/supabase_client.dart';
 import 'package:renewly/core/services/clock.dart';
 import 'package:renewly/core/services/device_preferences.dart';
 import 'package:renewly/features/auth/data/unavailable_auth_repository.dart';
+import 'package:renewly/features/items/data/local_scan_store.dart';
 import 'package:renewly/features/sync/data/supabase_sync_remote.dart';
 import 'package:renewly/features/sync/data/sync_engine.dart';
 import 'package:renewly/features/sync/domain/sync_remote.dart';
@@ -43,7 +44,14 @@ class SyncController extends _$SyncController {
 
     final db = ref.watch(appDatabaseProvider);
     final prefs = ref.watch(devicePreferencesProvider);
-    _engine = SyncEngine(db, remote, prefs);
+    final scans = ref.watch(scanStoreProvider);
+    _engine = SyncEngine(
+      db,
+      remote,
+      prefs,
+      // The previous account's documents are gone, so their scans go too.
+      onLocalDataCleared: () => scans.deleteAllExcept(const {}),
+    );
 
     Timer? timer;
     final pending = SyncEngine.watchPendingCount(db).listen((count) {

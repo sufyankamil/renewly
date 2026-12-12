@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:renewly/core/services/clock.dart';
 import 'package:renewly/core/utils/due_date.dart';
 import 'package:renewly/features/items/data/drift_item_repository.dart';
+import 'package:renewly/features/items/data/local_scan_store.dart';
 import 'package:renewly/features/items/domain/item.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -17,6 +18,10 @@ abstract class ItemDetailState with _$ItemDetailState {
     /// Whole days from today to the expiry date: negative once it has passed, null when the
     /// document doesn't expire.
     int? daysLeft,
+
+    /// Scanned page images on this device, in order. Empty for a document added by hand, or
+    /// one scanned on another device.
+    @Default([]) List<String> pages,
   }) = _ItemDetailState;
 }
 
@@ -25,16 +30,29 @@ abstract class ItemDetailState with _$ItemDetailState {
 @riverpod
 class ItemDetailViewModel extends _$ItemDetailViewModel {
   @override
-  Stream<ItemDetailState?> build(String id) {
+  Stream<ItemDetailState?> build(String id) async* {
     final today = ref.watch(todayProvider);
-    return ref.watch(itemRepositoryProvider).watch(id).map((item) {
+    final repository = ref.watch(itemRepositoryProvider);
+    // Pages only change when the document is added or deleted, so they're read once.
+    final pages = await _pages();
+    yield* repository.watch(id).map((item) {
       if (item == null) return null;
       final expires = item.expiresOn;
       return ItemDetailState(
         item: item,
         daysLeft: expires == null ? null : daysBetween(today, expires),
+        pages: pages,
       );
     });
+  }
+
+  /// A missing or unreadable scan still shows the document.
+  Future<List<String>> _pages() async {
+    try {
+      return await ref.read(scanStoreProvider).pages(id);
+    } on Object {
+      return const [];
+    }
   }
 
   /// The document was renewed: it now expires on [expiresOn], and its reminders follow the new
@@ -59,14 +77,18 @@ class ItemDetailViewModel extends _$ItemDetailViewModel {
     }
   }
 
-  /// Deletes the document on every device. Returns true when done.
+  /// Deletes the document on every device, and its scan on this one. Returns true when done.
   Future<bool> delete() async {
     if (state.value == null) return false;
+    final store = ref.read(scanStoreProvider);
     try {
       await ref.read(itemRepositoryProvider).delete(id);
-      return true;
     } on Object {
       return false;
     }
+    // The document is gone either way. Images that couldn't be removed now go on the next app
+    // start (ScanCleanup).
+    await store.deletePages(id).catchError((Object _) {});
+    return true;
   }
 }

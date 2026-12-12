@@ -58,6 +58,17 @@ void main() {
     expect(active.map((i) => i.id), ['insurance', 'passport', 'receipt']);
   });
 
+  test('savedIds: every saved document whatever its status, without deleted ones', () async {
+    await repository.save(const Item(id: 'passport', title: 'Passport'));
+    await repository.save(
+      const Item(id: 'old', title: 'Old warranty', status: ItemStatus.archived),
+    );
+    await repository.save(const Item(id: 'visa', title: 'Visa'));
+    await repository.delete('visa');
+
+    expect(await repository.savedIds(), {'passport', 'old'});
+  });
+
   test('an item cannot point at a person that does not exist', () async {
     await expectLater(
       repository.save(const Item(id: 'x', title: 'Orphan', personId: 'nobody')),

@@ -91,7 +91,7 @@ final class SyncControllerProvider extends $NotifierProvider<SyncController, Syn
   }
 }
 
-String _$syncControllerHash() => r'a7f7bbd7c7cbda44359e159503721a949f070c5d';
+String _$syncControllerHash() => r'707e2b3dfddf95ec484d39094893882fbd95c2f9';
 
 /// Runs [SyncEngine] while someone is signed in: right after sign-in and app start, shortly
 /// after local changes, and when the app comes back to the foreground (`RenewlyApp` calls

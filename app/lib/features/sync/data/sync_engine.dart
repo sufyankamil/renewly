@@ -21,11 +21,14 @@ import 'package:renewly/features/sync/domain/sync_remote.dart';
 ///
 /// Only item details sync. Document images, OCR text and reminders never leave the device.
 class SyncEngine {
-  new(this._db, this._remote, this._prefs);
+  /// `onLocalDataCleared` runs after another account's data was removed from this device,
+  /// so files kept beside the database (scan images) can go too.
+  new(this._db, this._remote, this._prefs, {this._onLocalDataCleared});
 
   final AppDatabase _db;
   final SyncRemote _remote;
   final DevicePreferences _prefs;
+  final Future<void> Function()? _onLocalDataCleared;
 
   /// Rows per request.
   static const pageSize = 200;
@@ -59,6 +62,11 @@ class SyncEngine {
     if (owner == userId) return;
     if (owner != null && owner.isNotEmpty) {
       await clearLocalData();
+      try {
+        await _onLocalDataCleared?.call();
+      } on Object {
+        // Leftover files must not stop the sync. The scan cleanup on app start retries.
+      }
       for (final table in _tables) {
         await _prefs.setString(cursorKey(userId, table), '');
       }

@@ -2,6 +2,10 @@
     <!-- Reminders (flutter_local_notifications): reschedule after a reboot. Reminders use
          inexact alarms, so no exact-alarm permission is needed. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Document scanning (cunning_document_scanner). Optional, so phones without a camera can
+         still install the app and import photos. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <application
         android:label="renewly"
         android:name="${applicationName}"

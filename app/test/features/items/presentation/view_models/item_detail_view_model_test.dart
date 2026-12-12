@@ -3,23 +3,28 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:renewly/core/database/app_database.dart';
 import 'package:renewly/core/services/clock.dart';
 import 'package:renewly/features/items/data/drift_item_repository.dart';
+import 'package:renewly/features/items/data/local_scan_store.dart';
 import 'package:renewly/features/items/presentation/view_models/item_detail_view_model.dart';
 
 import '../../../../helpers/database.dart';
 import '../../../../helpers/due_items.dart';
 import '../../../../helpers/items.dart';
+import '../../../../helpers/scans.dart';
 
 void main() {
   late AppDatabase db;
   late ProviderContainer container;
+  late InMemoryScanStore scans;
   final provider = itemDetailViewModelProvider('passport');
 
   setUp(() async {
     db = testDatabase();
+    scans = InMemoryScanStore();
     container = ProviderContainer.test(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         todayProvider.overrideWithValue(testToday),
+        scanStoreProvider.overrideWithValue(scans),
       ],
     )..listen(provider, (_, _) {});
   });
@@ -71,5 +76,30 @@ void main() {
     await load();
     expect(await container.read(provider.notifier).delete(), isTrue);
     expect(await DriftItemRepository(db).watch('passport').first, isNull);
+  });
+
+  test('has no pages without a scan', () async {
+    await DriftItemRepository(db).save(doc('Passport'));
+    expect((await load())!.pages, isEmpty);
+  });
+
+  test('shows the scanned pages in order', () async {
+    scans.byItem['passport'] = ['/scans/passport/page-001.jpg', '/scans/passport/page-002.jpg'];
+    await DriftItemRepository(db).save(doc('Passport'));
+    // Pages are read when the screen opens; setUp already opened it.
+    container.invalidate(provider);
+    expect((await load())!.pages, scans.byItem['passport']);
+  });
+
+  test('deleting the document deletes its scan on this device', () async {
+    scans.byItem
+      ..['passport'] = ['/scans/passport/page-001.jpg']
+      ..['visa'] = ['/scans/visa/page-001.jpg'];
+    await DriftItemRepository(db).save(doc('Passport'));
+    await load();
+
+    expect(await container.read(provider.notifier).delete(), isTrue);
+
+    expect(scans.byItem.keys, ['visa']);
   });
 }

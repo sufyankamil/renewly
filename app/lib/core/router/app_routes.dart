@@ -50,11 +50,22 @@ abstract final class AppRoutes {
   /// New document, filled in by hand (`s-review`), opened over the tabs.
   static const newDocument = '$vault/new';
 
+  /// New document from the document scanner (`s-scan`, then `s-review`), opened over the
+  /// tabs.
+  static const scanDocument = '$vault/scan';
+
+  /// New document from existing photos, cropped like a scan (`s-add` "Import"), then
+  /// `s-review`.
+  static const importDocument = '$vault/import';
+
   /// Path parameter of [documentDetail]: the document's id.
   static const documentIdParam = 'id';
 
   /// One document (`s-doc-detail`), opened over the tabs.
   static String documentDetail(String id) => '$vault/$id';
+
+  /// One document's scanned pages, full screen, opened over its detail screen.
+  static String documentPages(String id) => '${documentDetail(id)}/pages';
 
   /// Edit one document, opened over its detail screen.
   static String editDocument(String id) => '${documentDetail(id)}/edit';

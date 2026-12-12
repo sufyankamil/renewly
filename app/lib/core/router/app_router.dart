@@ -1,12 +1,14 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_routes.dart';
+import 'package:renewly/core/services/document_scanner.dart';
 import 'package:renewly/features/auth/domain/auth_repository.dart';
 import 'package:renewly/features/auth/presentation/views/auth_view.dart';
 import 'package:renewly/features/home/presentation/views/home_view.dart';
 import 'package:renewly/features/items/presentation/views/item_detail_view.dart';
 import 'package:renewly/features/items/presentation/views/item_edit_view.dart';
 import 'package:renewly/features/items/presentation/views/item_form_view.dart';
+import 'package:renewly/features/items/presentation/views/scan_pages_view.dart';
 import 'package:renewly/features/items/presentation/views/vault_view.dart';
 import 'package:renewly/features/onboarding/data/preferences_onboarding_repository.dart';
 import 'package:renewly/features/onboarding/presentation/views/onboarding_view.dart';
@@ -98,11 +100,22 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
                 path: AppRoutes.vault,
                 builder: (context, state) => const VaultView(),
                 routes: [
-                  // Listed before the detail route, so `new` and `search` are never read as ids.
+                  // Listed before the detail route, so `new`, `scan`, `import` and `search` are
+                  // never read as ids.
                   GoRoute(
                     path: 'new',
                     parentNavigatorKey: rootKey,
                     builder: (context, state) => const ItemFormView(),
+                  ),
+                  GoRoute(
+                    path: 'scan',
+                    parentNavigatorKey: rootKey,
+                    builder: (context, state) => const ItemFormView(scanSource: ScanSource.camera),
+                  ),
+                  GoRoute(
+                    path: 'import',
+                    parentNavigatorKey: rootKey,
+                    builder: (context, state) => const ItemFormView(scanSource: ScanSource.photos),
                   ),
                   GoRoute(
                     path: 'search',
@@ -118,6 +131,14 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
                         path: 'edit',
                         parentNavigatorKey: rootKey,
                         builder: (context, state) => ItemEditView(id: documentId(state)),
+                      ),
+                      GoRoute(
+                        path: 'pages',
+                        parentNavigatorKey: rootKey,
+                        builder: (context, state) => ScanPagesView(
+                          id: documentId(state),
+                          initialPage: int.tryParse(state.uri.queryParameters['page'] ?? '') ?? 0,
+                        ),
                       ),
                     ],
                   ),

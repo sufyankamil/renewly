@@ -236,6 +236,7 @@
         <div class="notes"><ul>
           <li>Bottom sheet over Home.</li>
           <li>"Add manually" opens the same review form, empty.</li>
+          <li>First version: "Scan" opens the scanner; "Import from photos" takes existing photos only (PDF later). Both open the review form with the pages attached. Until the dates are read from the scan, the scan subtitle says "Keeps a photo of it on this phone".</li>
         </ul></div>
       </div>
 
@@ -253,6 +254,7 @@
           <li>ML Kit document scanner: edge detection, crop, multi-page.</li>
           <li>Text is read <strong>on the device</strong>; only that text goes to AI parsing.</li>
           <li>Gallery button imports an existing photo or PDF.</li>
+          <li>The system scanner draws this screen: VisionKit on iOS, ML Kit on Android. Pages are kept in the app's own storage on the device, never synced. Closing the scanner without a page goes back to where you started.</li>
         </ul></div>
       </div>
 
@@ -284,6 +286,7 @@
           <li>Document numbers are <strong>not</strong> stored by default (privacy).</li>
           <li>Default reminder offsets come from Settings.</li>
           <li>"Add manually" opens this form empty, without the photo. Belongs to is left out until people exist. Saving opens the new document's detail screen.</li>
+          <li>Until the text is read (#62): after a scan the form shows the page thumbnails and empty fields, with "Your scan is kept with this document, on this phone only". "Skip scan" drops the pages. Leaving without saving deletes them.</li>
         </ul></div>
       </div>
 
@@ -440,7 +443,7 @@
         <div class="notes"><ul>
           <li>"Mark as renewed" asks for the new expiry date (or rescans) and keeps the old version in history.</li>
           <li>Warranties show "Warranty until" plus the attached receipt.</li>
-          <li>For now (no scans yet): no image, no share copy and no history. Mark as renewed moves the expiry date, and its reminders follow.</li>
+          <li>For now: a scanned document shows its first page (with a page count) in place of the category icon; tapping it opens every page full screen, with pinch to zoom. No share copy and no history yet. Mark as renewed moves the expiry date, and its reminders follow. Deleting a document deletes its pages from the phone.</li>
         </ul></div>
       </div>
 
@@ -490,6 +493,8 @@
           <li>Searches name, notes, category, person <strong>and the text read from scans</strong>.</li>
           <li>Runs offline (SQLite full-text search).</li>
           <li>First version: searches documents (name, notes, category, where the original is kept) and subscriptions (name, payment label) on the device; scan text and recent searches come later. A chip on its own, with nothing typed, lists everything it names.</li>
+          <li>Before anything is typed: an empty state, "Search Renewly", with the reminder that it all stays on this phone.</li>
+          <li>No results: an empty state with the search text ("No matches for “passs”") and a hint. Under a chip it says which one is searched and offers "Search everything". A chip on its own with nothing in it says so ("Nothing has expired").</li>
         </ul></div>
       </div>
 

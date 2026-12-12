@@ -10,6 +10,7 @@ import 'package:renewly/core/theme/app_colors.dart';
 import 'package:renewly/core/theme/app_theme.dart';
 import 'package:renewly/features/items/presentation/view_models/item_detail_view_model.dart';
 import 'package:renewly/features/items/presentation/widgets/item_category_ui.dart';
+import 'package:renewly/features/items/presentation/widgets/scan_page_image.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
 import 'package:renewly/shared/widgets/countdown_pill.dart';
 import 'package:renewly/shared/widgets/icon_badge.dart';
@@ -81,12 +82,15 @@ class _Details extends StatelessWidget {
             padding: const EdgeInsets.all(AppSpace.xl),
             child: Column(
               children: [
-                IconBadge(
-                  icon: item.category.icon,
-                  size: 80,
-                  foreground: tones.document,
-                  background: tones.documentSoft,
-                ),
+                if (detail.pages.isNotEmpty)
+                  _ScanPreview(id: item.id, pages: detail.pages)
+                else
+                  IconBadge(
+                    icon: item.category.icon,
+                    size: 80,
+                    foreground: tones.document,
+                    background: tones.documentSoft,
+                  ),
                 const SizedBox(height: AppSpace.lg),
                 Text(
                   expires == null
@@ -162,6 +166,72 @@ class _Details extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// The first scanned page. Tapping it opens every page full screen.
+class _ScanPreview extends StatelessWidget {
+  const new({required this.id, required this.pages});
+
+  final String id;
+  final List<String> pages;
+
+  static const _height = 200.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final radius = BorderRadius.circular(AppRadius.md);
+    return Semantics(
+      button: true,
+      label: l10n.docDetailImage(pages.length),
+      excludeSemantics: true,
+      child: Material(
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        color: theme.colorScheme.surfaceContainer,
+        child: InkWell(
+          onTap: () => unawaited(context.push(AppRoutes.documentPages(id))),
+          child: SizedBox(
+            height: _height,
+            width: double.infinity,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                LayoutBuilder(
+                  builder: (context, constraints) =>
+                      ScanPageImage(path: pages.first, decodeWidth: constraints.maxWidth),
+                ),
+                if (pages.length > 1)
+                  Positioned(
+                    right: AppSpace.sm,
+                    bottom: AppSpace.sm,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.inverseSurface.withValues(alpha: 0.8),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpace.sm,
+                          vertical: AppSpace.xs,
+                        ),
+                        child: Text(
+                          l10n.docDetailPageCount(pages.length),
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: theme.colorScheme.onInverseSurface,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

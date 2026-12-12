@@ -7,6 +7,9 @@ abstract interface class ItemRepository {
   /// One item, or null if it doesn't exist or was deleted.
   Stream<Item?> watch(String id);
 
+  /// The ids of every saved document, whatever its status. Deleted ones are left out.
+  Future<Set<String>> savedIds();
+
   /// Inserts or updates. Throws [InvalidItemException] if the rules aren't met.
   Future<void> save(Item item);
 

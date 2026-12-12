@@ -407,7 +407,7 @@
   "addSheetSubscription": "Add a subscription",
   "addSheetSubscriptionHint": "Netflix, gym, app plans…",
   "addSheetManual": "Add manually",
-  "addSheetImport": "Import from photos or files",
+  "addSheetImport": "Import from photos",
   "subPickTitle": "Add subscription",
   "subPickSearchHint": "Search services",
   "subPickPopular": "Popular",
@@ -1093,5 +1093,125 @@
   "searchError": "Something went wrong while searching.",
   "@searchError": {
     "description": "Shown when loading fails."
+  },
+  "addSheetScanHint": "Keeps a photo of it on this phone",
+  "@addSheetScanHint": {
+    "description": "Under \"Scan a document or receipt\" in the add sheet."
+  },
+  "addSheetImportHint": "Use a photo you already took",
+  "@addSheetImportHint": {
+    "description": "Under \"Import from photos\" in the add sheet."
+  },
+  "docFormScanTitle": "Check details",
+  "@docFormScanTitle": {
+    "description": "Title of the document form after a scan."
+  },
+  "docFormScanNote": "Your scan is kept with this document, on this phone only. Fill in the details below.",
+  "@docFormScanNote": {
+    "description": "Above the form after a scan."
+  },
+  "docFormSkipScan": "Skip scan",
+  "@docFormSkipScan": {
+    "description": "App bar action on the form after a scan: drops the scan and keeps the form."
+  },
+  "docFormScanFailed": "Couldn't open the scanner. You can fill in the details by hand.",
+  "@docFormScanFailed": {
+    "description": "Snackbar when the document scanner fails."
+  },
+  "docFormScanPermission": "Camera access is off. Turn it on in Settings to scan, or fill in the details by hand.",
+  "@docFormScanPermission": {
+    "description": "Snackbar when camera access was refused."
+  },
+  "docDetailImage": "Document image, {count, plural, =1{1 page} other{{count} pages}}. Opens full screen.",
+  "@docDetailImage": {
+    "description": "Screen reader label of the scan on the document detail screen.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "docDetailPageCount": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@docDetailPageCount": {
+    "description": "Badge on the scan when it has several pages.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanPageLabel": "Page {number} of {count}",
+  "@scanPageLabel": {
+    "description": "Title of the full-screen scan viewer, and label of each page thumbnail.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanPagesError": "Couldn't load this scan.",
+  "@scanPagesError": {
+    "description": "Full-screen scan viewer: loading failed."
+  },
+  "scanPageMissing": "This page can't be shown.",
+  "@scanPageMissing": {
+    "description": "Shown in place of a scanned page whose image can't be read."
+  },
+  "searchNoMatch": "No matches for “{query}”",
+  "@searchNoMatch": {
+    "description": "Search found nothing for what was typed.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchNoMatchHint": "Check the spelling, or try a name, a note or a category.",
+  "@searchNoMatchHint": {
+    "description": "Under searchNoMatch with the All chip selected."
+  },
+  "searchNoMatchInFilter": "Searching “{filter}” only. It may be somewhere else.",
+  "@searchNoMatchInFilter": {
+    "description": "Under searchNoMatch when a chip narrows the search.",
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
+  },
+  "searchEverything": "Search everything",
+  "@searchEverything": {
+    "description": "Button that switches search back to the All chip."
+  },
+  "searchNoDocuments": "No documents yet",
+  "@searchNoDocuments": {
+    "description": "Documents chip with nothing typed and no documents."
+  },
+  "searchNoDocumentsHint": "Documents you add show up here.",
+  "@searchNoDocumentsHint": {
+    "description": "Under searchNoDocuments."
+  },
+  "searchNoSubscriptions": "No subscriptions yet",
+  "@searchNoSubscriptions": {
+    "description": "Subscriptions chip with nothing typed and no subscriptions."
+  },
+  "searchNoSubscriptionsHint": "Subscriptions you add show up here.",
+  "@searchNoSubscriptionsHint": {
+    "description": "Under searchNoSubscriptions."
+  },
+  "searchNothingExpired": "Nothing has expired",
+  "@searchNothingExpired": {
+    "description": "Expired chip with nothing typed and nothing expired."
+  },
+  "searchNothingExpiredHint": "Everything you keep in Renewly is still valid.",
+  "@searchNothingExpiredHint": {
+    "description": "Under searchNothingExpired."
+  },
+  "searchPromptTitle": "Search Renewly",
+  "@searchPromptTitle": {
+    "description": "Search screen before anything is typed. Above searchPrompt."
   }
 }

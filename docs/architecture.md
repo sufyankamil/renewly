@@ -121,6 +121,12 @@ flowchart LR
 - The Edge Function validates the user's JWT, rate-limits per user, sends only the OCR text to the AI provider, and returns a strict JSON schema. Low-confidence fields come back `null` and are highlighted in the review screen.
 - The AI provider key exists only as a Supabase secret.
 
+**Scan images on the device (#61).** `DocumentScanner` (`core/services/`) wraps `cunning_document_scanner`: VisionKit on iOS, ML Kit on Android, and the same cropper for photos picked from the library. The scanner's files sit in a cache the system may clear, so the document form moves them straight away into `ScanStore` (`features/items/`), whose `LocalScanStore` keeps `<app documents>/scans/<item id>/page-001.jpg`, `page-002.jpg`, ...
+
+- The folder is the record: there is no table and no stored path, so nothing syncs and nothing goes stale when iOS moves the app's container on an update. The documents folder is what a backup copies (§6).
+- The form picks the new document's id before scanning, so the pages are stored under it. Saving keeps them. Leaving without saving, or "Skip scan", deletes them.
+- Deleting a document deletes its pages. Pages whose document is gone (deleted on another device, never saved because the app closed) are removed by `ScanCleanup` on app start. When another account signs in (§3.6), `SyncEngine` clears the scans with the rows.
+
 ## 5. Reminders
 
 - Each item has reminder offsets (documents default to 60/30/7 days, subscriptions to 3 days). Every reminder fires at the reminder time the user picks in Settings (`s-settings`, default 09:00 local). It is stored on the device in `user_settings.reminder_time` (`HH:mm`). The same table holds the default currency for new subscriptions (null follows the device's region, `defaultCurrencyProvider`).
