@@ -1053,7 +1053,7 @@
   "@vaultError": {
     "description": "Shown when loading fails."
   },
-  "searchHint": "Search names, notes and categories",
+  "searchHint": "Search names, notes, categories and scans",
   "@searchHint": {
     "description": "Hint in the search field."
   },
@@ -1165,7 +1165,7 @@
       }
     }
   },
-  "searchNoMatchHint": "Check the spelling, or try a name, a note or a category.",
+  "searchNoMatchHint": "Check the spelling, or try a name, a note, a category or a word on a scan.",
   "@searchNoMatchHint": {
     "description": "Under searchNoMatch with the All chip selected."
   },
@@ -1205,6 +1205,15 @@
   "searchNothingExpiredHint": "Everything you keep in Renewly is still valid.",
   "@searchNothingExpiredHint": {
     "description": "Under searchNothingExpired."
+  },
+  "searchFoundOnScan": "{category} · Found on the scan",
+  "@searchFoundOnScan": {
+    "description": "Subtitle of a search result that matched only the text read from the document's scan.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
   },
   "searchPromptTitle": "Search Renewly",
   "@searchPromptTitle": {

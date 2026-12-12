@@ -46,6 +46,52 @@ final class SearchableItemsProvider
 
 String _$searchableItemsHash() => r'e4f9fcaa899032b2ac42ad9a0e8402c1b0b5b457';
 
+/// The text read from each active document's scan, by item id, for search (#75). Read from the
+/// device again when documents change; never leaves the device.
+
+@ProviderFor(searchableScanTexts)
+final searchableScanTextsProvider = SearchableScanTextsProvider._();
+
+/// The text read from each active document's scan, by item id, for search (#75). Read from the
+/// device again when documents change; never leaves the device.
+
+final class SearchableScanTextsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Map<String, String>>,
+          Map<String, String>,
+          FutureOr<Map<String, String>>
+        >
+    with $FutureModifier<Map<String, String>>, $FutureProvider<Map<String, String>> {
+  /// The text read from each active document's scan, by item id, for search (#75). Read from the
+  /// device again when documents change; never leaves the device.
+  SearchableScanTextsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'searchableScanTextsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$searchableScanTextsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<Map<String, String>> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Map<String, String>> create(Ref ref) {
+    return searchableScanTexts(ref);
+  }
+}
+
+String _$searchableScanTextsHash() => r'fc4068ae86bbd0678436e87918713669bd790711';
+
 /// Every subscription, cancelled ones included, for search.
 
 @ProviderFor(searchableSubscriptions)
@@ -119,7 +165,7 @@ final class SearchViewModelProvider extends $AsyncNotifierProvider<SearchViewMod
   SearchViewModel create() => SearchViewModel();
 }
 
-String _$searchViewModelHash() => r'e8d9730a90b4784a7def26b0775023e1335fb177';
+String _$searchViewModelHash() => r'f9414c825107f728b70230b0d53ebe085ccdfa51';
 
 /// ViewModel for the search screen (`s-search`). Everything is searched on the device. No
 /// Flutter UI imports allowed here (AGENTS.md §4).

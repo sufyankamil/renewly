@@ -2,10 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:renewly/core/router/app_routes.dart';
 import 'package:renewly/features/items/data/drift_item_repository.dart';
+import 'package:renewly/features/items/data/local_scan_store.dart';
+import 'package:renewly/features/items/domain/item.dart';
 
 import '../../../../helpers/database.dart';
 import '../../../../helpers/items.dart';
 import '../../../../helpers/router_app.dart';
+import '../../../../helpers/scans.dart';
 
 void main() {
   Future<void> pumpSearch(WidgetTester tester) async {
@@ -43,7 +46,10 @@ void main() {
     await type(tester, 'passs');
 
     expect(find.text('No matches for “passs”'), findsOneWidget);
-    expect(find.text('Check the spelling, or try a name, a note or a category.'), findsOneWidget);
+    expect(
+      find.text('Check the spelling, or try a name, a note, a category or a word on a scan.'),
+      findsOneWidget,
+    );
     expect(find.text('Search everything'), findsNothing);
   });
 
@@ -79,5 +85,27 @@ void main() {
 
     await chip(tester, 'Subscriptions');
     expect(find.text('No subscriptions yet'), findsOneWidget);
+  });
+
+  testWidgets('finds a document by a word on its scan and says so (#75)', (tester) async {
+    final db = testDatabase();
+    addTearDown(db.close);
+    final warranty = doc('Warranty', category: ItemCategory.warranty, inDays: 90);
+    await tester.runAsync(() => DriftItemRepository(db).save(warranty));
+    await pumpRouterApp(
+      tester,
+      database: db,
+      location: AppRoutes.search,
+      overrides: [
+        scanStoreProvider.overrideWithValue(
+          InMemoryScanStore()..texts[warranty.id] = 'SAMSUNG\nQLED 4K Smart TV',
+        ),
+      ],
+    );
+
+    await type(tester, 'samsung');
+
+    expect(find.text('Warranty'), findsOneWidget);
+    expect(find.text('Warranties & receipts · Found on the scan'), findsOneWidget);
   });
 }

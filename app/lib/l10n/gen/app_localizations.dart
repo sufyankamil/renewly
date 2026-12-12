@@ -1775,7 +1775,7 @@ abstract class AppLocalizations {
   /// Hint in the search field.
   ///
   /// In en, this message translates to:
-  /// **'Search names, notes and categories'**
+  /// **'Search names, notes, categories and scans'**
   String get searchHint;
 
   /// Search filter chip.
@@ -1901,7 +1901,7 @@ abstract class AppLocalizations {
   /// Under searchNoMatch with the All chip selected.
   ///
   /// In en, this message translates to:
-  /// **'Check the spelling, or try a name, a note or a category.'**
+  /// **'Check the spelling, or try a name, a note, a category or a word on a scan.'**
   String get searchNoMatchHint;
 
   /// Under searchNoMatch when a chip narrows the search.
@@ -1951,6 +1951,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Everything you keep in Renewly is still valid.'**
   String get searchNothingExpiredHint;
+
+  /// Subtitle of a search result that matched only the text read from the document's scan.
+  ///
+  /// In en, this message translates to:
+  /// **'{category} · Found on the scan'**
+  String searchFoundOnScan(String category);
 
   /// Search screen before anything is typed. Above searchPrompt.
   ///
