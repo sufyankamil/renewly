@@ -109,6 +109,7 @@
     <a href="#s-vault">Vault</a>
     <a href="#s-search">Search</a>
     <a href="#s-settings">Settings</a>
+    <a href="#s-family">Family</a>
     <a href="#s-auth">Sign up</a>
   </nav>
 </header>
@@ -474,6 +475,7 @@
         </div>
         <div class="notes"><ul>
           <li>People are user-defined, with a "+ Add person" card.</li>
+          <li>Family sharing (#78, ADR 0004): in a family, the Vault shows everyone's people and documents. A document's detail says "Added by Sara" and, when the scan is on another phone, "Scan on Sara's phone".</li>
           <li>Default categories: Identity, Vehicle, Insurance, Warranties &amp; receipts, Home, Health, Other.</li>
           <li>Until people exist, the Vault shows only categories, as sections with their documents listed under each. The Vault tab sits between Subscriptions and Settings.</li>
         </ul></div>
@@ -538,10 +540,87 @@
           <li>Android shows "Back up to Google Drive" instead.</li>
           <li>Also (below the fold): Reminder time (default 9:00 AM), Currency, Export data, Delete account, About.</li>
           <li>Reminders (#73): Documents ("Before documents expire") and Subscriptions ("Before renewals and trial ends") are switches, both on to start. Turning one off cancels that kind of reminder; the choice syncs.</li>
+          <li>Family sharing (#78): Privacy &amp; plan → Family sharing opens <code>s-family</code>; its subtitle names the family ("The Kamil family · 3 members") or says "Share with up to 5 people". Reminders gains a switch, Family members' items, on to start.</li>
           <li>Export data (#74): "Documents and subscriptions as spreadsheets (CSV)". Tapping it opens the share sheet with <code>renewly-export-YYYY-MM-DD.zip</code> (<code>documents.csv</code> and <code>subscriptions.csv</code>). No scans or scan text. Works without an account.</li>
           <li>Built so far (#40): the last bottom tab, after Vault. The account row opens Create account (#50). Signed in, it shows the email and when sync last ran, with a Sync now button, and Log out sits under it (#53). Log out syncs once more, then asks; the text warns when some changes couldn't be backed up. A different account signing in replaces this device's data with its own (#55). Reminder time reschedules every reminder. A Notifications row (#46) under it says On or Off; when Off it asks once, or opens the system settings after a no. Default currency for new subscriptions follows the device's region until the user picks one ("Follow my region" goes back). About shows the app version and that documents stay on the device. Account, backup, document and subscription reminder defaults, export, app lock, family sharing and plan are shown disabled with "Coming soon".</li>
           <li>Backup (#65): signed out, the backup rows say "Sign in to back up to your own cloud." and are disabled. Signed in: the switch turns on a daily backup, and its subtitle says when the last backup finished ("Last backup at 08:12", "Last backup on 9 Dec") or "Backing up…" / "Restoring…". Below it, Back up now and Restore from backup. Restore asks first ("Your backup from {date} replaces the documents, subscriptions, settings and scans on this phone.") and says what came back. Problems get one line each: iCloud Drive off, Google permission declined, offline, no backup yet, a backup from a newer app.</li>
           <li>Plan limits are placeholders until pricing is decided.</li>
+        </ul></div>
+      </div>
+
+      <div class="screen">
+        <div class="label">Family <code>s-family</code></div>
+        <div class="phone" id="s-family">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="body">
+            <div class="bar"><span class="icon" data-go="s-settings">‹</span><div class="h" style="flex:1">Family</div></div>
+            <div class="card dark">
+              <div class="t">The Kamil family</div>
+              <div class="sub" style="margin-top:4px">3 of 6 members · everyone sees and can edit everything</div>
+            </div>
+            <div class="sec">Members</div>
+            <div class="item"><div class="thumb" style="border-radius:50%"></div><div class="grow"><div class="t">Sufyan (you)</div><div class="sub">Owner · 9 items</div></div></div>
+            <div class="item"><div class="thumb" style="border-radius:50%"></div><div class="grow"><div class="t">Sara</div><div class="sub">Joined 3 Dec · 6 items</div></div><span class="sub">⋯</span></div>
+            <div class="item"><div class="thumb" style="border-radius:50%"></div><div class="grow"><div class="t">Adam</div><div class="sub">Joined 10 Dec · 2 items</div></div><span class="sub">⋯</span></div>
+            <span class="btn primary" data-go="s-family-invite">Invite someone</span>
+            <span class="btn ghost">Leave family</span>
+          </div>
+          <div class="tabs"><span data-go="s-home">Home</span><span data-go="s-vault">Vault</span><span data-go="s-subs">Subs</span><span class="on" data-go="s-settings">Settings</span></div>
+        </div>
+        <div class="notes"><ul>
+          <li>Opened from Settings → Privacy &amp; plan → Family sharing. Needs an account; signed out, the row says "Sign in to share with your family".</li>
+          <li>No family yet: an explainer ("Share every document and subscription with up to 5 people. Everyone sees and can edit everything.") with <b>Create a family</b> and <b>Join with a code</b> (opens <code>s-family-join</code>).</li>
+          <li>The owner's ⋯ on a member: Remove from family (asks first). Other members see no ⋯.</li>
+          <li>Leave family asks first: "You'll stop seeing Sara's and Adam's items, and they'll stop seeing yours. Your own items stay on this phone." If the owner leaves, the member who joined earliest becomes the owner.</li>
+          <li>Invite someone is hidden at 6 members. See ADR 0004.</li>
+        </ul></div>
+      </div>
+
+      <div class="screen">
+        <div class="label">Invite <code>s-family-invite</code></div>
+        <div class="phone" id="s-family-invite">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="body">
+            <div class="bar"><span class="icon" data-go="s-family">‹</span><div class="h" style="flex:1">Invite someone</div></div>
+            <div class="sub">Send this code to someone you trust. They enter it in Renewly → Settings → Family sharing → Join with a code.</div>
+            <div class="card" style="text-align:center;padding:22px 12px">
+              <div style="font-size:28px;font-weight:700;letter-spacing:.18em">K7QM-4XPA</div>
+              <div class="sub" style="margin-top:6px">Works once · expires 19 Dec</div>
+            </div>
+            <span class="btn primary">Share code</span>
+            <span class="btn ghost">Cancel this code</span>
+            <div class="card" style="margin-top:auto">
+              <div class="t">They'll see everything</div>
+              <div class="sub" style="margin-top:4px">Everyone in the family sees and can edit every document and subscription. Scans stay on the phone that took them.</div>
+            </div>
+          </div>
+          <div class="tabs"><span data-go="s-home">Home</span><span data-go="s-vault">Vault</span><span data-go="s-subs">Subs</span><span class="on" data-go="s-settings">Settings</span></div>
+        </div>
+        <div class="notes"><ul>
+          <li>8 characters without look-alikes (no 0/O, 1/I/L), shown in two groups of four. Share code opens the share sheet with a short message and the code; no email is asked for.</li>
+          <li>Only one open code at a time. Cancel this code, or a code that was used or expired, lets the owner create a new one.</li>
+        </ul></div>
+      </div>
+
+      <div class="screen">
+        <div class="label">Join <code>s-family-join</code></div>
+        <div class="phone" id="s-family-join">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="body">
+            <div class="bar"><span class="icon" data-go="s-family">‹</span><div class="h" style="flex:1">Join a family</div></div>
+            <div class="field"><div class="k">Invite code</div><div class="v" style="letter-spacing:.18em">K7QM-4XPA</div></div>
+            <div class="card">
+              <div class="t">Joining the Kamil family</div>
+              <div class="sub" style="margin-top:4px">Sufyan, Sara and Adam will see and can edit all 7 of your documents and subscriptions. You'll see theirs. Your scans stay on this phone.</div>
+            </div>
+            <span class="btn primary" data-go="s-family">Join family</span>
+            <span class="btn ghost" data-go="s-family">Not now</span>
+          </div>
+          <div class="tabs"><span data-go="s-home">Home</span><span data-go="s-vault">Vault</span><span data-go="s-subs">Subs</span><span class="on" data-go="s-settings">Settings</span></div>
+        </div>
+        <div class="notes"><ul>
+          <li>The family's name and members appear once a valid code is entered. Problems get one line each: wrong or expired code, family full (6), already in a family (leave it first), offline.</li>
+          <li>After joining, a sync brings in the family's items; Home and the Vault show them with "Added by Sara" on the detail screens.</li>
         </ul></div>
       </div>
 

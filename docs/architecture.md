@@ -176,6 +176,16 @@ Settings → Export data works without an account and sends nothing anywhere its
 
 `FileSharer` (`core/services/file_sharer.dart`, `share_plus`) opens the system share sheet; the user picks where the file goes.
 
+## 8. Family sharing (planned, #78)
+
+[ADR 0004](decisions/0004-family-sharing-shares-everything.md): a family of up to 6 accounts shares **everything**. Every member reads, edits and deletes every other member's documents, subscriptions and people. Settings, scans and scan text are not shared.
+
+- **Tables:** `families` (name, owner), `family_members` (family, user, joined at; one family per user) and `family_invites` (code, expires at, used by). All have RLS.
+- **Access:** `people`, `items` and `subscriptions` let a row's owner, or anyone who `public.shares_family_with(user_id)`, select, update and delete it. Inserts stay `user_id = auth.uid()`, so a row's owner is always the person who added it.
+- **Sync:** pulls accept rows owned by family members. Joining, leaving or being removed resets the pull cursor, and rows owned by someone outside the family are dropped from drift.
+- **Reminders:** planned from every row in drift. A Settings switch, Family members' items, leaves out rows the user doesn't own.
+- **Backup and export:** only rows the user owns.
+
 ## 7. Environments and configuration
 
 One Supabase project, `renewly`, serves local builds and production ([ADR 0002](decisions/0002-single-supabase-project.md)). Schema changes are tried on the local stack (`supabase start`) before they reach it.
