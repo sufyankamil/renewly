@@ -406,6 +406,8 @@ class _DocTypeField extends StatelessWidget {
         decoration: InputDecoration(
           labelText: l10n.docFormDocType,
           hintText: l10n.docFormDocTypeHint,
+          // Keeps the hint visible while no type is picked.
+          floatingLabelBehavior: FloatingLabelBehavior.always,
           suffixIcon: const Icon(Icons.arrow_drop_down),
         ),
         child: label == null
@@ -413,7 +415,14 @@ class _DocTypeField extends StatelessWidget {
             : Row(
                 children: [
                   if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 12)],
-                  Flexible(child: Text(label!, overflow: TextOverflow.ellipsis)),
+                  Flexible(
+                    child: Text(
+                      label!,
+                      overflow: TextOverflow.ellipsis,
+                      // The same size as the Category dropdown under it.
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
                 ],
               ),
       ),
