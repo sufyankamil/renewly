@@ -1,0 +1,100 @@
+# Release lanes for the GitHub Actions workflows (#108, docs/store/release.md):
+#   beta    uploads an IPA that CI built to TestFlight
+#   release submits a processed TestFlight build for App Store review (manual release)
+# Both sign in with an App Store Connect API key; no Apple ID or password.
+
+default_platform(:ios)
+opt_out_usage
+
+APP_ID = "com.sufyankamil.renewly"
+NOTES_PATH = File.expand_path("metadata/en-US/release_notes.txt", __dir__)
+
+def connect_api_key
+  app_store_connect_api_key(
+    key_id: ENV.fetch("APP_STORE_CONNECT_API_KEY_ID"),
+    issuer_id: ENV.fetch("APP_STORE_CONNECT_ISSUER_ID"),
+    key_filepath: ENV.fetch("APP_STORE_CONNECT_API_KEY_PATH"),
+    duration: 1200,
+    in_house: false
+  )
+end
+
+def release_notes
+  File.exist?(NOTES_PATH) ? File.read(NOTES_PATH).strip : ""
+end
+
+# The marketing version (CFBundleShortVersionString) of an uploaded build, once it's processed.
+def marketing_version_for_build(build_number)
+  app = Spaceship::ConnectAPI::App.find(APP_ID)
+  UI.user_error!("#{APP_ID} isn't in App Store Connect yet. Create the app record first.") if app.nil?
+
+  30.times do |attempt|
+    build = Spaceship::ConnectAPI::Build.all(
+      app_id: app.id,
+      build_number: build_number.to_s,
+      includes: "preReleaseVersion",
+      processing_states: "PROCESSING,VALID,INVALID,FAILED",
+      sort: "-uploadedDate"
+    )&.first
+    state = build&.processing_state.to_s.upcase
+    if state == "VALID"
+      version = build.pre_release_version&.version.to_s
+      UI.user_error!("No marketing version found for build #{build_number}") if version.empty?
+      UI.success("Build #{build_number} is version #{version}")
+      return version
+    end
+    UI.user_error!("Build #{build_number} failed processing (#{state})") if %w[INVALID FAILED].include?(state)
+
+    UI.message("Build #{build_number}: #{state.empty? ? 'not found yet' : state} (#{attempt + 1}/30), waiting 30 s")
+    sleep(30)
+  end
+  UI.user_error!("Build #{build_number} didn't finish processing. Check TestFlight, then run again.")
+end
+
+platform :ios do
+  desc "Upload an IPA to TestFlight"
+  lane :beta do |options|
+    upload_to_testflight(
+      api_key: connect_api_key,
+      ipa: options.fetch(:ipa),
+      changelog: release_notes.empty? ? nil : release_notes,
+      skip_waiting_for_build_processing: true
+    )
+  end
+
+  desc "Submit a processed TestFlight build for App Store review, released manually after approval"
+  lane :release do |options|
+    build_number = options.fetch(:build_number).to_s
+    api_key = connect_api_key
+    version = options[:app_version].to_s.strip
+    version = marketing_version_for_build(build_number) if version.empty?
+    notes = release_notes
+
+    UI.message("Submitting build #{build_number} (version #{version})")
+    UI.message(notes.empty? ? "No What's New text (first version)." : "What's New:\n#{notes}")
+
+    upload_to_app_store(
+      api_key: api_key,
+      app_identifier: APP_ID,
+      app_version: version,
+      build_number: build_number,
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      # The listing itself is managed in App Store Connect (docs/store/listing.md). Only What's
+      # New is sent, and not on the first version, where App Store Connect doesn't accept it.
+      skip_metadata: notes.empty?,
+      metadata_path: File.expand_path("metadata", __dir__),
+      force: true,
+      submit_for_review: true,
+      automatic_release: false,
+      run_precheck_before_submit: false,
+      submission_information: {
+        add_id_info_uses_idfa: false,
+        # Only HTTPS and OS encryption, which is exempt (docs/store/review.md).
+        export_compliance_uses_encryption: false,
+        export_compliance_encryption_updated: false,
+        content_rights_contains_third_party_content: false
+      }
+    )
+  end
+end

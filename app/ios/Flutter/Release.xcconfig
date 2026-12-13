@@ -1,1 +1,4 @@
 #include "Generated.xcconfig"
+// Written only by the TestFlight workflow (#108) to switch to manual distribution signing.
+// Git-ignored and absent locally, so local builds keep automatic signing.
+#include? "Signing.xcconfig"

@@ -1,0 +1,99 @@
+# Submits a TestFlight build that has finished processing for App Store review. Manual only:
+# Actions → App Store Release → Run workflow. After approval the version is released by hand
+# in App Store Connect (automatic release is off).
+#
+# Setup and secrets: docs/store/release.md (#108).
+name: App Store Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: "Build number from the TestFlight Upload run (its run number), e.g. 12"
+        required: true
+        type: string
+      app_version:
+        description: "Optional marketing version, e.g. 1.0.0. Blank: read it from the build."
+        required: false
+        default: ""
+        type: string
+      whats_new:
+        description: "What's New on the App Store. Leave blank for the first version (1.0.0)."
+        required: false
+        default: ""
+        type: string
+
+concurrency:
+  group: app-store-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  RUBY_VERSION: "3.4"
+  # fastlane needs a UTF-8 locale.
+  LANG: en_US.UTF-8
+  LC_ALL: en_US.UTF-8
+  FASTLANE_SKIP_UPDATE_CHECK: "1"
+  FASTLANE_HIDE_CHANGELOG: "1"
+
+jobs:
+  release:
+    name: Submit for App Store review
+    runs-on: macos-latest
+    timeout-minutes: 45
+    environment: release
+    defaults:
+      run:
+        working-directory: app/ios
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ env.RUBY_VERSION }}
+          bundler-cache: true
+          working-directory: app/ios
+
+      - name: Check inputs
+        env:
+          BUILD_NUMBER: ${{ inputs.build_number }}
+        run: |
+          if [[ ! "$BUILD_NUMBER" =~ ^[0-9]+$ ]]; then
+            echo "::error::build_number must be the plain build number, like 12."
+            exit 1
+          fi
+
+      - name: Write What's New
+        env:
+          WHATS_NEW: ${{ inputs.whats_new }}
+        run: |
+          mkdir -p fastlane/metadata/en-US
+          if [[ -n "${WHATS_NEW//[[:space:]]/}" ]]; then
+            printf '%s\n' "$WHATS_NEW" > fastlane/metadata/en-US/release_notes.txt
+            cat fastlane/metadata/en-US/release_notes.txt
+          else
+            echo "No What's New text: the listing's metadata is left as it is."
+          fi
+
+      - name: Prepare the App Store Connect API key
+        env:
+          APP_STORE_CONNECT_API_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/private_keys"
+          echo -n "$APP_STORE_CONNECT_API_KEY_BASE64" | base64 --decode > "$RUNNER_TEMP/private_keys/AuthKey.p8"
+          echo "APP_STORE_CONNECT_API_KEY_PATH=$RUNNER_TEMP/private_keys/AuthKey.p8" >> "$GITHUB_ENV"
+
+      - name: Submit for review
+        env:
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
+          APP_VERSION: ${{ inputs.app_version }}
+        run: |
+          bundle exec fastlane release build_number:"$BUILD_NUMBER" app_version:"$APP_VERSION"
+
+      - name: Clean up the API key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/private_keys"
