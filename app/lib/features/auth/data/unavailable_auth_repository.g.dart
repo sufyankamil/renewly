@@ -52,7 +52,7 @@ final class AuthRepositoryProvider
   }
 }
 
-String _$authRepositoryHash() => r'e67229b79f74e336819314ec97d2f8eedfb5e30e';
+String _$authRepositoryHash() => r'7eb5646e419464f5756d5e7823dcde953b44429d';
 
 /// The signed-in account, or null.
 

@@ -18,6 +18,9 @@ abstract final class AppRoutes {
   /// Settings tab (`s-settings`), the last tab.
   static const settings = '/settings';
 
+  /// Delete account (`s-delete-account`, #105), opened over Settings.
+  static const deleteAccount = '$settings/delete-account';
+
   /// Family sharing (`s-family`), opened over Settings.
   static const family = '$settings/family';
 

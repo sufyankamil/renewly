@@ -90,7 +90,7 @@ Open Settings, tap "Using Renewly without an account" at the top, choose Log in,
 - Sync: items appear after sign-in; changes sync when online.
 - AI reading: scan a document, then tap "Improve with AI" on the form that opens. The app first explains that only the scan's text is sent, with ID and card numbers removed, never the images, and that it's processed by Google's Gemini API. Limit: 20 per day.
 - Family: Settings > Family shows the family; items shared by the other member are read-only. Creating an invite shows a one-time code to send through the share sheet.
-- Delete account: Settings > your account at the top > Delete account. Please use a new account of your own for this, not the demo account, or let us know and we'll recreate it.
+- Delete account: Settings > Account > Delete account, then Continue to delete. Please use a new account of your own for this, not the demo account, or let us know and we'll recreate it.
 
 OTHER NOTES
 - No in-app purchases, no ads, no tracking.

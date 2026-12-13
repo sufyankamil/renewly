@@ -18,6 +18,7 @@ import 'package:renewly/features/export/data/data_exporter.dart';
 import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/data/drift_settings_repository.dart';
 import 'package:renewly/features/settings/domain/app_settings.dart';
+import 'package:renewly/features/settings/presentation/views/delete_account_view.dart';
 
 import '../../../../helpers/backups.dart';
 import '../../../../helpers/database.dart';
@@ -192,6 +193,106 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Log out'));
     await tester.pumpAndSettle();
     expect(auth.loggedOut, isTrue);
+  });
+
+  Future<_FakeAuthRepository> openDeleteAccount(WidgetTester tester) async {
+    final auth = _FakeAuthRepository();
+    await pumpRouterApp(
+      tester,
+      location: AppRoutes.settings,
+      overrides: [
+        deviceCurrencyProvider.overrideWithValue('AED'),
+        appVersionProvider.overrideWithValue(const AsyncData('1.0.0 (1)')),
+        authRepositoryProvider.overrideWithValue(auth),
+      ],
+    );
+    final row = find.text('Delete account');
+    await tester.scrollUntilVisible(row, 100);
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await settleDatabase(tester);
+    return auth;
+  }
+
+  /// Scrolls the Delete account screen (not the Settings list under it) to [finder].
+  Future<void> showOnDeleteScreen(WidgetTester tester, Finder finder) async {
+    await tester.scrollUntilVisible(
+      finder,
+      100,
+      scrollable: find
+          .descendant(of: find.byType(DeleteAccountView), matching: find.byType(Scrollable))
+          .first,
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Delete account first shows what would be lost, and Keep my account goes back', (
+    tester,
+  ) async {
+    final auth = await openDeleteAccount(tester);
+
+    expect(find.text('Before you go'), findsOneWidget);
+    expect(find.textContaining("can't be undone"), findsOneWidget);
+    await showOnDeleteScreen(tester, find.text('Export your data first'));
+    expect(find.text('Log out instead'), findsOneWidget);
+
+    await showOnDeleteScreen(tester, find.text('Keep my account'));
+    await tester.tap(find.text('Keep my account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Before you go'), findsNothing);
+    expect(auth.deleted, isFalse);
+    expect(auth.loggedOut, isFalse);
+  });
+
+  testWidgets('"Log out instead" goes back to the usual log out', (tester) async {
+    final auth = await openDeleteAccount(tester);
+
+    await showOnDeleteScreen(tester, find.text('Log out instead'));
+    await tester.tap(find.text('Log out instead'));
+    await settleDatabase(tester);
+    expect(find.text('Log out?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Log out'));
+    await tester.pumpAndSettle();
+
+    expect(auth.loggedOut, isTrue);
+    expect(auth.deleted, isFalse);
+  });
+
+  testWidgets('Continue to delete asks once more, then deletes and says so (#105)', (tester) async {
+    final auth = await openDeleteAccount(tester);
+
+    final proceed = find.text('Continue to delete');
+    await showOnDeleteScreen(tester, proceed);
+    await tester.tap(proceed);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Delete your account?'), findsOneWidget);
+    expect(find.textContaining('stay on this phone'), findsOneWidget);
+    await tester.tap(find.text('Also erase everything on this phone'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('removed from this phone too'), findsOneWidget);
+
+    // Cancel changes nothing.
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(auth.deleted, isFalse);
+
+    await tester.tap(proceed);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete account'));
+    await settleDatabase(tester);
+
+    expect(auth.deleted, isTrue);
+    expect(find.text('Before you go'), findsNothing);
+    expect(find.text('Your account was deleted.'), findsOneWidget);
+  });
+
+  testWidgets('signed out, there is no Delete account row', (tester) async {
+    await pumpSettings(tester);
+
+    await tester.scrollUntilVisible(find.text('Your documents stay on this device'), 100);
+    expect(find.text('Delete account'), findsNothing);
   });
 
   testWidgets('About shows the version and that documents stay on the device', (tester) async {
@@ -436,6 +537,10 @@ void main() {
 
 class _FakeAuthRepository extends UnavailableAuthRepository {
   bool loggedOut = false;
+  bool deleted = false;
+
+  @override
+  Future<void> deleteAccount() async => deleted = true;
 
   @override
   Stream<AuthUser?> watchUser() => Stream.value(const AuthUser(id: 'u1', email: 'me@mail.org'));

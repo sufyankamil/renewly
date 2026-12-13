@@ -27,13 +27,18 @@ class UnavailableAuthRepository implements AuthRepository {
 
   @override
   Future<void> logOut() async {}
+
+  @override
+  Future<void> deleteAccount() => Future.error(const AccountDeletionFailedException());
 }
 
 /// Supabase Auth when the build has a project, otherwise [UnavailableAuthRepository].
 @Riverpod(keepAlive: true)
 AuthRepository authRepository(Ref ref) {
   final client = ref.watch(supabaseClientProvider);
-  return client == null ? const UnavailableAuthRepository() : SupabaseAuthRepository(client.auth);
+  return client == null
+      ? const UnavailableAuthRepository()
+      : SupabaseAuthRepository(client.auth, client.functions);
 }
 
 /// The signed-in account, or null.

@@ -909,6 +909,186 @@ abstract class AppLocalizations {
   /// **'Plan'**
   String get settingsPlan;
 
+  /// Settings section, signed in only, that holds Delete account (#105).
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get settingsSectionAccount;
+
+  /// No description provided for @settingsDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get settingsDeleteAccount;
+
+  /// No description provided for @settingsDeleteAccountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove your account and everything synced to it'**
+  String get settingsDeleteAccountHint;
+
+  /// No description provided for @settingsDeleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get settingsDeleteAccountTitle;
+
+  /// Confirm dialog body before deleting the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account and everything synced to it are deleted from our servers for good, and you leave your family. If you own it, the member who joined first takes over. This can\'t be undone.'**
+  String get settingsDeleteAccountBody;
+
+  /// No description provided for @settingsDeleteAccountErase.
+  ///
+  /// In en, this message translates to:
+  /// **'Also erase everything on this phone'**
+  String get settingsDeleteAccountErase;
+
+  /// Under the erase checkbox while it's off.
+  ///
+  /// In en, this message translates to:
+  /// **'Otherwise your documents, subscriptions and scans stay on this phone, without an account.'**
+  String get settingsDeleteAccountKeep;
+
+  /// Under the erase checkbox while it's on.
+  ///
+  /// In en, this message translates to:
+  /// **'Your documents, subscriptions and scans are removed from this phone too.'**
+  String get settingsDeleteAccountEraseOn;
+
+  /// No description provided for @settingsDeleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get settingsDeleteAccountConfirm;
+
+  /// No description provided for @settingsDeletingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account…'**
+  String get settingsDeletingAccount;
+
+  /// No description provided for @settingsAccountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted.'**
+  String get settingsAccountDeleted;
+
+  /// No description provided for @settingsDeleteAccountOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Connect to the internet to delete your account.'**
+  String get settingsDeleteAccountOffline;
+
+  /// No description provided for @settingsDeleteAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete your account. Try again later.'**
+  String get settingsDeleteAccountFailed;
+
+  /// Heading of the Delete account screen (s-delete-account, #105), which shows what the user would lose before they decide.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you go'**
+  String get deleteAccountHeading;
+
+  /// No description provided for @deleteAccountIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account can\'t be undone. This is what you\'d lose:'**
+  String get deleteAccountIntro;
+
+  /// No description provided for @deleteAccountDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 document} other{{count} documents}}'**
+  String deleteAccountDocuments(int count);
+
+  /// No description provided for @deleteAccountSubscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 subscription} other{{count} subscriptions}}'**
+  String deleteAccountSubscriptions(int count);
+
+  /// documents and subscriptions are the counted phrases above.
+  ///
+  /// In en, this message translates to:
+  /// **'{documents} and {subscriptions} stop syncing between your devices'**
+  String deleteAccountLoseSync(String documents, String subscriptions);
+
+  /// No description provided for @deleteAccountLoseSyncEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync between your devices for what you add'**
+  String get deleteAccountLoseSyncEmpty;
+
+  /// No description provided for @deleteAccountLoseBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup to your own cloud, so a new phone starts where you left off'**
+  String get deleteAccountLoseBackup;
+
+  /// No description provided for @deleteAccountLoseFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place in {family}, and what you share with its members'**
+  String deleteAccountLoseFamily(String family);
+
+  /// No description provided for @deleteAccountLoseFamilyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing chosen items with up to 5 people in your family'**
+  String get deleteAccountLoseFamilyNone;
+
+  /// No description provided for @deleteAccountLoseAi.
+  ///
+  /// In en, this message translates to:
+  /// **'AI reading that fills in your scans for you'**
+  String get deleteAccountLoseAi;
+
+  /// No description provided for @deleteAccountInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'You could instead'**
+  String get deleteAccountInstead;
+
+  /// No description provided for @deleteAccountLogOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out instead'**
+  String get deleteAccountLogOut;
+
+  /// No description provided for @deleteAccountLogOutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your account. Everything stays safe, and you can log back in any time.'**
+  String get deleteAccountLogOutHint;
+
+  /// No description provided for @deleteAccountExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export your data first'**
+  String get deleteAccountExport;
+
+  /// No description provided for @deleteAccountExportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your documents and subscriptions as spreadsheets (CSV).'**
+  String get deleteAccountExportHint;
+
+  /// No description provided for @deleteAccountKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my account'**
+  String get deleteAccountKeep;
+
+  /// No description provided for @deleteAccountContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to delete'**
+  String get deleteAccountContinue;
+
   /// No description provided for @settingsSectionAbout.
   ///
   /// In en, this message translates to:

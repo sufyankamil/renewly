@@ -13,6 +13,7 @@ import 'package:renewly/features/backup/domain/backup_status.dart';
 import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/domain/app_settings.dart';
 import 'package:renewly/features/settings/presentation/view_models/settings_view_model.dart';
+import 'package:renewly/features/settings/presentation/views/delete_account_view.dart';
 import 'package:renewly/features/sync/domain/sync_status.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
 import 'package:renewly/shared/widgets/directional_icons.dart';
@@ -90,6 +91,13 @@ class _Settings extends ConsumerWidget {
       if (confirmed != true || await viewModel.logOut() || !context.mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l10n.settingsLogOutFailed)));
+    }
+
+    // Delete account opens a screen that shows what would be lost and what to do instead
+    // (#105). Its "Log out instead" comes back here, to the usual log out.
+    Future<void> openDeleteAccount() async {
+      final choice = await context.push<DeleteAccountChoice>(AppRoutes.deleteAccount);
+      if (choice == DeleteAccountChoice.logOut && context.mounted) await logOut();
     }
 
     Future<void> pickCurrency() async {
@@ -225,6 +233,23 @@ class _Settings extends ConsumerWidget {
             ),
           ],
         ),
+        if (state.account != null) ...[
+          _Section(l10n.settingsSectionAccount),
+          _Group(
+            children: [
+              ListTile(
+                leading: const _Badge.danger(Icons.person_remove_outlined),
+                title: Text(
+                  l10n.settingsDeleteAccount,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+                subtitle: Text(l10n.settingsDeleteAccountHint),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => unawaited(openDeleteAccount()),
+              ),
+            ],
+          ),
+        ],
         _Section(l10n.settingsSectionAbout),
         _Group(
           children: [
@@ -281,10 +306,14 @@ class _Group extends StatelessWidget {
 
 /// A row's icon on a tinted square: teal when the row works, grey while it's coming soon.
 class _Badge extends StatelessWidget {
-  const new(this.icon, {this.enabled = true});
+  const new(this.icon, {this.enabled = true}) : danger = false;
+
+  /// Red, for a row that deletes something.
+  const new danger(this.icon) : enabled = true, danger = true;
 
   final IconData icon;
   final bool enabled;
+  final bool danger;
 
   @override
   Widget build(BuildContext context) {
@@ -292,8 +321,10 @@ class _Badge extends StatelessWidget {
     return IconBadge(
       icon: icon,
       size: 36,
-      foreground: enabled ? colors.primary : colors.outline,
-      background: enabled ? colors.primaryContainer : colors.surfaceContainer,
+      foreground: danger ? colors.error : (enabled ? colors.primary : colors.outline),
+      background: danger
+          ? colors.errorContainer
+          : (enabled ? colors.primaryContainer : colors.surfaceContainer),
     );
   }
 }

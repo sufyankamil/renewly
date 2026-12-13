@@ -512,6 +512,129 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsPlan => 'الخطة';
 
   @override
+  String get settingsSectionAccount => 'الحساب';
+
+  @override
+  String get settingsDeleteAccount => 'حذف الحساب';
+
+  @override
+  String get settingsDeleteAccountHint => 'احذف حسابك وكل ما تمت مزامنته معه';
+
+  @override
+  String get settingsDeleteAccountTitle => 'هل تريد حذف حسابك؟';
+
+  @override
+  String get settingsDeleteAccountBody =>
+      'سيُحذف حسابك وكل ما تمت مزامنته معه من خوادمنا نهائيًا، وستغادر عائلتك. إذا كنت مالكها، يصبح العضو الذي انضم أولًا هو المالك. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get settingsDeleteAccountErase => 'امسح أيضًا كل شيء على هذا الهاتف';
+
+  @override
+  String get settingsDeleteAccountKeep =>
+      'وإلا تبقى مستنداتك واشتراكاتك ومسوحاتك على هذا الهاتف، دون حساب.';
+
+  @override
+  String get settingsDeleteAccountEraseOn =>
+      'ستُحذف مستنداتك واشتراكاتك ومسوحاتك من هذا الهاتف أيضًا.';
+
+  @override
+  String get settingsDeleteAccountConfirm => 'حذف الحساب';
+
+  @override
+  String get settingsDeletingAccount => 'جارٍ حذف حسابك…';
+
+  @override
+  String get settingsAccountDeleted => 'تم حذف حسابك.';
+
+  @override
+  String get settingsDeleteAccountOffline => 'أنت غير متصل. اتصل بالإنترنت لحذف حسابك.';
+
+  @override
+  String get settingsDeleteAccountFailed => 'تعذّر حذف حسابك. حاول مرة أخرى لاحقًا.';
+
+  @override
+  String get deleteAccountHeading => 'قبل أن تغادر';
+
+  @override
+  String get deleteAccountIntro => 'لا يمكن التراجع عن حذف حسابك. هذا ما ستفقده:';
+
+  @override
+  String deleteAccountDocuments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مستند',
+      many: '$count مستندًا',
+      few: '$count مستندات',
+      two: 'مستندان',
+      one: 'مستند واحد',
+      zero: 'لا مستندات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteAccountSubscriptions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count اشتراك',
+      many: '$count اشتراكًا',
+      few: '$count اشتراكات',
+      two: 'اشتراكان',
+      one: 'اشتراك واحد',
+      zero: 'لا اشتراكات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteAccountLoseSync(String documents, String subscriptions) {
+    return 'تتوقف مزامنة $documents و$subscriptions بين أجهزتك';
+  }
+
+  @override
+  String get deleteAccountLoseSyncEmpty => 'المزامنة بين أجهزتك لكل ما تضيفه';
+
+  @override
+  String get deleteAccountLoseBackup =>
+      'النسخ الاحتياطي إلى سحابتك الخاصة، ليبدأ أي هاتف جديد من حيث توقفت';
+
+  @override
+  String deleteAccountLoseFamily(String family) {
+    return 'مكانك في $family، وما تشاركه مع أعضائها';
+  }
+
+  @override
+  String get deleteAccountLoseFamilyNone => 'مشاركة العناصر التي تختارها مع حتى 5 أشخاص من عائلتك';
+
+  @override
+  String get deleteAccountLoseAi => 'القراءة بالذكاء الاصطناعي التي تملأ بيانات مسوحاتك نيابة عنك';
+
+  @override
+  String get deleteAccountInstead => 'يمكنك بدلًا من ذلك';
+
+  @override
+  String get deleteAccountLogOut => 'سجّل الخروج بدلًا من ذلك';
+
+  @override
+  String get deleteAccountLogOutHint =>
+      'احتفظ بحسابك. يبقى كل شيء آمنًا، ويمكنك تسجيل الدخول مجددًا في أي وقت.';
+
+  @override
+  String get deleteAccountExport => 'صدّر بياناتك أولًا';
+
+  @override
+  String get deleteAccountExportHint => 'احتفظ بمستنداتك واشتراكاتك كجداول بيانات (CSV).';
+
+  @override
+  String get deleteAccountKeep => 'احتفظ بحسابي';
+
+  @override
+  String get deleteAccountContinue => 'متابعة الحذف';
+
+  @override
   String get settingsSectionAbout => 'حول';
 
   @override
