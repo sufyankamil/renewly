@@ -203,8 +203,14 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
             ],
             const SizedBox(height: AppSpace.xl),
           ],
-          _DocTypeField(
-            label: docTypeLabel(state.docType, l10n),
+          _SheetField(
+            decoration: InputDecoration(
+              labelText: l10n.docFormDocType,
+              hintText: l10n.docFormDocTypeHint,
+              // Keeps the hint visible while no type is picked.
+              floatingLabelBehavior: FloatingLabelBehavior.always,
+            ),
+            value: docTypeLabel(state.docType, l10n),
             icon: state.knownDocType?.icon,
             onTap: () async {
               final picked = await DocumentTypeSheet.show(
@@ -216,26 +222,15 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
             },
           ),
           const SizedBox(height: 16),
-          DropdownButtonFormField<ItemCategory>(
-            // Rebuilt when the scan or a document type picks the category.
-            key: ValueKey(state.category),
-            initialValue: state.category,
-            isExpanded: true,
+          // A sheet rather than a dropdown menu, which would cover the field it belongs to.
+          _SheetField(
             decoration: fromScan(InputDecoration(labelText: l10n.docFormCategory), ScanField.type),
-            items: [
-              for (final category in ItemCategory.values)
-                DropdownMenuItem(
-                  value: category,
-                  child: Row(
-                    children: [
-                      Icon(category.icon, size: 20),
-                      const SizedBox(width: 12),
-                      Flexible(child: Text(category.label(l10n), overflow: TextOverflow.ellipsis)),
-                    ],
-                  ),
-                ),
-            ],
-            onChanged: (category) => category == null ? null : viewModel.setCategory(category),
+            value: state.category.label(l10n),
+            icon: state.category.icon,
+            onTap: () async {
+              final picked = await _CategorySheet.show(context, state.category);
+              if (picked != null) viewModel.setCategory(picked);
+            },
           ),
           const SizedBox(height: 16),
           TextField(
@@ -385,46 +380,92 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
 }
 
 /// What happened to the scan's text: being read, read, or not readable.
-/// The document type field (ADR 0005): shows the picked type, or a hint, and opens the
-/// type sheet.
-class _DocTypeField extends StatelessWidget {
-  const new({required this.label, required this.icon, required this.onTap});
+/// A form field that shows [value] with its [icon], or the hint, and opens a sheet on tap:
+/// the document type and category pickers. Unlike a dropdown menu, the sheet never covers the
+/// field.
+class _SheetField extends StatelessWidget {
+  const new({
+    required this.decoration,
+    required this.value,
+    required this.icon,
+    required this.onTap,
+  });
 
-  /// The type's name, or null for none.
-  final String? label;
+  final InputDecoration decoration;
+
+  /// What is picked, or null for nothing.
+  final String? value;
   final IconData? icon;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: InputDecorator(
-        isEmpty: label == null,
-        decoration: InputDecoration(
-          labelText: l10n.docFormDocType,
-          hintText: l10n.docFormDocTypeHint,
-          // Keeps the hint visible while no type is picked.
-          floatingLabelBehavior: FloatingLabelBehavior.always,
-          suffixIcon: const Icon(Icons.arrow_drop_down),
-        ),
-        child: label == null
-            ? null
-            : Row(
-                children: [
-                  if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 12)],
-                  Flexible(
-                    child: Text(
-                      label!,
-                      overflow: TextOverflow.ellipsis,
-                      // The same size as the Category dropdown under it.
-                      style: Theme.of(context).textTheme.titleMedium,
+    final value = this.value;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: InputDecorator(
+          isEmpty: value == null,
+          decoration: decoration.copyWith(suffixIcon: const Icon(Icons.arrow_drop_down)),
+          child: value == null
+              ? null
+              : Row(
+                  children: [
+                    if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 12)],
+                    Flexible(
+                      child: Text(
+                        value,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bottom sheet to pick a document's category.
+class _CategorySheet extends StatelessWidget {
+  const new({required this.selected});
+
+  final ItemCategory selected;
+
+  static Future<ItemCategory?> show(BuildContext context, ItemCategory selected) =>
+      showModalBottomSheet<ItemCategory>(
+        context: context,
+        useRootNavigator: true,
+        showDragHandle: true,
+        isScrollControlled: true,
+        builder: (_) => _CategorySheet(selected: selected),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Text(l10n.docFormCategory, style: Theme.of(context).textTheme.titleMedium),
+            ),
+            for (final category in ItemCategory.values)
+              ListTile(
+                leading: Icon(category.icon),
+                title: Text(category.label(l10n)),
+                trailing: category == selected ? const Icon(Icons.check) : null,
+                onTap: () => Navigator.of(context).pop(category),
               ),
+          ],
+        ),
       ),
     );
   }
