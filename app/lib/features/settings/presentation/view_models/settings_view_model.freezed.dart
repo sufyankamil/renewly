@@ -27,7 +27,8 @@ mixin _$SettingsState {
  BackupStatus get backup;/// Whether App lock is on (#76). Kept on this device only.
  bool get appLock;/// The user's family, for the Family sharing row (#93); null when not in one.
  Family? get family;/// Reminders for what the family shares (#94). Kept on this device only.
- bool get sharedReminders;
+ bool get sharedReminders;/// Where the user lives, for the document type picker (ADR 0005). Kept on this device only.
+ HomeCountry get homeCountry;
 /// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -39,20 +40,20 @@ $SettingsStateCopyWith<SettingsState> get copyWith => _$SettingsStateCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as SettingsState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsState&&(identical(other.reminderTime, _this.reminderTime) || other.reminderTime == _this.reminderTime)&&(identical(other.currency, _this.currency) || other.currency == _this.currency)&&(identical(other.deviceCurrency, _this.deviceCurrency) || other.deviceCurrency == _this.deviceCurrency)&&(identical(other.documentReminders, _this.documentReminders) || other.documentReminders == _this.documentReminders)&&(identical(other.subscriptionReminders, _this.subscriptionReminders) || other.subscriptionReminders == _this.subscriptionReminders)&&(identical(other.appVersion, _this.appVersion) || other.appVersion == _this.appVersion)&&(identical(other.notifications, _this.notifications) || other.notifications == _this.notifications)&&(identical(other.account, _this.account) || other.account == _this.account)&&(identical(other.sync, _this.sync) || other.sync == _this.sync)&&(identical(other.backup, _this.backup) || other.backup == _this.backup)&&(identical(other.appLock, _this.appLock) || other.appLock == _this.appLock)&&(identical(other.family, _this.family) || other.family == _this.family)&&(identical(other.sharedReminders, _this.sharedReminders) || other.sharedReminders == _this.sharedReminders));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsState&&(identical(other.reminderTime, _this.reminderTime) || other.reminderTime == _this.reminderTime)&&(identical(other.currency, _this.currency) || other.currency == _this.currency)&&(identical(other.deviceCurrency, _this.deviceCurrency) || other.deviceCurrency == _this.deviceCurrency)&&(identical(other.documentReminders, _this.documentReminders) || other.documentReminders == _this.documentReminders)&&(identical(other.subscriptionReminders, _this.subscriptionReminders) || other.subscriptionReminders == _this.subscriptionReminders)&&(identical(other.appVersion, _this.appVersion) || other.appVersion == _this.appVersion)&&(identical(other.notifications, _this.notifications) || other.notifications == _this.notifications)&&(identical(other.account, _this.account) || other.account == _this.account)&&(identical(other.sync, _this.sync) || other.sync == _this.sync)&&(identical(other.backup, _this.backup) || other.backup == _this.backup)&&(identical(other.appLock, _this.appLock) || other.appLock == _this.appLock)&&(identical(other.family, _this.family) || other.family == _this.family)&&(identical(other.sharedReminders, _this.sharedReminders) || other.sharedReminders == _this.sharedReminders)&&(identical(other.homeCountry, _this.homeCountry) || other.homeCountry == _this.homeCountry));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SettingsState;
-  return Object.hash(runtimeType,_this.reminderTime,_this.currency,_this.deviceCurrency,_this.documentReminders,_this.subscriptionReminders,_this.appVersion,_this.notifications,_this.account,_this.sync,_this.backup,_this.appLock,_this.family,_this.sharedReminders);
+  return Object.hash(runtimeType,_this.reminderTime,_this.currency,_this.deviceCurrency,_this.documentReminders,_this.subscriptionReminders,_this.appVersion,_this.notifications,_this.account,_this.sync,_this.backup,_this.appLock,_this.family,_this.sharedReminders,_this.homeCountry);
 }
 
 @override
 String toString() {
   final _this = this as SettingsState;
-  return 'SettingsState(reminderTime: ${_this.reminderTime}, currency: ${_this.currency}, deviceCurrency: ${_this.deviceCurrency}, documentReminders: ${_this.documentReminders}, subscriptionReminders: ${_this.subscriptionReminders}, appVersion: ${_this.appVersion}, notifications: ${_this.notifications}, account: ${_this.account}, sync: ${_this.sync}, backup: ${_this.backup}, appLock: ${_this.appLock}, family: ${_this.family}, sharedReminders: ${_this.sharedReminders})';
+  return 'SettingsState(reminderTime: ${_this.reminderTime}, currency: ${_this.currency}, deviceCurrency: ${_this.deviceCurrency}, documentReminders: ${_this.documentReminders}, subscriptionReminders: ${_this.subscriptionReminders}, appVersion: ${_this.appVersion}, notifications: ${_this.notifications}, account: ${_this.account}, sync: ${_this.sync}, backup: ${_this.backup}, appLock: ${_this.appLock}, family: ${_this.family}, sharedReminders: ${_this.sharedReminders}, homeCountry: ${_this.homeCountry})';
 }
 
 
@@ -63,7 +64,7 @@ abstract mixin class $SettingsStateCopyWith<$Res>  {
   factory $SettingsStateCopyWith(SettingsState value, $Res Function(SettingsState) _then) = _$SettingsStateCopyWithImpl;
 @useResult
 $Res call({
- ReminderTime reminderTime, String? currency, String deviceCurrency, bool documentReminders, bool subscriptionReminders, String? appVersion, NotificationAccess? notifications, AuthUser? account, SyncStatus sync, BackupStatus backup, bool appLock, Family? family, bool sharedReminders
+ ReminderTime reminderTime, String? currency, String deviceCurrency, bool documentReminders, bool subscriptionReminders, String? appVersion, NotificationAccess? notifications, AuthUser? account, SyncStatus sync, BackupStatus backup, bool appLock, Family? family, bool sharedReminders, HomeCountry homeCountry
 });
 
 
@@ -80,7 +81,7 @@ class _$SettingsStateCopyWithImpl<$Res>
 
 /// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? reminderTime = null,Object? currency = freezed,Object? deviceCurrency = null,Object? documentReminders = null,Object? subscriptionReminders = null,Object? appVersion = freezed,Object? notifications = freezed,Object? account = freezed,Object? sync = null,Object? backup = null,Object? appLock = null,Object? family = freezed,Object? sharedReminders = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? reminderTime = null,Object? currency = freezed,Object? deviceCurrency = null,Object? documentReminders = null,Object? subscriptionReminders = null,Object? appVersion = freezed,Object? notifications = freezed,Object? account = freezed,Object? sync = null,Object? backup = null,Object? appLock = null,Object? family = freezed,Object? sharedReminders = null,Object? homeCountry = null,}) {
   return _then(SettingsState(
 reminderTime: null == reminderTime ? _self.reminderTime : reminderTime // ignore: cast_nullable_to_non_nullable
 as ReminderTime,currency: freezed == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
@@ -95,7 +96,8 @@ as SyncStatus,backup: null == backup ? _self.backup : backup // ignore: cast_nul
 as BackupStatus,appLock: null == appLock ? _self.appLock : appLock // ignore: cast_nullable_to_non_nullable
 as bool,family: freezed == family ? _self.family : family // ignore: cast_nullable_to_non_nullable
 as Family?,sharedReminders: null == sharedReminders ? _self.sharedReminders : sharedReminders // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,homeCountry: null == homeCountry ? _self.homeCountry : homeCountry // ignore: cast_nullable_to_non_nullable
+as HomeCountry,
   ));
 }
 /// Create a copy of SettingsState
@@ -198,10 +200,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ReminderTime reminderTime,  String? currency,  String deviceCurrency,  bool documentReminders,  bool subscriptionReminders,  String? appVersion,  NotificationAccess? notifications,  AuthUser? account,  SyncStatus sync,  BackupStatus backup,  bool appLock,  Family? family,  bool sharedReminders)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ReminderTime reminderTime,  String? currency,  String deviceCurrency,  bool documentReminders,  bool subscriptionReminders,  String? appVersion,  NotificationAccess? notifications,  AuthUser? account,  SyncStatus sync,  BackupStatus backup,  bool appLock,  Family? family,  bool sharedReminders,  HomeCountry homeCountry)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SettingsState() when $default != null:
-return $default(_that.reminderTime,_that.currency,_that.deviceCurrency,_that.documentReminders,_that.subscriptionReminders,_that.appVersion,_that.notifications,_that.account,_that.sync,_that.backup,_that.appLock,_that.family,_that.sharedReminders);case _:
+return $default(_that.reminderTime,_that.currency,_that.deviceCurrency,_that.documentReminders,_that.subscriptionReminders,_that.appVersion,_that.notifications,_that.account,_that.sync,_that.backup,_that.appLock,_that.family,_that.sharedReminders,_that.homeCountry);case _:
   return orElse();
 
 }
@@ -219,10 +221,10 @@ return $default(_that.reminderTime,_that.currency,_that.deviceCurrency,_that.doc
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ReminderTime reminderTime,  String? currency,  String deviceCurrency,  bool documentReminders,  bool subscriptionReminders,  String? appVersion,  NotificationAccess? notifications,  AuthUser? account,  SyncStatus sync,  BackupStatus backup,  bool appLock,  Family? family,  bool sharedReminders)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ReminderTime reminderTime,  String? currency,  String deviceCurrency,  bool documentReminders,  bool subscriptionReminders,  String? appVersion,  NotificationAccess? notifications,  AuthUser? account,  SyncStatus sync,  BackupStatus backup,  bool appLock,  Family? family,  bool sharedReminders,  HomeCountry homeCountry)  $default,) {final _that = this;
 switch (_that) {
 case _SettingsState():
-return $default(_that.reminderTime,_that.currency,_that.deviceCurrency,_that.documentReminders,_that.subscriptionReminders,_that.appVersion,_that.notifications,_that.account,_that.sync,_that.backup,_that.appLock,_that.family,_that.sharedReminders);case _:
+return $default(_that.reminderTime,_that.currency,_that.deviceCurrency,_that.documentReminders,_that.subscriptionReminders,_that.appVersion,_that.notifications,_that.account,_that.sync,_that.backup,_that.appLock,_that.family,_that.sharedReminders,_that.homeCountry);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -239,10 +241,10 @@ return $default(_that.reminderTime,_that.currency,_that.deviceCurrency,_that.doc
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ReminderTime reminderTime,  String? currency,  String deviceCurrency,  bool documentReminders,  bool subscriptionReminders,  String? appVersion,  NotificationAccess? notifications,  AuthUser? account,  SyncStatus sync,  BackupStatus backup,  bool appLock,  Family? family,  bool sharedReminders)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ReminderTime reminderTime,  String? currency,  String deviceCurrency,  bool documentReminders,  bool subscriptionReminders,  String? appVersion,  NotificationAccess? notifications,  AuthUser? account,  SyncStatus sync,  BackupStatus backup,  bool appLock,  Family? family,  bool sharedReminders,  HomeCountry homeCountry)?  $default,) {final _that = this;
 switch (_that) {
 case _SettingsState() when $default != null:
-return $default(_that.reminderTime,_that.currency,_that.deviceCurrency,_that.documentReminders,_that.subscriptionReminders,_that.appVersion,_that.notifications,_that.account,_that.sync,_that.backup,_that.appLock,_that.family,_that.sharedReminders);case _:
+return $default(_that.reminderTime,_that.currency,_that.deviceCurrency,_that.documentReminders,_that.subscriptionReminders,_that.appVersion,_that.notifications,_that.account,_that.sync,_that.backup,_that.appLock,_that.family,_that.sharedReminders,_that.homeCountry);case _:
   return null;
 
 }
@@ -254,7 +256,7 @@ return $default(_that.reminderTime,_that.currency,_that.deviceCurrency,_that.doc
 
 
 class _SettingsState extends SettingsState {
-  const _SettingsState({required this.reminderTime, required this.currency, required this.deviceCurrency, this.documentReminders = true, this.subscriptionReminders = true, this.appVersion, this.notifications, this.account, this.sync = const SyncStatus(SyncPhase.signedOut), this.backup = const BackupStatus(), this.appLock = false, this.family, this.sharedReminders = true}): super._();
+  const _SettingsState({required this.reminderTime, required this.currency, required this.deviceCurrency, this.documentReminders = true, this.subscriptionReminders = true, this.appVersion, this.notifications, this.account, this.sync = const SyncStatus(SyncPhase.signedOut), this.backup = const BackupStatus(), this.appLock = false, this.family, this.sharedReminders = true, this.homeCountry = HomeCountry.other}): super._();
   
 
 @override final  ReminderTime reminderTime;
@@ -282,6 +284,8 @@ class _SettingsState extends SettingsState {
 @override final  Family? family;
 /// Reminders for what the family shares (#94). Kept on this device only.
 @override@JsonKey() final  bool sharedReminders;
+/// Where the user lives, for the document type picker (ADR 0005). Kept on this device only.
+@override@JsonKey() final  HomeCountry homeCountry;
 
 /// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
@@ -293,18 +297,18 @@ _$SettingsStateCopyWith<_SettingsState> get copyWith => __$SettingsStateCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SettingsState&&(identical(other.reminderTime, reminderTime) || other.reminderTime == reminderTime)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.deviceCurrency, deviceCurrency) || other.deviceCurrency == deviceCurrency)&&(identical(other.documentReminders, documentReminders) || other.documentReminders == documentReminders)&&(identical(other.subscriptionReminders, subscriptionReminders) || other.subscriptionReminders == subscriptionReminders)&&(identical(other.appVersion, appVersion) || other.appVersion == appVersion)&&(identical(other.notifications, notifications) || other.notifications == notifications)&&(identical(other.account, account) || other.account == account)&&(identical(other.sync, sync) || other.sync == sync)&&(identical(other.backup, backup) || other.backup == backup)&&(identical(other.appLock, appLock) || other.appLock == appLock)&&(identical(other.family, family) || other.family == family)&&(identical(other.sharedReminders, sharedReminders) || other.sharedReminders == sharedReminders));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SettingsState&&(identical(other.reminderTime, reminderTime) || other.reminderTime == reminderTime)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.deviceCurrency, deviceCurrency) || other.deviceCurrency == deviceCurrency)&&(identical(other.documentReminders, documentReminders) || other.documentReminders == documentReminders)&&(identical(other.subscriptionReminders, subscriptionReminders) || other.subscriptionReminders == subscriptionReminders)&&(identical(other.appVersion, appVersion) || other.appVersion == appVersion)&&(identical(other.notifications, notifications) || other.notifications == notifications)&&(identical(other.account, account) || other.account == account)&&(identical(other.sync, sync) || other.sync == sync)&&(identical(other.backup, backup) || other.backup == backup)&&(identical(other.appLock, appLock) || other.appLock == appLock)&&(identical(other.family, family) || other.family == family)&&(identical(other.sharedReminders, sharedReminders) || other.sharedReminders == sharedReminders)&&(identical(other.homeCountry, homeCountry) || other.homeCountry == homeCountry));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,reminderTime,currency,deviceCurrency,documentReminders,subscriptionReminders,appVersion,notifications,account,sync,backup,appLock,family,sharedReminders);
+    return Object.hash(runtimeType,reminderTime,currency,deviceCurrency,documentReminders,subscriptionReminders,appVersion,notifications,account,sync,backup,appLock,family,sharedReminders,homeCountry);
 }
 
 @override
 String toString() {
-    return 'SettingsState(reminderTime: $reminderTime, currency: $currency, deviceCurrency: $deviceCurrency, documentReminders: $documentReminders, subscriptionReminders: $subscriptionReminders, appVersion: $appVersion, notifications: $notifications, account: $account, sync: $sync, backup: $backup, appLock: $appLock, family: $family, sharedReminders: $sharedReminders)';
+    return 'SettingsState(reminderTime: $reminderTime, currency: $currency, deviceCurrency: $deviceCurrency, documentReminders: $documentReminders, subscriptionReminders: $subscriptionReminders, appVersion: $appVersion, notifications: $notifications, account: $account, sync: $sync, backup: $backup, appLock: $appLock, family: $family, sharedReminders: $sharedReminders, homeCountry: $homeCountry)';
 }
 
 
@@ -315,7 +319,7 @@ abstract mixin class _$SettingsStateCopyWith<$Res> implements $SettingsStateCopy
   factory _$SettingsStateCopyWith(_SettingsState value, $Res Function(_SettingsState) _then) = __$SettingsStateCopyWithImpl;
 @override @useResult
 $Res call({
- ReminderTime reminderTime, String? currency, String deviceCurrency, bool documentReminders, bool subscriptionReminders, String? appVersion, NotificationAccess? notifications, AuthUser? account, SyncStatus sync, BackupStatus backup, bool appLock, Family? family, bool sharedReminders
+ ReminderTime reminderTime, String? currency, String deviceCurrency, bool documentReminders, bool subscriptionReminders, String? appVersion, NotificationAccess? notifications, AuthUser? account, SyncStatus sync, BackupStatus backup, bool appLock, Family? family, bool sharedReminders, HomeCountry homeCountry
 });
 
 
@@ -332,7 +336,7 @@ class __$SettingsStateCopyWithImpl<$Res>
 
 /// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? reminderTime = null,Object? currency = freezed,Object? deviceCurrency = null,Object? documentReminders = null,Object? subscriptionReminders = null,Object? appVersion = freezed,Object? notifications = freezed,Object? account = freezed,Object? sync = null,Object? backup = null,Object? appLock = null,Object? family = freezed,Object? sharedReminders = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? reminderTime = null,Object? currency = freezed,Object? deviceCurrency = null,Object? documentReminders = null,Object? subscriptionReminders = null,Object? appVersion = freezed,Object? notifications = freezed,Object? account = freezed,Object? sync = null,Object? backup = null,Object? appLock = null,Object? family = freezed,Object? sharedReminders = null,Object? homeCountry = null,}) {
   return _then(_SettingsState(
 reminderTime: null == reminderTime ? _self.reminderTime : reminderTime // ignore: cast_nullable_to_non_nullable
 as ReminderTime,currency: freezed == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
@@ -347,7 +351,8 @@ as SyncStatus,backup: null == backup ? _self.backup : backup // ignore: cast_nul
 as BackupStatus,appLock: null == appLock ? _self.appLock : appLock // ignore: cast_nullable_to_non_nullable
 as bool,family: freezed == family ? _self.family : family // ignore: cast_nullable_to_non_nullable
 as Family?,sharedReminders: null == sharedReminders ? _self.sharedReminders : sharedReminders // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,homeCountry: null == homeCountry ? _self.homeCountry : homeCountry // ignore: cast_nullable_to_non_nullable
+as HomeCountry,
   ));
 }
 

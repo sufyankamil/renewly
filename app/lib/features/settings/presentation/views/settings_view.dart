@@ -10,6 +10,8 @@ import 'package:renewly/core/theme/app_theme.dart';
 import 'package:renewly/core/utils/money.dart';
 import 'package:renewly/features/app_lock/domain/app_lock_policy.dart';
 import 'package:renewly/features/backup/domain/backup_status.dart';
+import 'package:renewly/features/items/domain/document_type.dart';
+import 'package:renewly/features/items/presentation/widgets/document_type_ui.dart';
 import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/domain/app_settings.dart';
 import 'package:renewly/features/settings/presentation/view_models/settings_view_model.dart';
@@ -100,6 +102,11 @@ class _Settings extends ConsumerWidget {
       if (choice == DeleteAccountChoice.logOut && context.mounted) await logOut();
     }
 
+    Future<void> pickHomeCountry() async {
+      final picked = await _HomeCountrySheet.show(context, state.homeCountry);
+      if (picked != null) await viewModel.setHomeCountry(picked);
+    }
+
     Future<void> pickCurrency() async {
       final picked = await _CurrencySheet.show(context, state);
       if (picked == null) return;
@@ -163,6 +170,13 @@ class _Settings extends ConsumerWidget {
               value: state.subscriptionReminders,
               onChanged: (on) async =>
                   showSaveFailed(await viewModel.setSubscriptionReminders(on: on)),
+            ),
+            ListTile(
+              leading: const _Badge(Icons.public),
+              title: Text(l10n.settingsHomeCountry),
+              subtitle: Text(l10n.settingsHomeCountryHint),
+              trailing: Text(state.homeCountry.label(l10n)),
+              onTap: () => unawaited(pickHomeCountry()),
             ),
             if (state.family != null)
               SwitchListTile(
@@ -325,6 +339,44 @@ class _Badge extends StatelessWidget {
       background: danger
           ? colors.errorContainer
           : (enabled ? colors.primaryContainer : colors.surfaceContainer),
+    );
+  }
+}
+
+/// Bottom sheet for Where you live (ADR 0005).
+class _HomeCountrySheet extends StatelessWidget {
+  const new({required this.selected});
+
+  final HomeCountry selected;
+
+  static Future<HomeCountry?> show(BuildContext context, HomeCountry selected) =>
+      showModalBottomSheet<HomeCountry>(
+        context: context,
+        useRootNavigator: true,
+        showDragHandle: true,
+        builder: (_) => _HomeCountrySheet(selected: selected),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+            child: Text(l10n.settingsHomeCountry, style: Theme.of(context).textTheme.titleMedium),
+          ),
+          for (final country in HomeCountry.values)
+            ListTile(
+              title: Text(country.label(l10n)),
+              trailing: country == selected ? const Icon(Icons.check) : null,
+              onTap: () => Navigator.of(context).pop(country),
+            ),
+        ],
+      ),
     );
   }
 }

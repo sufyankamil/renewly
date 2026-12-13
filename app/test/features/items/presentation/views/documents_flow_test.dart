@@ -105,6 +105,41 @@ void main() {
     expect(find.byTooltip('Add item'), findsOneWidget);
   });
 
+  testWidgets('picking a document type sets the category and shows on the details', (tester) async {
+    final db = await pumpWith(tester);
+
+    await tester.tap(find.byTooltip('Add item'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add manually'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Optional. Helps remind you in time'), findsOneWidget);
+    await tester.tap(find.text('Document type'));
+    await tester.pumpAndSettle();
+    expect(find.text('No type'), findsOneWidget);
+    expect(find.text('Renewal usually takes about 14 days'), findsWidgets);
+
+    // The search narrows the list.
+    await tester.enterText(find.widgetWithText(TextField, 'Search types'), 'insur');
+    await tester.pumpAndSettle();
+    expect(find.text('Passport'), findsNothing);
+    await tester.tap(find.text('Car insurance'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Car insurance'), findsOneWidget);
+
+    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'My car');
+    await tester.tap(find.text('Save'));
+    await settleDatabase(tester);
+
+    expect(find.byType(ItemDetailView), findsOneWidget);
+    expect(find.text('Document type'), findsOneWidget);
+    expect(find.text('Car insurance'), findsOneWidget);
+    final all = await tester.runAsync(() => DriftItemRepository(db).watchActive().first);
+    expect(all!.single.docType, 'car_insurance');
+    expect(all.single.category, ItemCategory.insurance);
+  });
+
   testWidgets('a document on Home opens its details', (tester) async {
     await pumpWith(tester, items: [passport]);
 
@@ -130,6 +165,8 @@ void main() {
     expect(find.text('Edit document'), findsOneWidget);
 
     await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Passport (UK)');
+    await tester.ensureVisible(find.text('30 days before'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('30 days before'));
     await tester.pump();
     await tester.tap(find.text('Save'));

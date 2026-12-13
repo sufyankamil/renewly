@@ -9,10 +9,12 @@ import 'package:renewly/features/family/data/supabase_family_repository.dart';
 import 'package:renewly/features/items/data/drift_item_repository.dart';
 import 'package:renewly/features/items/data/local_scan_store.dart';
 import 'package:renewly/features/items/data/supabase_extraction_service.dart';
+import 'package:renewly/features/items/domain/document_type.dart';
 import 'package:renewly/features/items/domain/extraction.dart';
 import 'package:renewly/features/items/domain/item.dart';
 import 'package:renewly/features/items/domain/scan_reading.dart';
 import 'package:renewly/features/items/presentation/view_models/item_form_state.dart';
+import 'package:renewly/features/settings/data/home_country.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'item_form_view_model.g.dart';
@@ -30,6 +32,9 @@ class ItemFormViewModel extends _$ItemFormViewModel {
   /// Fields the user has changed. A scan read afterwards leaves them alone.
   final _touched = <ScanField>{};
 
+  /// Whether the user has changed the reminders. Picking a type then leaves them alone.
+  bool _remindersTouched = false;
+
   /// The scan's text without document numbers: what AI reading may send, if the user asks.
   String _redactedText = '';
 
@@ -38,6 +43,7 @@ class ItemFormViewModel extends _$ItemFormViewModel {
     _id = original?.id ?? Ids.newId();
     _saved = false;
     _touched.clear();
+    _remindersTouched = false;
     _redactedText = '';
     if (scanSource != null && original == null) {
       final store = ref.read(scanStoreProvider);
@@ -51,11 +57,14 @@ class ItemFormViewModel extends _$ItemFormViewModel {
     // Read once, then followed: watching would rebuild the form and lose what was typed.
     final inFamily = ref.read(inFamilyProvider);
     ref.listen(inFamilyProvider, (_, now) => state = state.copyWith(inFamily: now));
+    final offeredTypes = DocumentType.offeredIn(ref.read(homeCountryPreferenceProvider));
     return original == null
-        ? ItemFormState(inFamily: inFamily)
+        ? ItemFormState(inFamily: inFamily, offeredTypes: offeredTypes)
         : ItemFormState(
             original: original,
             inFamily: inFamily,
+            offeredTypes: offeredTypes,
+            docType: original.docType,
             sharedWithFamily: original.sharedWithFamily,
             title: original.title,
             category: original.category,
@@ -284,6 +293,23 @@ class ItemFormViewModel extends _$ItemFormViewModel {
     state = state.copyWith(category: value);
   }
 
+  /// Picks a document type (ADR 0005), or none with null. A type sets the category, and
+  /// suggests reminders while the user hasn't changed them.
+  void setDocType(DocumentType? type) {
+    if (type == null) {
+      state = state.copyWith(docType: null);
+      return;
+    }
+    _touch(ScanField.type);
+    state = state.copyWith(
+      docType: type.wire,
+      category: type.category,
+      reminderOffsetsDays: _remindersTouched
+          ? state.reminderOffsetsDays
+          : type.suggestedReminders(itemReminderChoices),
+    );
+  }
+
   void setIssued(DateTime? date) {
     _touch(ScanField.issued);
     state = state.copyWith(issuedOn: date);
@@ -302,6 +328,7 @@ class ItemFormViewModel extends _$ItemFormViewModel {
 
   /// Turns one reminder on or off.
   void toggleReminder(int days) {
+    _remindersTouched = true;
     final offsets = {...state.reminderOffsetsDays};
     if (!offsets.remove(days)) offsets.add(days);
     state = state.copyWith(reminderOffsetsDays: offsets.toList()..sort((a, b) => b - a));
@@ -321,6 +348,7 @@ class ItemFormViewModel extends _$ItemFormViewModel {
       id: _id,
       title: form.title.trim(),
       category: form.category,
+      docType: form.docType,
       personId: original?.personId,
       issuedOn: form.issuedOn,
       expiresOn: form.expiresOn,

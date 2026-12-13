@@ -1779,12 +1779,6 @@ abstract class AppLocalizations {
   /// **'Edit document'**
   String get docFormEditTitle;
 
-  /// Label of the category picker.
-  ///
-  /// In en, this message translates to:
-  /// **'Type'**
-  String get docFormType;
-
   /// Document name field.
   ///
   /// In en, this message translates to:
@@ -3002,6 +2996,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reminders for what your family shares'**
   String get settingsSharedRemindersHint;
+
+  /// Label of the document category picker on the document form.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get docFormCategory;
+
+  /// Label of the document type picker (ADR 0005), and title of its sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Document type'**
+  String get docFormDocType;
+
+  /// Shown in the document type field while no type is picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Helps remind you in time'**
+  String get docFormDocTypeHint;
+
+  /// A document type saved by a newer version of the app, which this one doesn't know.
+  ///
+  /// In en, this message translates to:
+  /// **'Other type'**
+  String get docTypeUnknown;
+
+  /// First choice in the document type sheet: the document has no type.
+  ///
+  /// In en, this message translates to:
+  /// **'No type'**
+  String get docTypeNone;
+
+  /// Hint of the search field in the document type sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Search types'**
+  String get docTypeSearch;
+
+  /// Shown in the document type sheet when the search finds nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No type matches. Pick “No type” and choose the category yourself.'**
+  String get docTypeNoMatch;
+
+  /// Document type.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport'**
+  String get docTypePassport;
+
+  /// Document type.
+  ///
+  /// In en, this message translates to:
+  /// **'National ID card'**
+  String get docTypeNationalId;
+
+  /// Document type.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving licence'**
+  String get docTypeDrivingLicence;
+
+  /// Document type.
+  ///
+  /// In en, this message translates to:
+  /// **'Car registration'**
+  String get docTypeCarRegistration;
+
+  /// Document type.
+  ///
+  /// In en, this message translates to:
+  /// **'Car insurance'**
+  String get docTypeCarInsurance;
+
+  /// Document type.
+  ///
+  /// In en, this message translates to:
+  /// **'Health insurance'**
+  String get docTypeHealthInsurance;
+
+  /// Checklist step for a renewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current document'**
+  String get checklistCurrentDocument;
+
+  /// Checklist step for a renewal.
+  ///
+  /// In en, this message translates to:
+  /// **'A recent photo'**
+  String get checklistPhoto;
+
+  /// Checklist step for a renewal.
+  ///
+  /// In en, this message translates to:
+  /// **'The application form'**
+  String get checklistApplicationForm;
+
+  /// Checklist step for a renewal.
+  ///
+  /// In en, this message translates to:
+  /// **'The fee'**
+  String get checklistFee;
+
+  /// Checklist step for a renewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Proof of address'**
+  String get checklistProofOfAddress;
+
+  /// Checklist step for a renewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid insurance'**
+  String get checklistValidInsurance;
+
+  /// Checklist step for a renewal.
+  ///
+  /// In en, this message translates to:
+  /// **'A vehicle inspection'**
+  String get checklistVehicleInspection;
+
+  /// Checklist step for a renewal.
+  ///
+  /// In en, this message translates to:
+  /// **'An eye test'**
+  String get checklistEyeTest;
+
+  /// Settings row: the country whose document types are offered (ADR 0005). Kept on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Where you live'**
+  String get settingsHomeCountry;
+
+  /// Subtitle of the Where you live row.
+  ///
+  /// In en, this message translates to:
+  /// **'Offers the documents used there'**
+  String get settingsHomeCountryHint;
+
+  /// Country name in Where you live.
+  ///
+  /// In en, this message translates to:
+  /// **'United Arab Emirates'**
+  String get countryUnitedArabEmirates;
+
+  /// Country name in Where you live.
+  ///
+  /// In en, this message translates to:
+  /// **'Saudi Arabia'**
+  String get countrySaudiArabia;
+
+  /// Where you live: any other country. Only types found everywhere are offered.
+  ///
+  /// In en, this message translates to:
+  /// **'Somewhere else'**
+  String get countryOther;
+
+  /// Subtitle of a type in the document type sheet: its typical renewal time (an estimate).
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Renewal usually takes about 1 day} other{Renewal usually takes about {days} days}}'**
+  String docTypeLeadTime(int days);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

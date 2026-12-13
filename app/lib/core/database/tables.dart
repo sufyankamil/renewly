@@ -53,6 +53,10 @@ class Items extends Table with SyncColumns {
       .map(const WireEnumConverter<ItemCategory>(ItemCategory.values))
       .withDefault(const Constant('other'))();
 
+  /// A document type key (ADR 0005), kept as text so keys from a newer app survive. Since
+  /// schema v5.
+  TextColumn get docType => text().withLength(max: 60).nullable()();
+
   TextColumn get issuedOn => text().map(const DateOnlyConverter()).nullable()();
 
   TextColumn get expiresOn => text().map(const DateOnlyConverter()).nullable()();

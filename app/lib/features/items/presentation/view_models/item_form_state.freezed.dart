@@ -15,7 +15,10 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ItemFormState {
 
- String get title; ItemCategory get category; DateTime? get issuedOn; DateTime? get expiresOn; String get originalLocation; String get notes;/// Days before the expiry date, largest first.
+ String get title; ItemCategory get category;/// The document type key (ADR 0005), or null for none. May be a key from a newer app that
+/// this version doesn't know: it is kept unless the user picks another.
+ String? get docType;/// The types the picker offers, for where the user lives.
+ List<DocumentType> get offeredTypes; DateTime? get issuedOn; DateTime? get expiresOn; String get originalLocation; String get notes;/// Days before the expiry date, largest first.
  List<int> get reminderOffsetsDays;/// Share with family (ADR 0004): the family sees it, read-only, and gets its reminders.
  bool get sharedWithFamily;/// Whether the user is in a family, so the share switch is shown.
  bool get inFamily;/// The saved document being edited, or null for a new one. Fields the form doesn't show
@@ -41,20 +44,20 @@ $ItemFormStateCopyWith<ItemFormState> get copyWith => _$ItemFormStateCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as ItemFormState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ItemFormState&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.issuedOn, _this.issuedOn) || other.issuedOn == _this.issuedOn)&&(identical(other.expiresOn, _this.expiresOn) || other.expiresOn == _this.expiresOn)&&(identical(other.originalLocation, _this.originalLocation) || other.originalLocation == _this.originalLocation)&&(identical(other.notes, _this.notes) || other.notes == _this.notes)&&const DeepCollectionEquality().equals(other.reminderOffsetsDays, _this.reminderOffsetsDays)&&(identical(other.sharedWithFamily, _this.sharedWithFamily) || other.sharedWithFamily == _this.sharedWithFamily)&&(identical(other.inFamily, _this.inFamily) || other.inFamily == _this.inFamily)&&(identical(other.original, _this.original) || other.original == _this.original)&&const DeepCollectionEquality().equals(other.pages, _this.pages)&&(identical(other.scanning, _this.scanning) || other.scanning == _this.scanning)&&(identical(other.reading, _this.reading) || other.reading == _this.reading)&&const DeepCollectionEquality().equals(other.fromScan, _this.fromScan)&&const DeepCollectionEquality().equals(other.notFound, _this.notFound)&&(identical(other.ai, _this.ai) || other.ai == _this.ai)&&const DeepCollectionEquality().equals(other.fromAi, _this.fromAi)&&(identical(other.showErrors, _this.showErrors) || other.showErrors == _this.showErrors)&&(identical(other.submission, _this.submission) || other.submission == _this.submission));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ItemFormState&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.docType, _this.docType) || other.docType == _this.docType)&&const DeepCollectionEquality().equals(other.offeredTypes, _this.offeredTypes)&&(identical(other.issuedOn, _this.issuedOn) || other.issuedOn == _this.issuedOn)&&(identical(other.expiresOn, _this.expiresOn) || other.expiresOn == _this.expiresOn)&&(identical(other.originalLocation, _this.originalLocation) || other.originalLocation == _this.originalLocation)&&(identical(other.notes, _this.notes) || other.notes == _this.notes)&&const DeepCollectionEquality().equals(other.reminderOffsetsDays, _this.reminderOffsetsDays)&&(identical(other.sharedWithFamily, _this.sharedWithFamily) || other.sharedWithFamily == _this.sharedWithFamily)&&(identical(other.inFamily, _this.inFamily) || other.inFamily == _this.inFamily)&&(identical(other.original, _this.original) || other.original == _this.original)&&const DeepCollectionEquality().equals(other.pages, _this.pages)&&(identical(other.scanning, _this.scanning) || other.scanning == _this.scanning)&&(identical(other.reading, _this.reading) || other.reading == _this.reading)&&const DeepCollectionEquality().equals(other.fromScan, _this.fromScan)&&const DeepCollectionEquality().equals(other.notFound, _this.notFound)&&(identical(other.ai, _this.ai) || other.ai == _this.ai)&&const DeepCollectionEquality().equals(other.fromAi, _this.fromAi)&&(identical(other.showErrors, _this.showErrors) || other.showErrors == _this.showErrors)&&(identical(other.submission, _this.submission) || other.submission == _this.submission));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ItemFormState;
-  return Object.hashAll([runtimeType,_this.title,_this.category,_this.issuedOn,_this.expiresOn,_this.originalLocation,_this.notes,const DeepCollectionEquality().hash(_this.reminderOffsetsDays),_this.sharedWithFamily,_this.inFamily,_this.original,const DeepCollectionEquality().hash(_this.pages),_this.scanning,_this.reading,const DeepCollectionEquality().hash(_this.fromScan),const DeepCollectionEquality().hash(_this.notFound),_this.ai,const DeepCollectionEquality().hash(_this.fromAi),_this.showErrors,_this.submission]);
+  return Object.hashAll([runtimeType,_this.title,_this.category,_this.docType,const DeepCollectionEquality().hash(_this.offeredTypes),_this.issuedOn,_this.expiresOn,_this.originalLocation,_this.notes,const DeepCollectionEquality().hash(_this.reminderOffsetsDays),_this.sharedWithFamily,_this.inFamily,_this.original,const DeepCollectionEquality().hash(_this.pages),_this.scanning,_this.reading,const DeepCollectionEquality().hash(_this.fromScan),const DeepCollectionEquality().hash(_this.notFound),_this.ai,const DeepCollectionEquality().hash(_this.fromAi),_this.showErrors,_this.submission]);
 }
 
 @override
 String toString() {
   final _this = this as ItemFormState;
-  return 'ItemFormState(title: ${_this.title}, category: ${_this.category}, issuedOn: ${_this.issuedOn}, expiresOn: ${_this.expiresOn}, originalLocation: ${_this.originalLocation}, notes: ${_this.notes}, reminderOffsetsDays: ${_this.reminderOffsetsDays}, sharedWithFamily: ${_this.sharedWithFamily}, inFamily: ${_this.inFamily}, original: ${_this.original}, pages: ${_this.pages}, scanning: ${_this.scanning}, reading: ${_this.reading}, fromScan: ${_this.fromScan}, notFound: ${_this.notFound}, ai: ${_this.ai}, fromAi: ${_this.fromAi}, showErrors: ${_this.showErrors}, submission: ${_this.submission})';
+  return 'ItemFormState(title: ${_this.title}, category: ${_this.category}, docType: ${_this.docType}, offeredTypes: ${_this.offeredTypes}, issuedOn: ${_this.issuedOn}, expiresOn: ${_this.expiresOn}, originalLocation: ${_this.originalLocation}, notes: ${_this.notes}, reminderOffsetsDays: ${_this.reminderOffsetsDays}, sharedWithFamily: ${_this.sharedWithFamily}, inFamily: ${_this.inFamily}, original: ${_this.original}, pages: ${_this.pages}, scanning: ${_this.scanning}, reading: ${_this.reading}, fromScan: ${_this.fromScan}, notFound: ${_this.notFound}, ai: ${_this.ai}, fromAi: ${_this.fromAi}, showErrors: ${_this.showErrors}, submission: ${_this.submission})';
 }
 
 
@@ -65,7 +68,7 @@ abstract mixin class $ItemFormStateCopyWith<$Res>  {
   factory $ItemFormStateCopyWith(ItemFormState value, $Res Function(ItemFormState) _then) = _$ItemFormStateCopyWithImpl;
 @useResult
 $Res call({
- String title, ItemCategory category, DateTime? issuedOn, DateTime? expiresOn, String originalLocation, String notes, List<int> reminderOffsetsDays, bool sharedWithFamily, bool inFamily, Item? original, List<String> pages, bool scanning, bool reading, Set<ScanField> fromScan, Set<ScanField> notFound, AiStatus ai, Set<ScanField> fromAi, bool showErrors, AsyncValue<void> submission
+ String title, ItemCategory category, String? docType, List<DocumentType> offeredTypes, DateTime? issuedOn, DateTime? expiresOn, String originalLocation, String notes, List<int> reminderOffsetsDays, bool sharedWithFamily, bool inFamily, Item? original, List<String> pages, bool scanning, bool reading, Set<ScanField> fromScan, Set<ScanField> notFound, AiStatus ai, Set<ScanField> fromAi, bool showErrors, AsyncValue<void> submission
 });
 
 
@@ -82,11 +85,13 @@ class _$ItemFormStateCopyWithImpl<$Res>
 
 /// Create a copy of ItemFormState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? category = null,Object? issuedOn = freezed,Object? expiresOn = freezed,Object? originalLocation = null,Object? notes = null,Object? reminderOffsetsDays = null,Object? sharedWithFamily = null,Object? inFamily = null,Object? original = freezed,Object? pages = null,Object? scanning = null,Object? reading = null,Object? fromScan = null,Object? notFound = null,Object? ai = null,Object? fromAi = null,Object? showErrors = null,Object? submission = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? category = null,Object? docType = freezed,Object? offeredTypes = null,Object? issuedOn = freezed,Object? expiresOn = freezed,Object? originalLocation = null,Object? notes = null,Object? reminderOffsetsDays = null,Object? sharedWithFamily = null,Object? inFamily = null,Object? original = freezed,Object? pages = null,Object? scanning = null,Object? reading = null,Object? fromScan = null,Object? notFound = null,Object? ai = null,Object? fromAi = null,Object? showErrors = null,Object? submission = null,}) {
   return _then(ItemFormState(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,category: null == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
-as ItemCategory,issuedOn: freezed == issuedOn ? _self.issuedOn : issuedOn // ignore: cast_nullable_to_non_nullable
+as ItemCategory,docType: freezed == docType ? _self.docType : docType // ignore: cast_nullable_to_non_nullable
+as String?,offeredTypes: null == offeredTypes ? _self.offeredTypes : offeredTypes // ignore: cast_nullable_to_non_nullable
+as List<DocumentType>,issuedOn: freezed == issuedOn ? _self.issuedOn : issuedOn // ignore: cast_nullable_to_non_nullable
 as DateTime?,expiresOn: freezed == expiresOn ? _self.expiresOn : expiresOn // ignore: cast_nullable_to_non_nullable
 as DateTime?,originalLocation: null == originalLocation ? _self.originalLocation : originalLocation // ignore: cast_nullable_to_non_nullable
 as String,notes: null == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
@@ -200,10 +205,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String title,  ItemCategory category,  DateTime? issuedOn,  DateTime? expiresOn,  String originalLocation,  String notes,  List<int> reminderOffsetsDays,  bool sharedWithFamily,  bool inFamily,  Item? original,  List<String> pages,  bool scanning,  bool reading,  Set<ScanField> fromScan,  Set<ScanField> notFound,  AiStatus ai,  Set<ScanField> fromAi,  bool showErrors,  AsyncValue<void> submission)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String title,  ItemCategory category,  String? docType,  List<DocumentType> offeredTypes,  DateTime? issuedOn,  DateTime? expiresOn,  String originalLocation,  String notes,  List<int> reminderOffsetsDays,  bool sharedWithFamily,  bool inFamily,  Item? original,  List<String> pages,  bool scanning,  bool reading,  Set<ScanField> fromScan,  Set<ScanField> notFound,  AiStatus ai,  Set<ScanField> fromAi,  bool showErrors,  AsyncValue<void> submission)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ItemFormState() when $default != null:
-return $default(_that.title,_that.category,_that.issuedOn,_that.expiresOn,_that.originalLocation,_that.notes,_that.reminderOffsetsDays,_that.sharedWithFamily,_that.inFamily,_that.original,_that.pages,_that.scanning,_that.reading,_that.fromScan,_that.notFound,_that.ai,_that.fromAi,_that.showErrors,_that.submission);case _:
+return $default(_that.title,_that.category,_that.docType,_that.offeredTypes,_that.issuedOn,_that.expiresOn,_that.originalLocation,_that.notes,_that.reminderOffsetsDays,_that.sharedWithFamily,_that.inFamily,_that.original,_that.pages,_that.scanning,_that.reading,_that.fromScan,_that.notFound,_that.ai,_that.fromAi,_that.showErrors,_that.submission);case _:
   return orElse();
 
 }
@@ -221,10 +226,10 @@ return $default(_that.title,_that.category,_that.issuedOn,_that.expiresOn,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String title,  ItemCategory category,  DateTime? issuedOn,  DateTime? expiresOn,  String originalLocation,  String notes,  List<int> reminderOffsetsDays,  bool sharedWithFamily,  bool inFamily,  Item? original,  List<String> pages,  bool scanning,  bool reading,  Set<ScanField> fromScan,  Set<ScanField> notFound,  AiStatus ai,  Set<ScanField> fromAi,  bool showErrors,  AsyncValue<void> submission)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String title,  ItemCategory category,  String? docType,  List<DocumentType> offeredTypes,  DateTime? issuedOn,  DateTime? expiresOn,  String originalLocation,  String notes,  List<int> reminderOffsetsDays,  bool sharedWithFamily,  bool inFamily,  Item? original,  List<String> pages,  bool scanning,  bool reading,  Set<ScanField> fromScan,  Set<ScanField> notFound,  AiStatus ai,  Set<ScanField> fromAi,  bool showErrors,  AsyncValue<void> submission)  $default,) {final _that = this;
 switch (_that) {
 case _ItemFormState():
-return $default(_that.title,_that.category,_that.issuedOn,_that.expiresOn,_that.originalLocation,_that.notes,_that.reminderOffsetsDays,_that.sharedWithFamily,_that.inFamily,_that.original,_that.pages,_that.scanning,_that.reading,_that.fromScan,_that.notFound,_that.ai,_that.fromAi,_that.showErrors,_that.submission);case _:
+return $default(_that.title,_that.category,_that.docType,_that.offeredTypes,_that.issuedOn,_that.expiresOn,_that.originalLocation,_that.notes,_that.reminderOffsetsDays,_that.sharedWithFamily,_that.inFamily,_that.original,_that.pages,_that.scanning,_that.reading,_that.fromScan,_that.notFound,_that.ai,_that.fromAi,_that.showErrors,_that.submission);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -241,10 +246,10 @@ return $default(_that.title,_that.category,_that.issuedOn,_that.expiresOn,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String title,  ItemCategory category,  DateTime? issuedOn,  DateTime? expiresOn,  String originalLocation,  String notes,  List<int> reminderOffsetsDays,  bool sharedWithFamily,  bool inFamily,  Item? original,  List<String> pages,  bool scanning,  bool reading,  Set<ScanField> fromScan,  Set<ScanField> notFound,  AiStatus ai,  Set<ScanField> fromAi,  bool showErrors,  AsyncValue<void> submission)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String title,  ItemCategory category,  String? docType,  List<DocumentType> offeredTypes,  DateTime? issuedOn,  DateTime? expiresOn,  String originalLocation,  String notes,  List<int> reminderOffsetsDays,  bool sharedWithFamily,  bool inFamily,  Item? original,  List<String> pages,  bool scanning,  bool reading,  Set<ScanField> fromScan,  Set<ScanField> notFound,  AiStatus ai,  Set<ScanField> fromAi,  bool showErrors,  AsyncValue<void> submission)?  $default,) {final _that = this;
 switch (_that) {
 case _ItemFormState() when $default != null:
-return $default(_that.title,_that.category,_that.issuedOn,_that.expiresOn,_that.originalLocation,_that.notes,_that.reminderOffsetsDays,_that.sharedWithFamily,_that.inFamily,_that.original,_that.pages,_that.scanning,_that.reading,_that.fromScan,_that.notFound,_that.ai,_that.fromAi,_that.showErrors,_that.submission);case _:
+return $default(_that.title,_that.category,_that.docType,_that.offeredTypes,_that.issuedOn,_that.expiresOn,_that.originalLocation,_that.notes,_that.reminderOffsetsDays,_that.sharedWithFamily,_that.inFamily,_that.original,_that.pages,_that.scanning,_that.reading,_that.fromScan,_that.notFound,_that.ai,_that.fromAi,_that.showErrors,_that.submission);case _:
   return null;
 
 }
@@ -256,11 +261,23 @@ return $default(_that.title,_that.category,_that.issuedOn,_that.expiresOn,_that.
 
 
 class _ItemFormState extends ItemFormState {
-  const _ItemFormState({this.title = '', this.category = ItemCategory.identity, this.issuedOn, this.expiresOn, this.originalLocation = '', this.notes = '',  List<int> reminderOffsetsDays = const [60, 30, 7], this.sharedWithFamily = false, this.inFamily = false, this.original,  List<String> pages = const [], this.scanning = false, this.reading = false,  Set<ScanField> fromScan = const <ScanField>{},  Set<ScanField> notFound = const <ScanField>{}, this.ai = AiStatus.off,  Set<ScanField> fromAi = const <ScanField>{}, this.showErrors = false, this.submission = const AsyncData<void>(null)}): _reminderOffsetsDays = reminderOffsetsDays,_pages = pages,_fromScan = fromScan,_notFound = notFound,_fromAi = fromAi,super._();
+  const _ItemFormState({this.title = '', this.category = ItemCategory.identity, this.docType,  List<DocumentType> offeredTypes = const <DocumentType>[], this.issuedOn, this.expiresOn, this.originalLocation = '', this.notes = '',  List<int> reminderOffsetsDays = const [60, 30, 7], this.sharedWithFamily = false, this.inFamily = false, this.original,  List<String> pages = const [], this.scanning = false, this.reading = false,  Set<ScanField> fromScan = const <ScanField>{},  Set<ScanField> notFound = const <ScanField>{}, this.ai = AiStatus.off,  Set<ScanField> fromAi = const <ScanField>{}, this.showErrors = false, this.submission = const AsyncData<void>(null)}): _offeredTypes = offeredTypes,_reminderOffsetsDays = reminderOffsetsDays,_pages = pages,_fromScan = fromScan,_notFound = notFound,_fromAi = fromAi,super._();
   
 
 @override@JsonKey() final  String title;
 @override@JsonKey() final  ItemCategory category;
+/// The document type key (ADR 0005), or null for none. May be a key from a newer app that
+/// this version doesn't know: it is kept unless the user picks another.
+@override final  String? docType;
+/// The types the picker offers, for where the user lives.
+ final  List<DocumentType> _offeredTypes;
+/// The types the picker offers, for where the user lives.
+@override@JsonKey() List<DocumentType> get offeredTypes {
+  if (_offeredTypes is EqualUnmodifiableListView) return _offeredTypes;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_offeredTypes);
+}
+
 @override final  DateTime? issuedOn;
 @override final  DateTime? expiresOn;
 @override@JsonKey() final  String originalLocation;
@@ -338,18 +355,18 @@ _$ItemFormStateCopyWith<_ItemFormState> get copyWith => __$ItemFormStateCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ItemFormState&&(identical(other.title, title) || other.title == title)&&(identical(other.category, category) || other.category == category)&&(identical(other.issuedOn, issuedOn) || other.issuedOn == issuedOn)&&(identical(other.expiresOn, expiresOn) || other.expiresOn == expiresOn)&&(identical(other.originalLocation, originalLocation) || other.originalLocation == originalLocation)&&(identical(other.notes, notes) || other.notes == notes)&&const DeepCollectionEquality().equals(other.reminderOffsetsDays, _reminderOffsetsDays)&&(identical(other.sharedWithFamily, sharedWithFamily) || other.sharedWithFamily == sharedWithFamily)&&(identical(other.inFamily, inFamily) || other.inFamily == inFamily)&&(identical(other.original, original) || other.original == original)&&const DeepCollectionEquality().equals(other.pages, _pages)&&(identical(other.scanning, scanning) || other.scanning == scanning)&&(identical(other.reading, reading) || other.reading == reading)&&const DeepCollectionEquality().equals(other.fromScan, _fromScan)&&const DeepCollectionEquality().equals(other.notFound, _notFound)&&(identical(other.ai, ai) || other.ai == ai)&&const DeepCollectionEquality().equals(other.fromAi, _fromAi)&&(identical(other.showErrors, showErrors) || other.showErrors == showErrors)&&(identical(other.submission, submission) || other.submission == submission));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ItemFormState&&(identical(other.title, title) || other.title == title)&&(identical(other.category, category) || other.category == category)&&(identical(other.docType, docType) || other.docType == docType)&&const DeepCollectionEquality().equals(other.offeredTypes, _offeredTypes)&&(identical(other.issuedOn, issuedOn) || other.issuedOn == issuedOn)&&(identical(other.expiresOn, expiresOn) || other.expiresOn == expiresOn)&&(identical(other.originalLocation, originalLocation) || other.originalLocation == originalLocation)&&(identical(other.notes, notes) || other.notes == notes)&&const DeepCollectionEquality().equals(other.reminderOffsetsDays, _reminderOffsetsDays)&&(identical(other.sharedWithFamily, sharedWithFamily) || other.sharedWithFamily == sharedWithFamily)&&(identical(other.inFamily, inFamily) || other.inFamily == inFamily)&&(identical(other.original, original) || other.original == original)&&const DeepCollectionEquality().equals(other.pages, _pages)&&(identical(other.scanning, scanning) || other.scanning == scanning)&&(identical(other.reading, reading) || other.reading == reading)&&const DeepCollectionEquality().equals(other.fromScan, _fromScan)&&const DeepCollectionEquality().equals(other.notFound, _notFound)&&(identical(other.ai, ai) || other.ai == ai)&&const DeepCollectionEquality().equals(other.fromAi, _fromAi)&&(identical(other.showErrors, showErrors) || other.showErrors == showErrors)&&(identical(other.submission, submission) || other.submission == submission));
 }
 
 
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,title,category,issuedOn,expiresOn,originalLocation,notes,const DeepCollectionEquality().hash(_reminderOffsetsDays),sharedWithFamily,inFamily,original,const DeepCollectionEquality().hash(_pages),scanning,reading,const DeepCollectionEquality().hash(_fromScan),const DeepCollectionEquality().hash(_notFound),ai,const DeepCollectionEquality().hash(_fromAi),showErrors,submission]);
+    return Object.hashAll([runtimeType,title,category,docType,const DeepCollectionEquality().hash(_offeredTypes),issuedOn,expiresOn,originalLocation,notes,const DeepCollectionEquality().hash(_reminderOffsetsDays),sharedWithFamily,inFamily,original,const DeepCollectionEquality().hash(_pages),scanning,reading,const DeepCollectionEquality().hash(_fromScan),const DeepCollectionEquality().hash(_notFound),ai,const DeepCollectionEquality().hash(_fromAi),showErrors,submission]);
 }
 
 @override
 String toString() {
-    return 'ItemFormState(title: $title, category: $category, issuedOn: $issuedOn, expiresOn: $expiresOn, originalLocation: $originalLocation, notes: $notes, reminderOffsetsDays: $reminderOffsetsDays, sharedWithFamily: $sharedWithFamily, inFamily: $inFamily, original: $original, pages: $pages, scanning: $scanning, reading: $reading, fromScan: $fromScan, notFound: $notFound, ai: $ai, fromAi: $fromAi, showErrors: $showErrors, submission: $submission)';
+    return 'ItemFormState(title: $title, category: $category, docType: $docType, offeredTypes: $offeredTypes, issuedOn: $issuedOn, expiresOn: $expiresOn, originalLocation: $originalLocation, notes: $notes, reminderOffsetsDays: $reminderOffsetsDays, sharedWithFamily: $sharedWithFamily, inFamily: $inFamily, original: $original, pages: $pages, scanning: $scanning, reading: $reading, fromScan: $fromScan, notFound: $notFound, ai: $ai, fromAi: $fromAi, showErrors: $showErrors, submission: $submission)';
 }
 
 
@@ -360,7 +377,7 @@ abstract mixin class _$ItemFormStateCopyWith<$Res> implements $ItemFormStateCopy
   factory _$ItemFormStateCopyWith(_ItemFormState value, $Res Function(_ItemFormState) _then) = __$ItemFormStateCopyWithImpl;
 @override @useResult
 $Res call({
- String title, ItemCategory category, DateTime? issuedOn, DateTime? expiresOn, String originalLocation, String notes, List<int> reminderOffsetsDays, bool sharedWithFamily, bool inFamily, Item? original, List<String> pages, bool scanning, bool reading, Set<ScanField> fromScan, Set<ScanField> notFound, AiStatus ai, Set<ScanField> fromAi, bool showErrors, AsyncValue<void> submission
+ String title, ItemCategory category, String? docType, List<DocumentType> offeredTypes, DateTime? issuedOn, DateTime? expiresOn, String originalLocation, String notes, List<int> reminderOffsetsDays, bool sharedWithFamily, bool inFamily, Item? original, List<String> pages, bool scanning, bool reading, Set<ScanField> fromScan, Set<ScanField> notFound, AiStatus ai, Set<ScanField> fromAi, bool showErrors, AsyncValue<void> submission
 });
 
 
@@ -377,11 +394,13 @@ class __$ItemFormStateCopyWithImpl<$Res>
 
 /// Create a copy of ItemFormState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? title = null,Object? category = null,Object? issuedOn = freezed,Object? expiresOn = freezed,Object? originalLocation = null,Object? notes = null,Object? reminderOffsetsDays = null,Object? sharedWithFamily = null,Object? inFamily = null,Object? original = freezed,Object? pages = null,Object? scanning = null,Object? reading = null,Object? fromScan = null,Object? notFound = null,Object? ai = null,Object? fromAi = null,Object? showErrors = null,Object? submission = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? title = null,Object? category = null,Object? docType = freezed,Object? offeredTypes = null,Object? issuedOn = freezed,Object? expiresOn = freezed,Object? originalLocation = null,Object? notes = null,Object? reminderOffsetsDays = null,Object? sharedWithFamily = null,Object? inFamily = null,Object? original = freezed,Object? pages = null,Object? scanning = null,Object? reading = null,Object? fromScan = null,Object? notFound = null,Object? ai = null,Object? fromAi = null,Object? showErrors = null,Object? submission = null,}) {
   return _then(_ItemFormState(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,category: null == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
-as ItemCategory,issuedOn: freezed == issuedOn ? _self.issuedOn : issuedOn // ignore: cast_nullable_to_non_nullable
+as ItemCategory,docType: freezed == docType ? _self.docType : docType // ignore: cast_nullable_to_non_nullable
+as String?,offeredTypes: null == offeredTypes ? _self._offeredTypes : offeredTypes // ignore: cast_nullable_to_non_nullable
+as List<DocumentType>,issuedOn: freezed == issuedOn ? _self.issuedOn : issuedOn // ignore: cast_nullable_to_non_nullable
 as DateTime?,expiresOn: freezed == expiresOn ? _self.expiresOn : expiresOn // ignore: cast_nullable_to_non_nullable
 as DateTime?,originalLocation: null == originalLocation ? _self.originalLocation : originalLocation // ignore: cast_nullable_to_non_nullable
 as String,notes: null == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable

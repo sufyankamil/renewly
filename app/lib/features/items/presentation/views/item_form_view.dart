@@ -12,6 +12,7 @@ import 'package:renewly/features/family/presentation/widgets/family_widgets.dart
 import 'package:renewly/features/items/domain/item.dart';
 import 'package:renewly/features/items/presentation/view_models/item_form_state.dart';
 import 'package:renewly/features/items/presentation/view_models/item_form_view_model.dart';
+import 'package:renewly/features/items/presentation/widgets/document_type_ui.dart';
 import 'package:renewly/features/items/presentation/widgets/item_category_ui.dart';
 import 'package:renewly/features/items/presentation/widgets/scan_page_image.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
@@ -202,12 +203,25 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
             ],
             const SizedBox(height: AppSpace.xl),
           ],
+          _DocTypeField(
+            label: docTypeLabel(state.docType, l10n),
+            icon: state.knownDocType?.icon,
+            onTap: () async {
+              final picked = await DocumentTypeSheet.show(
+                context,
+                types: state.offeredTypes,
+                selected: state.docType,
+              );
+              if (picked != null) viewModel.setDocType(picked.type);
+            },
+          ),
+          const SizedBox(height: 16),
           DropdownButtonFormField<ItemCategory>(
-            // Rebuilt when the scan picks the type.
+            // Rebuilt when the scan or a document type picks the category.
             key: ValueKey(state.category),
             initialValue: state.category,
             isExpanded: true,
-            decoration: fromScan(InputDecoration(labelText: l10n.docFormType), ScanField.type),
+            decoration: fromScan(InputDecoration(labelText: l10n.docFormCategory), ScanField.type),
             items: [
               for (final category in ItemCategory.values)
                 DropdownMenuItem(
@@ -371,6 +385,42 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
 }
 
 /// What happened to the scan's text: being read, read, or not readable.
+/// The document type field (ADR 0005): shows the picked type, or a hint, and opens the
+/// type sheet.
+class _DocTypeField extends StatelessWidget {
+  const new({required this.label, required this.icon, required this.onTap});
+
+  /// The type's name, or null for none.
+  final String? label;
+  final IconData? icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: InputDecorator(
+        isEmpty: label == null,
+        decoration: InputDecoration(
+          labelText: l10n.docFormDocType,
+          hintText: l10n.docFormDocTypeHint,
+          suffixIcon: const Icon(Icons.arrow_drop_down),
+        ),
+        child: label == null
+            ? null
+            : Row(
+                children: [
+                  if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 12)],
+                  Flexible(child: Text(label!, overflow: TextOverflow.ellipsis)),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
 class _ScanBanner extends StatelessWidget {
   const new({required this.reading, required this.readSomething});
 

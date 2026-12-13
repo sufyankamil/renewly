@@ -10,6 +10,7 @@ import 'package:renewly/core/theme/app_colors.dart';
 import 'package:renewly/core/theme/app_theme.dart';
 import 'package:renewly/features/family/presentation/widgets/family_widgets.dart';
 import 'package:renewly/features/items/presentation/view_models/item_detail_view_model.dart';
+import 'package:renewly/features/items/presentation/widgets/document_type_ui.dart';
 import 'package:renewly/features/items/presentation/widgets/item_category_ui.dart';
 import 'package:renewly/features/items/presentation/widgets/scan_page_image.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
@@ -126,6 +127,10 @@ class _Details extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg, vertical: AppSpace.xs),
             child: Column(
               children: [
+                if (docTypeLabel(item.docType, l10n) case final type?) ...[
+                  _Row(icon: Icons.description_outlined, label: l10n.docFormDocType, value: type),
+                  const Divider(),
+                ],
                 _Row(
                   icon: Icons.category_outlined,
                   label: l10n.docDetailCategory,

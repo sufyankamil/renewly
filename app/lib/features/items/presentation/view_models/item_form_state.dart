@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:renewly/features/items/domain/document_type.dart';
 import 'package:renewly/features/items/domain/item.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -64,6 +65,13 @@ abstract class ItemFormState with _$ItemFormState {
   const factory({
     @Default('') String title,
     @Default(ItemCategory.identity) ItemCategory category,
+
+    /// The document type key (ADR 0005), or null for none. May be a key from a newer app that
+    /// this version doesn't know: it is kept unless the user picks another.
+    String? docType,
+
+    /// The types the picker offers, for where the user lives.
+    @Default(<DocumentType>[]) List<DocumentType> offeredTypes,
     DateTime? issuedOn,
     DateTime? expiresOn,
     @Default('') String originalLocation,
@@ -115,6 +123,9 @@ abstract class ItemFormState with _$ItemFormState {
   bool get isEditing => original != null;
 
   bool get hasScan => pages.isNotEmpty;
+
+  /// The picked type, or null for none or a type this version doesn't know.
+  DocumentType? get knownDocType => DocumentType.fromWire(docType);
 
   Set<ItemFormError> get errors => {
     if (title.trim().isEmpty || title.trim().length > 120) ItemFormError.titleRequired,

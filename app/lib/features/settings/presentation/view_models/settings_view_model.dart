@@ -16,10 +16,12 @@ import 'package:renewly/features/backup/domain/backup_status.dart';
 import 'package:renewly/features/export/data/data_exporter.dart';
 import 'package:renewly/features/family/data/supabase_family_repository.dart';
 import 'package:renewly/features/family/domain/family.dart';
+import 'package:renewly/features/items/domain/document_type.dart';
 import 'package:renewly/features/reminders/data/notification_access.dart';
 import 'package:renewly/features/reminders/data/shared_reminders.dart';
 import 'package:renewly/features/reminders/domain/notification_permission.dart';
 import 'package:renewly/features/settings/data/drift_settings_repository.dart';
+import 'package:renewly/features/settings/data/home_country.dart';
 import 'package:renewly/features/settings/domain/app_settings.dart';
 import 'package:renewly/features/sync/data/sync_controller.dart';
 import 'package:renewly/features/sync/domain/sync_status.dart';
@@ -71,6 +73,9 @@ abstract class SettingsState with _$SettingsState {
 
     /// Reminders for what the family shares (#94). Kept on this device only.
     @Default(true) bool sharedReminders,
+
+    /// Where the user lives, for the document type picker (ADR 0005). Kept on this device only.
+    @Default(HomeCountry.other) HomeCountry homeCountry,
   }) = _SettingsState;
 
   const new _();
@@ -98,6 +103,7 @@ class SettingsViewModel extends _$SettingsViewModel {
     final appLock = ref.watch(appLockEnabledProvider);
     final family = ref.watch(currentFamilyProvider).value;
     final sharedReminders = ref.watch(sharedRemindersProvider);
+    final homeCountry = ref.watch(homeCountryPreferenceProvider);
     return ref
         .watch(settingsRepositoryProvider)
         .watch()
@@ -116,6 +122,7 @@ class SettingsViewModel extends _$SettingsViewModel {
             appLock: appLock,
             family: family,
             sharedReminders: sharedReminders,
+            homeCountry: homeCountry,
           ),
         );
   }
@@ -135,6 +142,10 @@ class SettingsViewModel extends _$SettingsViewModel {
   /// Turns reminders for what the family shares on or off, on this phone.
   Future<void> setSharedReminders({required bool on}) =>
       ref.read(sharedRemindersProvider.notifier).set(on: on);
+
+  /// Saves where the user lives, on this phone (ADR 0005).
+  Future<void> setHomeCountry(HomeCountry country) =>
+      ref.read(homeCountryPreferenceProvider.notifier).set(country);
 
   /// Saves the currency for new subscriptions; null follows the device. Returns false if it
   /// couldn't be saved.

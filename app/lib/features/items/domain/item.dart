@@ -39,6 +39,10 @@ abstract class Item with _$Item {
     required String id,
     required String title,
     @Default(ItemCategory.other) ItemCategory category,
+
+    /// A key from the document type catalogue (`DocumentType.wire`, ADR 0005), or null for an
+    /// untyped document. A key this version doesn't know is kept as it is.
+    String? docType,
     String? personId,
     DateTime? issuedOn,
     DateTime? expiresOn,
@@ -58,7 +62,13 @@ abstract class Item with _$Item {
   }) = _Item;
 }
 
-enum ItemProblem { emptyTitle, issuedAfterExpiry, reminderOffsetOutOfRange, tooManyReminders }
+enum ItemProblem {
+  emptyTitle,
+  issuedAfterExpiry,
+  reminderOffsetOutOfRange,
+  tooManyReminders,
+  invalidDocType,
+}
 
 /// Mirrors the Supabase `items` constraints.
 abstract final class ItemRules {
@@ -68,6 +78,8 @@ abstract final class ItemRules {
       ItemProblem.issuedAfterExpiry,
     if (item.reminderOffsetsDays.any((d) => d < 0 || d > 365)) ItemProblem.reminderOffsetOutOfRange,
     if (item.reminderOffsetsDays.length > 10) ItemProblem.tooManyReminders,
+    if (item.docType case final type? when type.isEmpty || type.length > 60)
+      ItemProblem.invalidDocType,
   ];
 }
 

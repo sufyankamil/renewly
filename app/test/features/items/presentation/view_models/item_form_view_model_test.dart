@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:renewly/core/database/app_database.dart';
 import 'package:renewly/core/services/clock.dart';
+import 'package:renewly/core/services/device_preferences.dart';
 import 'package:renewly/core/services/document_scanner.dart';
 import 'package:renewly/core/services/ocr_service.dart';
 import 'package:renewly/features/auth/data/unavailable_auth_repository.dart';
@@ -13,14 +14,17 @@ import 'package:renewly/features/family/domain/family.dart';
 import 'package:renewly/features/items/data/drift_item_repository.dart';
 import 'package:renewly/features/items/data/local_scan_store.dart';
 import 'package:renewly/features/items/data/supabase_extraction_service.dart';
+import 'package:renewly/features/items/domain/document_type.dart';
 import 'package:renewly/features/items/domain/extraction.dart';
 import 'package:renewly/features/items/domain/item.dart';
 import 'package:renewly/features/items/domain/scan_reading.dart';
 import 'package:renewly/features/items/presentation/view_models/item_form_state.dart';
 import 'package:renewly/features/items/presentation/view_models/item_form_view_model.dart';
+import 'package:renewly/features/settings/data/home_country.dart';
 
 import '../../../../helpers/database.dart';
 import '../../../../helpers/due_items.dart';
+import '../../../../helpers/notifications.dart';
 import '../../../../helpers/scans.dart';
 
 void main() {
@@ -29,7 +33,12 @@ void main() {
 
   setUp(() {
     db = testDatabase();
-    container = ProviderContainer.test(overrides: [appDatabaseProvider.overrideWithValue(db)]);
+    container = ProviderContainer.test(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        devicePreferencesProvider.overrideWithValue(InMemoryDevicePreferences()),
+      ],
+    );
   });
 
   tearDown(() => db.close());
@@ -117,6 +126,73 @@ void main() {
     });
   });
 
+  group('document type', () {
+    final provider = itemFormViewModelProvider();
+
+    ProviderContainer livingIn(HomeCountry country) => ProviderContainer.test(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        devicePreferencesProvider.overrideWithValue(
+          InMemoryDevicePreferences({HomeCountryPreference.prefKey: country.wire}),
+        ),
+      ],
+    );
+
+    test('starts with none, offering the types for where the user lives', () {
+      final state = livingIn(HomeCountry.other).read(provider);
+      expect(state.docType, isNull);
+      expect(state.offeredTypes, DocumentType.offeredIn(HomeCountry.other));
+    });
+
+    test('picking a type sets the category and suggests reminders', () {
+      final form = livingIn(HomeCountry.other);
+      form.read(provider.notifier).setDocType(DocumentType.carInsurance);
+      final state = form.read(provider);
+      expect(state.docType, 'car_insurance');
+      expect(state.knownDocType, DocumentType.carInsurance);
+      expect(state.category, ItemCategory.insurance);
+      expect(state.reminderOffsetsDays, [30, 14, 7]);
+    });
+
+    test('leaves reminders the user changed alone', () {
+      final form = livingIn(HomeCountry.other);
+      form.read(provider.notifier)
+        ..toggleReminder(1)
+        ..setDocType(DocumentType.passport);
+      expect(form.read(provider).reminderOffsetsDays, [60, 30, 7, 1]);
+      expect(form.read(provider).category, ItemCategory.identity);
+    });
+
+    test('No type clears it and keeps the category', () {
+      final form = livingIn(HomeCountry.other);
+      form.read(provider.notifier)
+        ..setDocType(DocumentType.carRegistration)
+        ..setDocType(null);
+      expect(form.read(provider).docType, isNull);
+      expect(form.read(provider).category, ItemCategory.vehicle);
+    });
+
+    test('is saved with the document', () async {
+      final form = livingIn(HomeCountry.other);
+      final vm = form.read(provider.notifier)
+        ..setTitle('My passport')
+        ..setDocType(DocumentType.passport);
+      final id = await vm.save();
+      expect((await saved(id!))!.docType, 'passport');
+    });
+
+    test('an edit keeps a type this version does not know', () async {
+      const original = Item(id: 'n', title: 'Newer', docType: 'xx.from_a_newer_app');
+      final edit = itemFormViewModelProvider(original: original);
+      final form = livingIn(HomeCountry.other);
+      final vm = form.read(edit.notifier)..setTitle('Newer (edited)');
+      expect(form.read(edit).docType, 'xx.from_a_newer_app');
+      expect(form.read(edit).knownDocType, isNull);
+      await vm.save();
+      expect((await saved('n'))!.docType, 'xx.from_a_newer_app');
+    });
+  });
+
   group('new document from a scan', () {
     late FakeDocumentScanner scanner;
     late InMemoryScanStore scans;
@@ -133,6 +209,7 @@ void main() {
       scanning = ProviderContainer.test(
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
+          devicePreferencesProvider.overrideWithValue(InMemoryDevicePreferences()),
           documentScannerProvider.overrideWithValue(scanner),
           scanStoreProvider.overrideWithValue(scans),
           ocrServiceProvider.overrideWithValue(ocr),
@@ -353,6 +430,7 @@ Date of expiry
       final created = ProviderContainer.test(
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
+          devicePreferencesProvider.overrideWithValue(InMemoryDevicePreferences()),
           documentScannerProvider.overrideWithValue(FakeDocumentScanner(pages: ['/cache/1.jpg'])),
           scanStoreProvider.overrideWithValue(scans),
           ocrServiceProvider.overrideWithValue(ocr),
@@ -576,6 +654,7 @@ Date of expiry
       final inFamily = ProviderContainer.test(
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
+          devicePreferencesProvider.overrideWithValue(InMemoryDevicePreferences()),
           familyNowProvider.overrideWithValue(family),
         ],
       );

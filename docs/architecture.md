@@ -222,3 +222,12 @@ Settings → App lock asks for Face ID, Touch ID, a fingerprint or the device pa
 - `DeviceAuth` (`core/services/device_auth.dart`) wraps `local_auth`. A cancel or any error counts as not passed. Android needs `MainActivity` to be a `FlutterFragmentActivity` and the `USE_BIOMETRIC` permission. iOS needs `NSFaceIDUsageDescription`.
 - `AppLockController` (`features/app_lock/data/`) locks on a cold start, and on return after `AppLockPolicy.grace` (30 seconds) away. The app lifecycle feeds it from `app.dart`: hidden is leaving, inactive covers the screen, and resumed is returning. While the system prompt is up, lifecycle changes don't count as leaving. Turning the switch on or off needs the prompt too.
 - `AppLockGate`, the `MaterialApp.router` builder, puts `LockView` (`s-lock`) over everything while locked, and a plain cover while the app is out of the foreground, so the app switcher snapshot shows no documents.
+
+## 10. Document types (#116)
+
+[ADR 0005](decisions/0005-lead-times-and-linked-documents.md): a document may have a type from a catalogue built into the app. A type is what lets later work remind people when to start a renewal (#117) and warn when one document blocks another (#118).
+
+- **Catalogue:** `DocumentType` (`features/items/domain/document_type.dart`), a pure-Dart enum. Each type has a stable `wire` key (`passport`, later `ae.residence_visa`), a category, a country (null for global types), a typical lead time in days, a checklist (`ChecklistStep`) and its dependencies (`requires`). Labels live in l10n (`docType*`, `checklist*`), through `DocumentTypeUi` in `presentation/widgets/document_type_ui.dart`. Tests check unique keys, valid dependencies with no cycles, and an Arabic label for every name.
+- **Stored as text:** `items.doc_type` holds the key, nullable, 1 to 60 characters, with no list of allowed values. Supabase migration `20261213120000_document_types.sql`; drift schema v5. A key from a newer app is kept as it is and shown as "Other type" (`DocumentType.fromWire` returns null for it). It syncs and is exported like any other column.
+- **Where you live:** `HomeCountryPreference` (`features/settings/data/home_country.dart`) is kept in `DevicePreferences` and never syncs. Until the user picks, it follows the device's region (`deviceRegionProvider`). `DocumentType.offeredIn` lists that country's types first, then the global ones.
+- **Form:** `ItemFormViewModel.setDocType` sets the type and its category, and suggests reminders (`suggestedReminders`) unless the user has changed them.

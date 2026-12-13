@@ -10,6 +10,7 @@ import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
+import 'generated/schema_v5.dart' as v5;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -208,6 +209,47 @@ void main() {
           ),
         ]);
         expect(await newDb.select(newDb.families).get(), isEmpty);
+      },
+    );
+  });
+
+  test('v4 to v5 keeps documents untyped', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 4,
+      newVersion: 5,
+      createOld: v4.DatabaseAtV4.new,
+      createNew: v5.DatabaseAtV5.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.items,
+          const v4.ItemsData(
+            id: 'item-1',
+            createdAt: '2026-12-01T00:00:00.000Z',
+            updatedAt: '2026-12-01T00:00:00.000Z',
+            syncState: 'synced',
+            title: 'Passport',
+            category: 'identity',
+            reminderOffsetsDays: '[60,30,7]',
+            status: 'active',
+            sharedWithFamily: 1,
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.items).get(), [
+          const v5.ItemsData(
+            id: 'item-1',
+            createdAt: '2026-12-01T00:00:00.000Z',
+            updatedAt: '2026-12-01T00:00:00.000Z',
+            syncState: 'synced',
+            title: 'Passport',
+            category: 'identity',
+            reminderOffsetsDays: '[60,30,7]',
+            status: 'active',
+            sharedWithFamily: 1,
+          ),
+        ]);
       },
     );
   });
