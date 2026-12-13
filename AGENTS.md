@@ -10,6 +10,7 @@ A mobile app (iOS and Android) that reminds people before anything expires or re
 - **Offline-first and private by default.** Document images never leave the device unless the user backs up to their *own* iCloud or Google Drive.
 - **No account needed to start.** An account (Supabase Auth) unlocks sync, backup, AI scanning and, later, family sharing.
 - Wireframes and screen IDs: [`docs/wireframes/`](docs/wireframes/README.md). Architecture: [`docs/architecture.md`](docs/architecture.md).
+- Store listing, privacy answers and review notes: [`docs/store/`](docs/store/README.md). Update [`docs/store/privacy.md`](docs/store/privacy.md) in the same PR as any change to what data leaves the phone.
 
 ## 2. Repository layout (monorepo)
 
