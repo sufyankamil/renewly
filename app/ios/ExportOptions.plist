@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!-- Used by the TestFlight workflow (#108). The workflow fills in the profile name from the
+     installed App Store provisioning profile; the placeholder is never used as is. -->
+<dict>
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>destination</key>
+	<string>export</string>
+	<key>teamID</key>
+	<string>5S8C3WYSVK</string>
+	<key>signingStyle</key>
+	<string>manual</string>
+	<key>signingCertificate</key>
+	<string>Apple Distribution</string>
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>com.sufyankamil.renewly</key>
+		<string>REPLACED_BY_CI</string>
+	</dict>
+	<!-- The iCloud backup container (Runner.entitlements) must use Apple's production iCloud. -->
+	<key>iCloudContainerEnvironment</key>
+	<string>Production</string>
+	<key>uploadSymbols</key>
+	<true/>
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+</dict>
+</plist>

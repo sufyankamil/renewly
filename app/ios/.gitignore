@@ -32,3 +32,11 @@ Runner/GeneratedPluginRegistrant.*
 !default.mode2v3
 !default.pbxuser
 !default.perspectivev3
+
+# Release signing, written by the TestFlight workflow (#108).
+Flutter/Signing.xcconfig
+fastlane/report.xml
+fastlane/README.md
+fastlane/metadata/
+vendor/bundle/
+.bundle/

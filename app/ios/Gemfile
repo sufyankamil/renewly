@@ -1,0 +1,4 @@
+source "https://rubygems.org"
+
+# Release tooling for TestFlight and App Store uploads (#108). CI installs it with Bundler.
+gem "fastlane", "~> 2.230"

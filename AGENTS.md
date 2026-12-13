@@ -164,6 +164,9 @@ npm start                         # build and serve at http://127.0.0.1:4173
 npm run check                     # build, HTML, links, accessibility (needs Chrome)
 ```
 
+Releases to TestFlight and the App Store run from GitHub Actions, by hand: see
+[`docs/store/release.md`](docs/store/release.md).
+
 ## 11. Decisions
 
 Significant decisions are recorded as ADRs in [`docs/decisions/`](docs/decisions/), numbered `NNNN-title.md`. Write a new ADR instead of editing an accepted one. Mark the old ADR as superseded.
