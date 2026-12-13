@@ -16,6 +16,7 @@ import 'package:renewly/features/items/presentation/views/vault_view.dart';
 import 'package:renewly/features/onboarding/data/preferences_onboarding_repository.dart';
 import 'package:renewly/features/onboarding/presentation/views/onboarding_view.dart';
 import 'package:renewly/features/search/presentation/views/search_view.dart';
+import 'package:renewly/features/settings/presentation/views/delete_account_view.dart';
 import 'package:renewly/features/settings/presentation/views/settings_view.dart';
 import 'package:renewly/features/subscriptions/presentation/views/subscription_detail_view.dart';
 import 'package:renewly/features/subscriptions/presentation/views/subscription_edit_view.dart';
@@ -155,6 +156,11 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
                 path: AppRoutes.settings,
                 builder: (context, state) => const SettingsView(),
                 routes: [
+                  GoRoute(
+                    path: 'delete-account',
+                    parentNavigatorKey: rootKey,
+                    builder: (context, state) => const DeleteAccountView(),
+                  ),
                   GoRoute(
                     path: 'family',
                     parentNavigatorKey: rootKey,

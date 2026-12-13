@@ -552,7 +552,7 @@
         </div>
         <div class="notes"><ul>
           <li>Android shows "Back up to Google Drive" instead.</li>
-          <li>Also (below the fold): Reminder time (default 9:00 AM), Currency, Export data, Delete account, About.</li>
+          <li>Also (below the fold): Reminder time (default 9:00 AM), Currency, Export data, Account (Delete account, signed in only), About.</li>
           <li>Reminders (#73): Documents ("Before documents expire") and Subscriptions ("Before renewals and trial ends") are switches, both on to start. Turning one off cancels that kind of reminder; the choice syncs.</li>
           <li>Family sharing (#78): Privacy &amp; plan → Family sharing opens <code>s-family</code>; its subtitle names the family ("The Kamil family · 3 members") or says "Share with up to 5 people". Reminders gains a switch, Shared by family ("Reminders for what your family shares"), on to start, shown only in a family and kept on this phone; turning it off drops reminders for what others share.</li>
           <li>App lock (#76): a switch, "Ask for Face ID, fingerprint or your passcode to open Renewly". Turning it on or off shows the system prompt first. Without biometrics or a passcode set up, it says "Set up Face ID, a fingerprint or a passcode on this phone first." Kept on this device only. Locks show <code>s-lock</code>.</li>
@@ -560,6 +560,7 @@
           <li>Built so far (#40): the last bottom tab, after Vault. The account row opens Create account (#50). Signed in, it shows the email and when sync last ran, with a Sync now button, and Log out sits under it (#53). Log out syncs once more, then asks; the text warns when some changes couldn't be backed up. A different account signing in replaces this device's data with its own (#55). Reminder time reschedules every reminder. A Notifications row (#46) under it says On or Off; when Off it asks once, or opens the system settings after a no. Default currency for new subscriptions follows the device's region until the user picks one ("Follow my region" goes back). About shows the app version and that documents stay on the device. Account, backup, document and subscription reminder defaults, export, app lock, family sharing and plan are shown disabled with "Coming soon".</li>
           <li>Backup (#65): signed out, the backup rows say "Sign in to back up to your own cloud." and are disabled. Signed in: the switch turns on a daily backup, and its subtitle says when the last backup finished ("Last backup at 08:12", "Last backup on 9 Dec") or "Backing up…" / "Restoring…". Below it, Back up now and Restore from backup. Restore asks first ("Your backup from {date} replaces the documents, subscriptions, settings and scans on this phone.") and says what came back. Problems get one line each: iCloud Drive off, Google permission declined, offline, no backup yet, a backup from a newer app.</li>
           <li>Plan limits are placeholders until pricing is decided.</li>
+          <li>Delete account (#105): signed in only, an <b>Account</b> section above About holds a red "Delete account" row ("Remove your account and everything synced to it"). It opens <code>s-delete-account</code>.</li>
           <li>Account card (#90): the first card, on the teal gradient like the Home summary. Signed out: "Using Renewly without an account", what an account adds, and a white Sign up button. Signed in: an avatar with the email's first letter, "Signed in as" and the email, Sync now at the top right, the sync status in a pill (a cloud with a tick, or crossed out when offline or failed), and Log out beside it.</li>
         </ul></div>
       </div>
@@ -584,6 +585,34 @@
           <li>Drawn on the app's teal gradient (as the Home summary card) with a white lock badge in soft rings and a white button. The button says how this phone unlocks: "Unlock with Face ID", "Unlock with fingerprint", or "Unlock with passcode" when no biometrics are set up.</li>
           <li>Face ID, Touch ID or fingerprint, falling back to the device passcode. Nothing about it leaves the phone, and the setting doesn't sync.</li>
           <li>Out of the foreground, the app shows the same gradient and lock badge with no text, so the app switcher never shows documents.</li>
+        </ul></div>
+      </div>
+
+      <div class="screen">
+        <div class="label">Delete account <code>s-delete-account</code></div>
+        <div class="phone" id="s-delete-account">
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="body">
+            <div class="bar"><span class="icon" data-go="s-settings">‹</span><div class="h" style="flex:1">Delete account</div></div>
+            <div style="text-align:center"><div class="h">Before you go</div><div class="sub">Deleting your account can't be undone. This is what you'd lose:</div></div>
+            <div class="card">
+              <div class="sub">⟳ 12 documents and 5 subscriptions stop syncing between your devices</div>
+              <div class="sub">☁ Backup to your own cloud</div>
+              <div class="sub">👪 Your place in The Kamil family</div>
+              <div class="sub">✦ AI reading for your scans</div>
+            </div>
+            <div class="sec">You could instead</div>
+            <div class="row-s"><span>Log out instead<br><span class="sub">Keep your account</span></span><span class="sub">›</span></div>
+            <div class="row-s"><span>Export your data first<br><span class="sub">Spreadsheets (CSV)</span></span><span class="sub">›</span></div>
+            <span class="btn primary" data-go="s-settings">Keep my account</span>
+            <span class="btn ghost" style="color:#c0392b">Continue to delete</span>
+          </div>
+        </div>
+        <div class="notes"><ul>
+          <li>#105. Opened from Settings → Account → Delete account, signed in only. It tries to keep the user without getting in the way (App Store Guideline 5.1.1(v)): one screen, then one confirm, and the way to delete is always visible.</li>
+          <li>What you'd lose uses real numbers: the user's own documents and subscriptions on this phone (not what the family shares), and the family's name when they're in one ("Sharing chosen items with up to 5 people in your family" otherwise).</li>
+          <li><b>Log out instead</b> goes back to Settings and runs the usual Log out. <b>Export your data first</b> opens the share sheet with the CSV zip, as Settings → Export data does. <b>Keep my account</b> (the main button) goes back.</li>
+          <li><b>Continue to delete</b> (red text) asks "Delete your account?": the account and everything synced to it are deleted from the servers for good, you leave your family (if you own it, the member who joined first takes over), and it can't be undone. A checkbox, off to start, "Also erase everything on this phone"; its subtitle says either that documents, subscriptions and scans stay on this phone without an account, or that they are removed too. The red Delete account button shows "Deleting your account…" until it finishes, then returns to Settings, signed out, with "Your account was deleted." Offline or failed, it stays here and a snack bar says so; nothing changes.</li>
         </ul></div>
       </div>
 

@@ -92,6 +92,25 @@ supabase functions deploy extract-fields
 
 `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are provided to the function by the platform. To try it locally, run `supabase start`, then `supabase functions serve extract-fields --env-file supabase/functions/.env`, where the git-ignored `.env` holds `GEMINI_API_KEY`. Then call it with a signed-in user's access token.
 
+### `delete-account` (#105)
+
+Deletes the caller's account, as App Store Guideline 5.1.1(v) and Google Play require.
+
+- **Request:** `POST /functions/v1/delete-account` with the user's `Authorization: Bearer <access token>`. No body: the account is always the token's.
+- **Reply (200):** `{"deleted": true}`.
+- **Errors:** 401 `unauthorized` (no or invalid token), 405 `method_not_allowed`, 502 `unavailable` (the deletion failed).
+- **What goes:** the function calls `auth.admin.deleteUser` (hard delete, so the email can sign up again). Every table references `auth.users` with `on delete cascade` (people, items, subscriptions, user settings, AI reading counts, family membership, invites the user created), so the rows go with it. `after_family_member_left` hands a family over to the member who joined first, or deletes a family left with nobody, and marks it so the others' devices drop the shared copies. `tests/database/account_deletion.test.sql` checks all of this.
+- **Privacy:** logs only the outcome (`deleted`, `unauthorized`, `failed TypeError`), never who asked.
+
+```bash
+cd supabase/functions/delete-account
+deno task test
+deno task check
+supabase functions deploy delete-account     # from the repo root, after `supabase link`
+```
+
+It needs no secrets of its own: `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` come from the platform.
+
 ## Environments
 
 There is one hosted project, `renewly`, used by local builds (`app/env/dev.json`) and store builds alike ([ADR 0002](../docs/decisions/0002-single-supabase-project.md)). It holds real user data.

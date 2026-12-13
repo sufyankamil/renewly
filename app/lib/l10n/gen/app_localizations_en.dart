@@ -489,6 +489,125 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPlan => 'Plan';
 
   @override
+  String get settingsSectionAccount => 'Account';
+
+  @override
+  String get settingsDeleteAccount => 'Delete account';
+
+  @override
+  String get settingsDeleteAccountHint => 'Remove your account and everything synced to it';
+
+  @override
+  String get settingsDeleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get settingsDeleteAccountBody =>
+      'Your account and everything synced to it are deleted from our servers for good, and you leave your family. If you own it, the member who joined first takes over. This can\'t be undone.';
+
+  @override
+  String get settingsDeleteAccountErase => 'Also erase everything on this phone';
+
+  @override
+  String get settingsDeleteAccountKeep =>
+      'Otherwise your documents, subscriptions and scans stay on this phone, without an account.';
+
+  @override
+  String get settingsDeleteAccountEraseOn =>
+      'Your documents, subscriptions and scans are removed from this phone too.';
+
+  @override
+  String get settingsDeleteAccountConfirm => 'Delete account';
+
+  @override
+  String get settingsDeletingAccount => 'Deleting your account…';
+
+  @override
+  String get settingsAccountDeleted => 'Your account was deleted.';
+
+  @override
+  String get settingsDeleteAccountOffline =>
+      'You\'re offline. Connect to the internet to delete your account.';
+
+  @override
+  String get settingsDeleteAccountFailed => 'Couldn\'t delete your account. Try again later.';
+
+  @override
+  String get deleteAccountHeading => 'Before you go';
+
+  @override
+  String get deleteAccountIntro =>
+      'Deleting your account can\'t be undone. This is what you\'d lose:';
+
+  @override
+  String deleteAccountDocuments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents',
+      one: '1 document',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteAccountSubscriptions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subscriptions',
+      one: '1 subscription',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteAccountLoseSync(String documents, String subscriptions) {
+    return '$documents and $subscriptions stop syncing between your devices';
+  }
+
+  @override
+  String get deleteAccountLoseSyncEmpty => 'Sync between your devices for what you add';
+
+  @override
+  String get deleteAccountLoseBackup =>
+      'Backup to your own cloud, so a new phone starts where you left off';
+
+  @override
+  String deleteAccountLoseFamily(String family) {
+    return 'Your place in $family, and what you share with its members';
+  }
+
+  @override
+  String get deleteAccountLoseFamilyNone =>
+      'Sharing chosen items with up to 5 people in your family';
+
+  @override
+  String get deleteAccountLoseAi => 'AI reading that fills in your scans for you';
+
+  @override
+  String get deleteAccountInstead => 'You could instead';
+
+  @override
+  String get deleteAccountLogOut => 'Log out instead';
+
+  @override
+  String get deleteAccountLogOutHint =>
+      'Keep your account. Everything stays safe, and you can log back in any time.';
+
+  @override
+  String get deleteAccountExport => 'Export your data first';
+
+  @override
+  String get deleteAccountExportHint =>
+      'Keep your documents and subscriptions as spreadsheets (CSV).';
+
+  @override
+  String get deleteAccountKeep => 'Keep my account';
+
+  @override
+  String get deleteAccountContinue => 'Continue to delete';
+
+  @override
   String get settingsSectionAbout => 'About';
 
   @override

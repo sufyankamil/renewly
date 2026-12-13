@@ -35,6 +35,13 @@ abstract interface class AuthRepository {
   Future<void> continueWith(SocialProvider provider);
 
   Future<void> logOut();
+
+  /// Deletes the signed-in account and everything synced to it from the server, then signs
+  /// out on this phone (#105). Data on the phone isn't touched here.
+  ///
+  /// Throws [AuthOfflineException] when the server can't be reached, and
+  /// [AccountDeletionFailedException] for anything else.
+  Future<void> deleteAccount();
 }
 
 /// Thrown while this way of signing in isn't available on this build.
@@ -64,6 +71,11 @@ class InvalidEmailException implements Exception {
 
 /// Too many attempts in a short time; the server asks to wait.
 class TooManyAttemptsException implements Exception {
+  const new();
+}
+
+/// The account couldn't be deleted (not signed in, or the server refused or failed).
+class AccountDeletionFailedException implements Exception {
   const new();
 }
 

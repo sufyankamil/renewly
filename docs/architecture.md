@@ -78,6 +78,7 @@ sequenceDiagram
 - Without a project (tests, or a build without `env/*.json`), `UnavailableAuthRepository` keeps everyone signed out and sign-in says accounts are coming soon. The app works the same offline.
 - `currentUserProvider` streams the signed-in account. Settings shows its email and offers Log out.
 - Apple and Google sign-in say "coming soon" until their client IDs exist. Signing in also marks onboarding as done. Signed in, items, subscriptions and settings sync (§3).
+- **Deleting the account (#105).** Settings → Account → Delete account opens `s-delete-account` (`DeleteAccountView` and `DeleteAccountViewModel` in `features/settings/`): what the user would lose (their own document and subscription counts, their family), Log out or Export instead, Keep my account as the main button, and Continue to delete, which asks once more with a choice to erase this phone too. `SupabaseAuthRepository.deleteAccount` calls the `delete-account` Edge Function (`supabase/README.md`), which deletes the caller's `auth.users` row; every table references it with `on delete cascade`, and the family trigger hands ownership over or removes an empty family (ADR 0004). The app then signs out locally. `DeviceAccountData` (`features/sync/data/`) either *releases* this phone's data (drops the family and its read-only copies, marks the user's own rows pending and clears `sync.owner`, so the next account to sign in takes it over as on a first sign-in) or *erases* it, scans included. Offline or refused, nothing changes.
 
 ### Device preferences
 
