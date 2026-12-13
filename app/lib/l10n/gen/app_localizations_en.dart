@@ -1041,9 +1041,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get docFormEditTitle => 'Edit document';
 
   @override
-  String get docFormType => 'Type';
-
-  @override
   String get docFormName => 'Name';
 
   @override
@@ -1812,4 +1809,93 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSharedRemindersHint => 'Reminders for what your family shares';
+
+  @override
+  String get docFormCategory => 'Category';
+
+  @override
+  String get docFormDocType => 'Document type';
+
+  @override
+  String get docFormDocTypeHint => 'Optional. Helps remind you in time';
+
+  @override
+  String get docTypeUnknown => 'Other type';
+
+  @override
+  String get docTypeNone => 'No type';
+
+  @override
+  String get docTypeSearch => 'Search types';
+
+  @override
+  String get docTypeNoMatch => 'No type matches. Pick “No type” and choose the category yourself.';
+
+  @override
+  String get docTypePassport => 'Passport';
+
+  @override
+  String get docTypeNationalId => 'National ID card';
+
+  @override
+  String get docTypeDrivingLicence => 'Driving licence';
+
+  @override
+  String get docTypeCarRegistration => 'Car registration';
+
+  @override
+  String get docTypeCarInsurance => 'Car insurance';
+
+  @override
+  String get docTypeHealthInsurance => 'Health insurance';
+
+  @override
+  String get checklistCurrentDocument => 'Your current document';
+
+  @override
+  String get checklistPhoto => 'A recent photo';
+
+  @override
+  String get checklistApplicationForm => 'The application form';
+
+  @override
+  String get checklistFee => 'The fee';
+
+  @override
+  String get checklistProofOfAddress => 'Proof of address';
+
+  @override
+  String get checklistValidInsurance => 'Valid insurance';
+
+  @override
+  String get checklistVehicleInspection => 'A vehicle inspection';
+
+  @override
+  String get checklistEyeTest => 'An eye test';
+
+  @override
+  String get settingsHomeCountry => 'Where you live';
+
+  @override
+  String get settingsHomeCountryHint => 'Offers the documents used there';
+
+  @override
+  String get countryUnitedArabEmirates => 'United Arab Emirates';
+
+  @override
+  String get countrySaudiArabia => 'Saudi Arabia';
+
+  @override
+  String get countryOther => 'Somewhere else';
+
+  @override
+  String docTypeLeadTime(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Renewal usually takes about $days days',
+      one: 'Renewal usually takes about 1 day',
+    );
+    return '$_temp0';
+  }
 }

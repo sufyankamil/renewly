@@ -12,6 +12,7 @@ import 'package:renewly/features/family/presentation/widgets/family_widgets.dart
 import 'package:renewly/features/items/domain/item.dart';
 import 'package:renewly/features/items/presentation/view_models/item_form_state.dart';
 import 'package:renewly/features/items/presentation/view_models/item_form_view_model.dart';
+import 'package:renewly/features/items/presentation/widgets/document_type_ui.dart';
 import 'package:renewly/features/items/presentation/widgets/item_category_ui.dart';
 import 'package:renewly/features/items/presentation/widgets/scan_page_image.dart';
 import 'package:renewly/l10n/gen/app_localizations.dart';
@@ -202,26 +203,34 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
             ],
             const SizedBox(height: AppSpace.xl),
           ],
-          DropdownButtonFormField<ItemCategory>(
-            // Rebuilt when the scan picks the type.
-            key: ValueKey(state.category),
-            initialValue: state.category,
-            isExpanded: true,
-            decoration: fromScan(InputDecoration(labelText: l10n.docFormType), ScanField.type),
-            items: [
-              for (final category in ItemCategory.values)
-                DropdownMenuItem(
-                  value: category,
-                  child: Row(
-                    children: [
-                      Icon(category.icon, size: 20),
-                      const SizedBox(width: 12),
-                      Flexible(child: Text(category.label(l10n), overflow: TextOverflow.ellipsis)),
-                    ],
-                  ),
-                ),
-            ],
-            onChanged: (category) => category == null ? null : viewModel.setCategory(category),
+          _SheetField(
+            decoration: InputDecoration(
+              labelText: l10n.docFormDocType,
+              hintText: l10n.docFormDocTypeHint,
+              // Keeps the hint visible while no type is picked.
+              floatingLabelBehavior: FloatingLabelBehavior.always,
+            ),
+            value: docTypeLabel(state.docType, l10n),
+            icon: state.knownDocType?.icon,
+            onTap: () async {
+              final picked = await DocumentTypeSheet.show(
+                context,
+                types: state.offeredTypes,
+                selected: state.docType,
+              );
+              if (picked != null) viewModel.setDocType(picked.type);
+            },
+          ),
+          const SizedBox(height: 16),
+          // A sheet rather than a dropdown menu, which would cover the field it belongs to.
+          _SheetField(
+            decoration: fromScan(InputDecoration(labelText: l10n.docFormCategory), ScanField.type),
+            value: state.category.label(l10n),
+            icon: state.category.icon,
+            onTap: () async {
+              final picked = await _CategorySheet.show(context, state.category);
+              if (picked != null) viewModel.setCategory(picked);
+            },
           ),
           const SizedBox(height: 16),
           TextField(
@@ -371,6 +380,97 @@ class _ItemFormViewState extends ConsumerState<ItemFormView> {
 }
 
 /// What happened to the scan's text: being read, read, or not readable.
+/// A form field that shows [value] with its [icon], or the hint, and opens a sheet on tap:
+/// the document type and category pickers. Unlike a dropdown menu, the sheet never covers the
+/// field.
+class _SheetField extends StatelessWidget {
+  const new({
+    required this.decoration,
+    required this.value,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final InputDecoration decoration;
+
+  /// What is picked, or null for nothing.
+  final String? value;
+  final IconData? icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final value = this.value;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: InputDecorator(
+          isEmpty: value == null,
+          decoration: decoration.copyWith(suffixIcon: const Icon(Icons.arrow_drop_down)),
+          child: value == null
+              ? null
+              : Row(
+                  children: [
+                    if (icon != null) ...[Icon(icon, size: 20), const SizedBox(width: 12)],
+                    Flexible(
+                      child: Text(
+                        value,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bottom sheet to pick a document's category.
+class _CategorySheet extends StatelessWidget {
+  const new({required this.selected});
+
+  final ItemCategory selected;
+
+  static Future<ItemCategory?> show(BuildContext context, ItemCategory selected) =>
+      showModalBottomSheet<ItemCategory>(
+        context: context,
+        useRootNavigator: true,
+        showDragHandle: true,
+        isScrollControlled: true,
+        builder: (_) => _CategorySheet(selected: selected),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Text(l10n.docFormCategory, style: Theme.of(context).textTheme.titleMedium),
+            ),
+            for (final category in ItemCategory.values)
+              ListTile(
+                leading: Icon(category.icon),
+                title: Text(category.label(l10n)),
+                trailing: category == selected ? const Icon(Icons.check) : null,
+                onTap: () => Navigator.of(context).pop(category),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _ScanBanner extends StatelessWidget {
   const new({required this.reading, required this.readSomething});
 

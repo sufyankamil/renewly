@@ -21,7 +21,7 @@ class AppDatabase extends _$AppDatabase {
   new([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'renewly'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -52,6 +52,10 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(schema.subscriptions, schema.subscriptions.sharedWithFamily);
         await m.createTable(schema.families);
         await m.createTable(schema.familyMembers);
+      },
+      from4To5: (m, schema) async {
+        // Document types (#116, ADR 0005). Existing documents stay untyped.
+        await m.addColumn(schema.items, schema.items.docType);
       },
     ),
     beforeOpen: (details) async {

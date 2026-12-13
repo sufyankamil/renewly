@@ -14,7 +14,7 @@ what the code does today. If any of those change, change this file in the same P
 | Redacted scan text (ID, card and long numbers removed) | Yes | Our Edge Function `extract-fields`, then Google Gemini API (free tier) | Only when a signed-in user asks for AI reading on a scan, after being told Google may use it to improve its products. Not stored or logged on our server (ADR 0003) |
 | AI reading count per user per day | Stored | Supabase (`extraction_usage`) | Each AI reading, for the daily limit of 20 |
 | Email address, password hash, user ID | Yes | Supabase Auth | Signing up or logging in |
-| Item details: titles, categories, dates, notes, "where the original is kept", people's names, reminder offsets | Yes | Supabase (`items`, `people`) | Signed in with sync on |
+| Item details: titles, categories, document types, dates, notes, "where the original is kept", people's names, reminder offsets | Yes | Supabase (`items`, `people`) | Signed in with sync on |
 | Subscription details: name, price (`amount_minor` + currency), cycle, renewal date, "subscribed via", card label, cancel link and steps | Yes | Supabase (`subscriptions`) | Signed in with sync on |
 | Settings (default reminders, currency, backup provider) | Yes | Supabase (`user_settings`) | Signed in |
 | Family name, member display names, invites | Yes | Supabase (`families`, `family_members`, `family_invites`) | Only when the user creates or joins a family |

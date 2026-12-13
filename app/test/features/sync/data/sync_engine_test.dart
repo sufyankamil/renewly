@@ -42,6 +42,7 @@ void main() {
           id: itemId,
           title: title,
           category: const Value(ItemCategory.identity),
+          docType: const Value('passport'),
           expiresOn: Value(DateTime(2031, 5, 4)),
           reminderOffsetsDays: const Value([30, 7]),
           updatedAt: Value(at),
@@ -74,6 +75,7 @@ void main() {
     final pushed = remote.tables['items']![itemId]!;
     expect(pushed['title'], 'Passport');
     expect(pushed['category'], 'identity');
+    expect(pushed['doc_type'], 'passport');
     expect(pushed['expires_on'], '2031-05-04');
     expect(pushed['reminder_offsets_days'], [30, 7]);
     expect(pushed['updated_at'], '2026-12-10T09:00:00.000Z');
@@ -94,6 +96,7 @@ void main() {
     final pulled = await item(tablet);
     expect(pulled.title, 'Passport');
     expect(pulled.category, ItemCategory.identity);
+    expect(pulled.docType, 'passport');
     expect(pulled.expiresOn, DateTime(2031, 5, 4));
     expect(pulled.reminderOffsetsDays, [30, 7]);
     expect(pulled.syncState, SyncState.synced);

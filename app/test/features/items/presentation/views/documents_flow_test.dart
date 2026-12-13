@@ -105,6 +105,79 @@ void main() {
     expect(find.byTooltip('Add item'), findsOneWidget);
   });
 
+  testWidgets('picking a document type sets the category and shows on the details', (tester) async {
+    final db = await pumpWith(tester);
+
+    await tester.tap(find.byTooltip('Add item'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add manually'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Optional. Helps remind you in time'), findsOneWidget);
+    await tester.tap(find.text('Document type'));
+    await tester.pumpAndSettle();
+    expect(find.text('No type'), findsOneWidget);
+    expect(find.text('Renewal usually takes about 14 days'), findsWidgets);
+
+    // The search narrows the list.
+    await tester.enterText(find.widgetWithText(TextField, 'Search types'), 'insur');
+    await tester.pumpAndSettle();
+    expect(find.text('Passport'), findsNothing);
+    await tester.tap(find.text('Car insurance'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Car insurance'), findsOneWidget);
+    expect(find.text('Insurance'), findsOneWidget, reason: 'the category follows the type');
+
+    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'My car');
+    await tester.tap(find.text('Save'));
+    await settleDatabase(tester);
+
+    expect(find.byType(ItemDetailView), findsOneWidget);
+    expect(find.text('Document type'), findsOneWidget);
+    expect(find.text('Car insurance'), findsOneWidget);
+    final all = await tester.runAsync(() => DriftItemRepository(db).watchActive().first);
+    expect(all!.single.docType, 'car_insurance');
+    expect(all.single.category, ItemCategory.insurance);
+  });
+
+  testWidgets('the category opens a sheet that leaves the field in view', (tester) async {
+    final db = await pumpWith(tester);
+
+    await tester.tap(find.byTooltip('Add item'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add manually'));
+    await tester.pumpAndSettle();
+
+    final field = tester.getRect(find.text('Category'));
+    await tester.tap(find.text('Identity'));
+    await tester.pumpAndSettle();
+
+    // The sheet opens from the bottom, below the field, with the current choice ticked.
+    expect(find.byType(BottomSheet), findsOneWidget);
+    final sheet = tester.getRect(find.byType(BottomSheet));
+    expect(sheet.top, greaterThan(field.bottom));
+    expect(find.text('Warranties & receipts'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.widgetWithText(ListTile, 'Identity'),
+        matching: find.byIcon(Icons.check),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Health'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.text('Health'), findsOneWidget);
+
+    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Health card');
+    await tester.tap(find.text('Save'));
+    await settleDatabase(tester);
+    final all = await tester.runAsync(() => DriftItemRepository(db).watchActive().first);
+    expect(all!.single.category, ItemCategory.health);
+  });
+
   testWidgets('a document on Home opens its details', (tester) async {
     await pumpWith(tester, items: [passport]);
 
@@ -130,6 +203,8 @@ void main() {
     expect(find.text('Edit document'), findsOneWidget);
 
     await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Passport (UK)');
+    await tester.ensureVisible(find.text('30 days before'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('30 days before'));
     await tester.pump();
     await tester.tap(find.text('Save'));

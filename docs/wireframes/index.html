@@ -272,8 +272,9 @@
           <div class="body">
             <div class="bar"><span class="icon" data-go="s-scan">←</span><span class="t">Check details</span><span class="sub">Skip</span></div>
             <div class="bar" style="gap:10px"><div class="img" style="width:64px;height:84px;flex:none">scan</div><div class="sub">We read these from your scan. Please check them before saving.</div></div>
+            <div class="field"><div class="k">Document type</div><div class="v">Passport ▾</div></div>
             <div class="two">
-              <div class="field"><div class="k">Type <span class="badge ai">AI</span></div><div class="v">Passport</div></div>
+              <div class="field"><div class="k">Category <span class="badge ai">AI</span></div><div class="v">Identity</div></div>
               <div class="field"><div class="k">Belongs to</div><div class="v">Me ▾</div></div>
             </div>
             <div class="field"><div class="k">Name <span class="badge ai">AI</span></div><div class="v">Passport — Alex Doe</div></div>
@@ -290,6 +291,7 @@
         </div>
         <div class="notes"><ul>
           <li>AI fills the fields; anything it isn't sure of is left blank and highlighted.</li>
+          <li>Document type (#116, ADR 0005): optional, "Optional. Helps remind you in time" while empty. Tapping it opens a sheet with a search field, "No type", then the types for Settings → Where you live (that country's first, then those found everywhere), each with its icon and "Renewal usually takes about N days". Picking a type sets the Category and, unless the user changed the reminders, suggests them: two weeks before the renewal should start, when it should start, and a week before expiry. A type saved by a newer app shows as "Other type" and is kept. The scan doesn't pick a type yet.</li>
           <li>Family sharing (#78, ADR 0004): in a family, a <b>Share with family</b> switch sits above Save, off to start: "Your family will see this document and get its reminders. The scan stays on this phone."</li>
           <li>Document numbers are <strong>not</strong> stored by default (privacy).</li>
           <li>Default reminder offsets come from Settings.</li>
@@ -459,6 +461,7 @@
           <li>"Mark as renewed" asks for the new expiry date (or rescans) and keeps the old version in history.</li>
           <li>Family sharing (#78, ADR 0004): the owner sees a Share with family switch. A member viewing a shared document sees "Shared by Sara" and "Scan on Sara's phone", with no Edit, Mark as renewed or Delete.</li>
           <li>Warranties show "Warranty until" plus the attached receipt.</li>
+          <li>Document type (#116, ADR 0005): a typed document shows a "Document type" row above Category ("Passport", or "Other type" for one from a newer app). Untyped documents show no row.</li>
           <li>For now: a scanned document shows its first page (with a page count) in place of the category icon; tapping it opens every page full screen, with pinch to zoom. No share copy and no history yet. Mark as renewed moves the expiry date, and its reminders follow. Deleting a document deletes its pages from the phone.</li>
         </ul></div>
       </div>
@@ -559,6 +562,7 @@
           <li>Export data (#74): "Documents and subscriptions as spreadsheets (CSV)". Tapping it opens the share sheet with <code>renewly-export-YYYY-MM-DD.zip</code> (<code>documents.csv</code> and <code>subscriptions.csv</code>). No scans or scan text. Works without an account.</li>
           <li>Built so far (#40): the last bottom tab, after Vault. The account row opens Create account (#50). Signed in, it shows the email and when sync last ran, with a Sync now button, and Log out sits under it (#53). Log out syncs once more, then asks; the text warns when some changes couldn't be backed up. A different account signing in replaces this device's data with its own (#55). Reminder time reschedules every reminder. A Notifications row (#46) under it says On or Off; when Off it asks once, or opens the system settings after a no. Default currency for new subscriptions follows the device's region until the user picks one ("Follow my region" goes back). About shows the app version and that documents stay on the device. Account, backup, document and subscription reminder defaults, export, app lock, family sharing and plan are shown disabled with "Coming soon".</li>
           <li>Backup (#65): signed out, the backup rows say "Sign in to back up to your own cloud." and are disabled. Signed in: the switch turns on a daily backup, and its subtitle says when the last backup finished ("Last backup at 08:12", "Last backup on 9 Dec") or "Backing up…" / "Restoring…". Below it, Back up now and Restore from backup. Restore asks first ("Your backup from {date} replaces the documents, subscriptions, settings and scans on this phone.") and says what came back. Problems get one line each: iCloud Drive off, Google permission declined, offline, no backup yet, a backup from a newer app.</li>
+          <li>Where you live (#116, ADR 0005): a Reminders row, "Offers the documents used there", showing United Arab Emirates, Saudi Arabia or Somewhere else. It follows the device's region until the user picks in a sheet. Kept on this phone only. It decides which country's document types the type picker offers.</li>
           <li>Plan limits are placeholders until pricing is decided.</li>
           <li>Delete account (#105): signed in only, an <b>Account</b> section above About holds a red "Delete account" row ("Remove your account and everything synced to it"). It opens <code>s-delete-account</code>.</li>
           <li>Account card (#90): the first card, on the teal gradient like the Home summary. Signed out: "Using Renewly without an account", what an account adds, and a white Sign up button. Signed in: an avatar with the email's first letter, "Signed in as" and the email, Sync now at the top right, the sync status in a pill (a cloud with a tick, or crossed out when offline or failed), and Log out beside it.</li>

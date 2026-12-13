@@ -39,6 +39,7 @@ void main() {
         id: 'a',
         title: 'Passport',
         category: ItemCategory.identity,
+        docType: 'passport',
         issuedOn: DateTime(2017, 4, 27),
         expiresOn: DateTime(2027, 4, 26),
         originalLocation: 'Bedroom drawer, top',
@@ -48,9 +49,9 @@ void main() {
     ]);
 
     expect(lines(csv), [
-      'id,title,category,issued_on,expires_on,original_location,notes,reminder_days_before,status',
-      'a,Passport,identity,2017-04-27,2027-04-26,"Bedroom drawer, top",Renew at the embassy,90;30,active',
-      'b,Old receipt,warranty,,,,,60;30;7,active',
+      'id,title,category,doc_type,issued_on,expires_on,original_location,notes,reminder_days_before,status',
+      'a,Passport,identity,passport,2017-04-27,2027-04-26,"Bedroom drawer, top",Renew at the embassy,90;30,active',
+      'b,Old receipt,warranty,,,,,,60;30;7,active',
     ]);
   });
 

@@ -26,6 +26,7 @@ void main() {
       id: 'passport',
       title: 'Passport',
       category: ItemCategory.identity,
+      docType: 'passport',
       personId: 'me',
       issuedOn: DateTime(2017, 4, 27),
       expiresOn: DateTime(2027, 4, 26),
@@ -74,6 +75,24 @@ void main() {
       repository.save(const Item(id: 'x', title: 'Orphan', personId: 'nobody')),
       throwsA(isA<Exception>()),
     );
+  });
+
+  test('keeps a document type key it does not know, from a newer app', () async {
+    await repository.save(const Item(id: 'n', title: 'Newer', docType: 'xx.from_a_newer_app'));
+    expect((await repository.watch('n').first)!.docType, 'xx.from_a_newer_app');
+  });
+
+  test('refuses an empty or overlong document type key', () async {
+    for (final key in ['', 'a' * 61]) {
+      await expectLater(
+        repository.save(Item(id: 'x', title: 'Typed', docType: key)),
+        throwsA(
+          isA<InvalidItemException>().having((e) => e.problems, 'problems', [
+            ItemProblem.invalidDocType,
+          ]),
+        ),
+      );
+    }
   });
 
   test('refuses an issue date after the expiry date', () async {

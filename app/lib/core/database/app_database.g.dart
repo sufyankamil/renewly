@@ -567,6 +567,16 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
         requiredDuringInsert: false,
         defaultValue: const Constant('other'),
       ).withConverter<ItemCategory>($ItemsTable.$convertercategory);
+  static const VerificationMeta _docTypeMeta = const VerificationMeta('docType');
+  @override
+  late final GeneratedColumn<String> docType = GeneratedColumn<String>(
+    'doc_type',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 60),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<DateTime?, String> issuedOn = GeneratedColumn<String>(
     'issued_on',
@@ -647,6 +657,7 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
     personId,
     title,
     category,
+    docType,
     issuedOn,
     expiresOn,
     originalLocation,
@@ -700,6 +711,9 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
       context.handle(_titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
     } else if (isInserting) {
       context.missing(_titleMeta);
+    }
+    if (data.containsKey('doc_type')) {
+      context.handle(_docTypeMeta, docType.isAcceptableOrUnknown(data['doc_type']!, _docTypeMeta));
     }
     if (data.containsKey('original_location')) {
       context.handle(
@@ -758,6 +772,10 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
       )!,
       category: $ItemsTable.$convertercategory.fromSql(
         attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}category'])!,
+      ),
+      docType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}doc_type'],
       ),
       issuedOn: $ItemsTable.$converterissuedOnn.fromSql(
         attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}issued_on']),
@@ -834,6 +852,10 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
   final String? personId;
   final String title;
   final ItemCategory category;
+
+  /// A document type key (ADR 0005), kept as text so keys from a newer app survive. Since
+  /// schema v5.
+  final String? docType;
   final DateTime? issuedOn;
   final DateTime? expiresOn;
   final String? originalLocation;
@@ -853,6 +875,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     this.personId,
     required this.title,
     required this.category,
+    this.docType,
     this.issuedOn,
     this.expiresOn,
     this.originalLocation,
@@ -882,6 +905,9 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     map['title'] = Variable<String>(title);
     {
       map['category'] = Variable<String>($ItemsTable.$convertercategory.toSql(category));
+    }
+    if (!nullToAbsent || docType != null) {
+      map['doc_type'] = Variable<String>(docType);
     }
     if (!nullToAbsent || issuedOn != null) {
       map['issued_on'] = Variable<String>($ItemsTable.$converterissuedOnn.toSql(issuedOn));
@@ -918,6 +944,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       personId: personId == null && nullToAbsent ? const Value.absent() : Value(personId),
       title: Value(title),
       category: Value(category),
+      docType: docType == null && nullToAbsent ? const Value.absent() : Value(docType),
       issuedOn: issuedOn == null && nullToAbsent ? const Value.absent() : Value(issuedOn),
       expiresOn: expiresOn == null && nullToAbsent ? const Value.absent() : Value(expiresOn),
       originalLocation: originalLocation == null && nullToAbsent
@@ -942,6 +969,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       personId: serializer.fromJson<String?>(json['personId']),
       title: serializer.fromJson<String>(json['title']),
       category: serializer.fromJson<ItemCategory>(json['category']),
+      docType: serializer.fromJson<String?>(json['docType']),
       issuedOn: serializer.fromJson<DateTime?>(json['issuedOn']),
       expiresOn: serializer.fromJson<DateTime?>(json['expiresOn']),
       originalLocation: serializer.fromJson<String?>(json['originalLocation']),
@@ -964,6 +992,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       'personId': serializer.toJson<String?>(personId),
       'title': serializer.toJson<String>(title),
       'category': serializer.toJson<ItemCategory>(category),
+      'docType': serializer.toJson<String?>(docType),
       'issuedOn': serializer.toJson<DateTime?>(issuedOn),
       'expiresOn': serializer.toJson<DateTime?>(expiresOn),
       'originalLocation': serializer.toJson<String?>(originalLocation),
@@ -984,6 +1013,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     Value<String?> personId = const Value.absent(),
     String? title,
     ItemCategory? category,
+    Value<String?> docType = const Value.absent(),
     Value<DateTime?> issuedOn = const Value.absent(),
     Value<DateTime?> expiresOn = const Value.absent(),
     Value<String?> originalLocation = const Value.absent(),
@@ -1001,6 +1031,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     personId: personId.present ? personId.value : this.personId,
     title: title ?? this.title,
     category: category ?? this.category,
+    docType: docType.present ? docType.value : this.docType,
     issuedOn: issuedOn.present ? issuedOn.value : this.issuedOn,
     expiresOn: expiresOn.present ? expiresOn.value : this.expiresOn,
     originalLocation: originalLocation.present ? originalLocation.value : this.originalLocation,
@@ -1020,6 +1051,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       personId: data.personId.present ? data.personId.value : this.personId,
       title: data.title.present ? data.title.value : this.title,
       category: data.category.present ? data.category.value : this.category,
+      docType: data.docType.present ? data.docType.value : this.docType,
       issuedOn: data.issuedOn.present ? data.issuedOn.value : this.issuedOn,
       expiresOn: data.expiresOn.present ? data.expiresOn.value : this.expiresOn,
       originalLocation: data.originalLocation.present
@@ -1048,6 +1080,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
           ..write('personId: $personId, ')
           ..write('title: $title, ')
           ..write('category: $category, ')
+          ..write('docType: $docType, ')
           ..write('issuedOn: $issuedOn, ')
           ..write('expiresOn: $expiresOn, ')
           ..write('originalLocation: $originalLocation, ')
@@ -1070,6 +1103,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     personId,
     title,
     category,
+    docType,
     issuedOn,
     expiresOn,
     originalLocation,
@@ -1091,6 +1125,7 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
           other.personId == this.personId &&
           other.title == this.title &&
           other.category == this.category &&
+          other.docType == this.docType &&
           other.issuedOn == this.issuedOn &&
           other.expiresOn == this.expiresOn &&
           other.originalLocation == this.originalLocation &&
@@ -1110,6 +1145,7 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
   final Value<String?> personId;
   final Value<String> title;
   final Value<ItemCategory> category;
+  final Value<String?> docType;
   final Value<DateTime?> issuedOn;
   final Value<DateTime?> expiresOn;
   final Value<String?> originalLocation;
@@ -1128,6 +1164,7 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     this.personId = const Value.absent(),
     this.title = const Value.absent(),
     this.category = const Value.absent(),
+    this.docType = const Value.absent(),
     this.issuedOn = const Value.absent(),
     this.expiresOn = const Value.absent(),
     this.originalLocation = const Value.absent(),
@@ -1147,6 +1184,7 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     this.personId = const Value.absent(),
     required String title,
     this.category = const Value.absent(),
+    this.docType = const Value.absent(),
     this.issuedOn = const Value.absent(),
     this.expiresOn = const Value.absent(),
     this.originalLocation = const Value.absent(),
@@ -1167,6 +1205,7 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     Expression<String>? personId,
     Expression<String>? title,
     Expression<String>? category,
+    Expression<String>? docType,
     Expression<String>? issuedOn,
     Expression<String>? expiresOn,
     Expression<String>? originalLocation,
@@ -1186,6 +1225,7 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
       if (personId != null) 'person_id': personId,
       if (title != null) 'title': title,
       if (category != null) 'category': category,
+      if (docType != null) 'doc_type': docType,
       if (issuedOn != null) 'issued_on': issuedOn,
       if (expiresOn != null) 'expires_on': expiresOn,
       if (originalLocation != null) 'original_location': originalLocation,
@@ -1207,6 +1247,7 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     Value<String?>? personId,
     Value<String>? title,
     Value<ItemCategory>? category,
+    Value<String?>? docType,
     Value<DateTime?>? issuedOn,
     Value<DateTime?>? expiresOn,
     Value<String?>? originalLocation,
@@ -1226,6 +1267,7 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
       personId: personId ?? this.personId,
       title: title ?? this.title,
       category: category ?? this.category,
+      docType: docType ?? this.docType,
       issuedOn: issuedOn ?? this.issuedOn,
       expiresOn: expiresOn ?? this.expiresOn,
       originalLocation: originalLocation ?? this.originalLocation,
@@ -1266,6 +1308,9 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     }
     if (category.present) {
       map['category'] = Variable<String>($ItemsTable.$convertercategory.toSql(category.value));
+    }
+    if (docType.present) {
+      map['doc_type'] = Variable<String>(docType.value);
     }
     if (issuedOn.present) {
       map['issued_on'] = Variable<String>($ItemsTable.$converterissuedOnn.toSql(issuedOn.value));
@@ -1308,6 +1353,7 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
           ..write('personId: $personId, ')
           ..write('title: $title, ')
           ..write('category: $category, ')
+          ..write('docType: $docType, ')
           ..write('issuedOn: $issuedOn, ')
           ..write('expiresOn: $expiresOn, ')
           ..write('originalLocation: $originalLocation, ')
@@ -4070,6 +4116,7 @@ typedef $$ItemsTableCreateCompanionBuilder = ItemsCompanion Function({
   Value<String?> personId,
   required String title,
   Value<ItemCategory> category,
+  Value<String?> docType,
   Value<DateTime?> issuedOn,
   Value<DateTime?> expiresOn,
   Value<String?> originalLocation,
@@ -4089,6 +4136,7 @@ typedef $$ItemsTableUpdateCompanionBuilder = ItemsCompanion Function({
   Value<String?> personId,
   Value<String> title,
   Value<ItemCategory> category,
+  Value<String?> docType,
   Value<DateTime?> issuedOn,
   Value<DateTime?> expiresOn,
   Value<String?> originalLocation,
@@ -4154,6 +4202,9 @@ class $$ItemsTableFilterComposer extends Composer<_$AppDatabase, $ItemsTable> {
         column: $table.category,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
+
+  ColumnFilters<String> get docType =>
+      $composableBuilder(column: $table.docType, builder: (column) => ColumnFilters(column));
 
   ColumnWithTypeConverterFilters<DateTime?, DateTime, String> get issuedOn => $composableBuilder(
     column: $table.issuedOn,
@@ -4240,6 +4291,9 @@ class $$ItemsTableOrderingComposer extends Composer<_$AppDatabase, $ItemsTable> 
   ColumnOrderings<String> get category =>
       $composableBuilder(column: $table.category, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get docType =>
+      $composableBuilder(column: $table.docType, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get issuedOn =>
       $composableBuilder(column: $table.issuedOn, builder: (column) => ColumnOrderings(column));
 
@@ -4318,6 +4372,9 @@ class $$ItemsTableAnnotationComposer extends Composer<_$AppDatabase, $ItemsTable
   GeneratedColumnWithTypeConverter<ItemCategory, String> get category =>
       $composableBuilder(column: $table.category, builder: (column) => column);
 
+  GeneratedColumn<String> get docType =>
+      $composableBuilder(column: $table.docType, builder: (column) => column);
+
   GeneratedColumnWithTypeConverter<DateTime?, String> get issuedOn =>
       $composableBuilder(column: $table.issuedOn, builder: (column) => column);
 
@@ -4392,6 +4449,7 @@ class $$ItemsTableTableManager
                 Value<String?> personId = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<ItemCategory> category = const Value.absent(),
+                Value<String?> docType = const Value.absent(),
                 Value<DateTime?> issuedOn = const Value.absent(),
                 Value<DateTime?> expiresOn = const Value.absent(),
                 Value<String?> originalLocation = const Value.absent(),
@@ -4410,6 +4468,7 @@ class $$ItemsTableTableManager
                 personId: personId,
                 title: title,
                 category: category,
+                docType: docType,
                 issuedOn: issuedOn,
                 expiresOn: expiresOn,
                 originalLocation: originalLocation,
@@ -4430,6 +4489,7 @@ class $$ItemsTableTableManager
                 Value<String?> personId = const Value.absent(),
                 required String title,
                 Value<ItemCategory> category = const Value.absent(),
+                Value<String?> docType = const Value.absent(),
                 Value<DateTime?> issuedOn = const Value.absent(),
                 Value<DateTime?> expiresOn = const Value.absent(),
                 Value<String?> originalLocation = const Value.absent(),
@@ -4448,6 +4508,7 @@ class $$ItemsTableTableManager
                 personId: personId,
                 title: title,
                 category: category,
+                docType: docType,
                 issuedOn: issuedOn,
                 expiresOn: expiresOn,
                 originalLocation: originalLocation,

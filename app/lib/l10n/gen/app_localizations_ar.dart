@@ -1085,9 +1085,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get docFormEditTitle => 'تعديل المستند';
 
   @override
-  String get docFormType => 'النوع';
-
-  @override
   String get docFormName => 'الاسم';
 
   @override
@@ -1882,4 +1879,96 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsSharedRemindersHint => 'تذكيرات لما تشاركه عائلتك';
+
+  @override
+  String get docFormCategory => 'الفئة';
+
+  @override
+  String get docFormDocType => 'نوع المستند';
+
+  @override
+  String get docFormDocTypeHint => 'اختياري. يساعد على تذكيرك في الوقت المناسب';
+
+  @override
+  String get docTypeUnknown => 'نوع آخر';
+
+  @override
+  String get docTypeNone => 'بدون نوع';
+
+  @override
+  String get docTypeSearch => 'ابحث في الأنواع';
+
+  @override
+  String get docTypeNoMatch => 'لا يوجد نوع مطابق. اختر «بدون نوع» وحدّد الفئة بنفسك.';
+
+  @override
+  String get docTypePassport => 'جواز السفر';
+
+  @override
+  String get docTypeNationalId => 'بطاقة الهوية الوطنية';
+
+  @override
+  String get docTypeDrivingLicence => 'رخصة القيادة';
+
+  @override
+  String get docTypeCarRegistration => 'تسجيل المركبة';
+
+  @override
+  String get docTypeCarInsurance => 'تأمين المركبة';
+
+  @override
+  String get docTypeHealthInsurance => 'التأمين الصحي';
+
+  @override
+  String get checklistCurrentDocument => 'مستندك الحالي';
+
+  @override
+  String get checklistPhoto => 'صورة حديثة';
+
+  @override
+  String get checklistApplicationForm => 'نموذج الطلب';
+
+  @override
+  String get checklistFee => 'الرسوم';
+
+  @override
+  String get checklistProofOfAddress => 'إثبات العنوان';
+
+  @override
+  String get checklistValidInsurance => 'تأمين ساري المفعول';
+
+  @override
+  String get checklistVehicleInspection => 'فحص المركبة';
+
+  @override
+  String get checklistEyeTest => 'فحص النظر';
+
+  @override
+  String get settingsHomeCountry => 'مكان إقامتك';
+
+  @override
+  String get settingsHomeCountryHint => 'يعرض المستندات المستخدمة هناك';
+
+  @override
+  String get countryUnitedArabEmirates => 'الإمارات العربية المتحدة';
+
+  @override
+  String get countrySaudiArabia => 'المملكة العربية السعودية';
+
+  @override
+  String get countryOther => 'مكان آخر';
+
+  @override
+  String docTypeLeadTime(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'يستغرق التجديد عادةً $days يوم تقريبًا',
+      many: 'يستغرق التجديد عادةً $days يومًا تقريبًا',
+      few: 'يستغرق التجديد عادةً $days أيام تقريبًا',
+      two: 'يستغرق التجديد عادةً يومين تقريبًا',
+      one: 'يستغرق التجديد عادةً يومًا واحدًا تقريبًا',
+    );
+    return '$_temp0';
+  }
 }
